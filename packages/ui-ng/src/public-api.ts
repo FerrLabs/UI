@@ -119,8 +119,9 @@ export {
   MenuItemComponent,
   MenuSeparatorComponent,
   MenuLabelComponent,
+  MENU_FOCUSABLE,
 } from './lib/menu/menu.component';
-export type { MenuAlign, MenuDirection } from './lib/menu/menu.component';
+export type { MenuAlign, MenuDirection, MenuFocusable } from './lib/menu/menu.component';
 
 export { UserMenuComponent } from './lib/user-menu/user-menu.component';
 export type { UserMenuItem } from './lib/user-menu/user-menu.component';

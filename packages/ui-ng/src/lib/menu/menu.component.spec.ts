@@ -35,8 +35,8 @@ class MenuProbe extends MenuComponent {
 }
 
 class ItemProbe extends MenuItemComponent {
-  click(): void {
-    this.onClick();
+  click(event: Pick<Event, 'stopPropagation'> = { stopPropagation: () => undefined }): void {
+    this.onClick(event as Event);
   }
 }
 
@@ -240,6 +240,29 @@ describe('MenuComponent', () => {
   });
 });
 
+describe('MenuComponent syncActiveItem', () => {
+  afterEach(() => menuItems.signal.set([]));
+
+  it('continues arrow navigation from the synced item', () => {
+    const { menu } = setup();
+    const items = [0, 1, 2].map(() => ({ focus: vi.fn(), disabled: () => false }));
+    menu.useItems(items);
+    menu.syncActiveItem(items[1]);
+    expect(items[1].focus).not.toHaveBeenCalled();
+    menu.keydown({ key: 'ArrowDown', keyCode: 40, preventDefault: vi.fn() });
+    expect(items[2].focus).toHaveBeenCalledOnce();
+  });
+
+  it('ignores an item that is not in the menu', () => {
+    const { menu } = setup();
+    const items = [0, 1].map(() => ({ focus: vi.fn(), disabled: () => false }));
+    menu.useItems(items);
+    menu.syncActiveItem({ focus: vi.fn(), disabled: () => false });
+    menu.keydown({ key: 'ArrowDown', keyCode: 40, preventDefault: vi.fn() });
+    expect(items[0].focus).toHaveBeenCalledOnce();
+  });
+});
+
 describe('MenuItemComponent', () => {
   const create = () => {
     const item = createHarness().create(() => new ItemProbe());
@@ -259,6 +282,22 @@ describe('MenuItemComponent', () => {
     setInput(item.disabled, true);
     item.click();
     expect(selected).not.toHaveBeenCalled();
+  });
+
+  it('lets the click reach the panel so the menu closes', () => {
+    const { item } = create();
+    const stopPropagation = vi.fn();
+    item.click({ stopPropagation });
+    expect(stopPropagation).not.toHaveBeenCalled();
+  });
+
+  it('keeps the menu open with keepOpen and still emits selected', () => {
+    const { item, selected } = create();
+    setInput(item.keepOpen, true);
+    const stopPropagation = vi.fn();
+    item.click({ stopPropagation });
+    expect(stopPropagation).toHaveBeenCalledOnce();
+    expect(selected).toHaveBeenCalledOnce();
   });
 
   it('focuses its control, and tolerates a missing one', () => {
