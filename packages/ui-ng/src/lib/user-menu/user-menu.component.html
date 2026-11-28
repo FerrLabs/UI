@@ -1,0 +1,143 @@
+<flr-menu
+  [align]="inRail ? 'start' : 'end'"
+  [direction]="inRail ? 'up' : 'down'"
+  [block]="inRail"
+  [minWidth]="264"
+  [open]="open()"
+  (openChange)="onOpenChange($event)"
+>
+  <button
+    flr-menu-trigger
+    type="button"
+    class="flr-um__trigger"
+    [class.flr-um__trigger--rail]="inRail"
+    [class.flr-um__trigger--compact]="compact()"
+    [title]="name()"
+  >
+    <flr-avatar
+      [attr.aria-hidden]="nameShown() || null"
+      [name]="name()"
+      [src]="avatarSrc()"
+      [accent]="accent()"
+      [size]="inRail ? 30 : 28"
+    />
+    @if (inRail) {
+      @if (!compact()) {
+        <span class="flr-um__identity">
+          <span class="flr-um__name">{{ name() }}</span>
+          @if (email()) {
+            <span class="mono flr-um__email">{{ email() }}</span>
+          }
+        </span>
+        <span class="flr-um__chev flr-um__chev--up" aria-hidden="true">▾</span>
+      }
+    } @else {
+      @if (showName()) {
+        <span class="flr-um__name">{{ name() }}</span>
+      }
+      <span class="flr-um__chev" aria-hidden="true">▾</span>
+    }
+  </button>
+
+  <div flr-menu-content role="none" (keydown.escape)="onEscape($event)">
+    @if (view() === 'language') {
+      <div class="flr-um__view flr-um__view--forward">
+        <flr-menu-item [keepOpen]="true" (selected)="showMain()">
+          <span
+            menu-item-icon
+            class="flr-um__glyph"
+            aria-hidden="true"
+            [innerHTML]="glyphs.chevronLeft"
+          ></span>
+          {{ text().language }}
+        </flr-menu-item>
+        <flr-menu-separator />
+        @for (option of locales(); track option.code) {
+          <flr-menu-item
+            #localeRow
+            [keepOpen]="true"
+            [checked]="option.code === locale()"
+            (selected)="chooseLocale(option.code)"
+          >
+            <span [attr.lang]="option.code">{{ option.label }}</span>
+            @if (option.code === locale()) {
+              <span
+                menu-item-shortcut
+                class="flr-um__glyph"
+                aria-hidden="true"
+                [innerHTML]="glyphs.check"
+              ></span>
+            }
+          </flr-menu-item>
+        }
+      </div>
+    } @else {
+      <div class="flr-um__view" [class.flr-um__view--back]="returned()">
+        <div class="flr-um__header">
+          <flr-avatar
+            aria-hidden="true"
+            [name]="name()"
+            [src]="avatarSrc()"
+            [accent]="accent()"
+            [size]="32"
+          />
+          <div class="flr-um__header-text">
+            <div class="flr-um__header-name">{{ name() }}</div>
+            @if (email()) {
+              <div class="mono flr-um__header-email">{{ email() }}</div>
+            }
+          </div>
+        </div>
+        <flr-menu-separator />
+        @for (row of rows(); track row.key) {
+          @if (row.separatorAbove) {
+            <flr-menu-separator />
+          }
+          @switch (row.kind) {
+            @case ('theme') {
+              <flr-user-menu-theme [labels]="text()" />
+            }
+            @case ('language') {
+              <flr-menu-item #languageRow [keepOpen]="true" (selected)="showLanguages()">
+                <span
+                  menu-item-icon
+                  class="flr-um__glyph"
+                  aria-hidden="true"
+                  [innerHTML]="glyphs.globe"
+                ></span>
+                {{ text().language }}
+                <span menu-item-shortcut class="flr-um__current">
+                  @if (currentLocale(); as current) {
+                    <span [attr.lang]="current.code">{{ current.label }}</span>
+                  }
+                  <span
+                    class="flr-um__glyph"
+                    aria-hidden="true"
+                    [innerHTML]="glyphs.chevronRight"
+                  ></span>
+                </span>
+              </flr-menu-item>
+            }
+            @case ('item') {
+              <flr-menu-item
+                [href]="row.item.href ?? null"
+                [destructive]="row.item.danger ?? false"
+                (selected)="select.emit(row.item)"
+              >
+                @if (row.icon) {
+                  <span menu-item-icon aria-hidden="true" [innerHTML]="row.icon"></span>
+                } @else if (row.item.icon) {
+                  <span menu-item-icon aria-hidden="true">{{ row.item.icon }}</span>
+                }
+                {{ row.item.label }}
+                @if (row.item.shortcut) {
+                  <kbd menu-item-shortcut class="flr-um__kbd">{{ row.item.shortcut }}</kbd>
+                }
+              </flr-menu-item>
+            }
+          }
+        }
+      </div>
+    }
+  </div>
+</flr-menu>
