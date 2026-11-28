@@ -125,6 +125,9 @@ export type { MenuAlign, MenuDirection } from './lib/menu/menu.component';
 export { UserMenuComponent } from './lib/user-menu/user-menu.component';
 export type { UserMenuItem } from './lib/user-menu/user-menu.component';
 
+export { ThemeService, THEME_STORAGE_KEY } from './lib/theme/theme.service';
+export type { ResolvedTheme, ThemePreference } from './lib/theme/theme.service';
+
 export {
   BrandDropdownComponent,
   DEFAULT_APPS,
