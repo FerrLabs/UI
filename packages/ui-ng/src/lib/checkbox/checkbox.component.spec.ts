@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import type { Signal, WritableSignal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { createComponent } from '../testing/injector-harness';
+import { createComponent } from '../testing/component-harness';
 import { CheckboxComponent } from './checkbox.component';
 
 interface Internals {

@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createComponent, flushEffects } from '../testing/injector-harness';
+import { createComponent, flushEffects } from '../testing/component-harness';
 import { SegmentedComponent, type SegmentedOption } from './segmented.component';
 
 interface Internals {

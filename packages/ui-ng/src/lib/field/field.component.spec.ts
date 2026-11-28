@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import type { Signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
-import { createComponent, flushEffects } from '../testing/injector-harness';
+import { createComponent, flushEffects } from '../testing/component-harness';
 import { FieldComponent } from './field.component';
 
 interface Internals {

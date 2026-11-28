@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import type { Signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
-import { createComponent } from '../testing/injector-harness';
+import { createComponent } from '../testing/component-harness';
 import { ProgressBarComponent } from './progress-bar.component';
 
 interface Internals {

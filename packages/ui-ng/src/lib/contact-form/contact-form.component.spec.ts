@@ -2,7 +2,7 @@ import '@angular/compiler';
 import type { Signal, WritableSignal } from '@angular/core';
 import { signal } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createComponent, flushEffects } from '../testing/injector-harness';
+import { createComponent, flushEffects } from '../testing/component-harness';
 import { ContactFormComponent } from './contact-form.component';
 import { CONTACT_FORM_LABELS_EN } from './contact-form.model';
 

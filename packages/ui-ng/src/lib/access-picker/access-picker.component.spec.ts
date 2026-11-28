@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { signal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { createComponent, flushEffects } from '../testing/injector-harness';
+import { createComponent, flushEffects } from '../testing/component-harness';
 import { AccessPickerComponent } from './access-picker.component';
 import {
   ACCESS_PICKER_LABELS_EN,

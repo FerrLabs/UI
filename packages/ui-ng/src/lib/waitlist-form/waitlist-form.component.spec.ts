@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import type { Signal, WritableSignal } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createComponent } from '../testing/injector-harness';
+import { createComponent } from '../testing/component-harness';
 import { WAITLIST_FORM_LABELS_EN } from './waitlist-form.model';
 import { WaitlistFormComponent } from './waitlist-form.component';
 

@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import type { Signal, WritableSignal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createComponent } from '../testing/injector-harness';
+import { createComponent } from '../testing/component-harness';
 import { ComboboxComponent } from './combobox.component';
 import type { ComboboxOption } from './combobox.model';
 
