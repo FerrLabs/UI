@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.66.3] - 2026-11-28
+
+### Bug Fixes
+
+- fix: resolve SonarQube violations (#857)
+
 ## [1.66.2] - 2026-11-28
 
 ### Bug Fixes

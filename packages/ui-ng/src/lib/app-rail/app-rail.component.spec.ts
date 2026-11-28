@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it, vi } from 'vitest';
-import { createHarness } from '../testing/component-harness';
+import { createHarness } from '../testing/injector-harness';
 import { AppRailComponent, type AppRailItem } from './app-rail.component';
 
 class Probe extends AppRailComponent {

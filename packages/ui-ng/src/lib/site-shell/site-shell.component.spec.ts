@@ -3,7 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import type { SiteChromeConfig } from '../site-chrome/site-chrome.model';
-import { createHarness, setInput } from '../testing/component-harness';
+import { createHarness, setInput } from '../testing/injector-harness';
 import { chromeConfig, FakeLocation, siteProviders } from '../testing/site-chrome-fixture';
 import { SiteShellComponent } from './site-shell.component';
 

@@ -3,7 +3,7 @@ import { ElementRef, signal } from '@angular/core';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHELL_CONTEXT } from '../shell/shell-context';
-import { createHarness, setInput } from '../testing/component-harness';
+import { createHarness, setInput } from '../testing/injector-harness';
 import { ProjectSwitcherComponent, type ProjectSwitcherItem } from './project-switcher.component';
 
 class Probe extends ProjectSwitcherComponent {

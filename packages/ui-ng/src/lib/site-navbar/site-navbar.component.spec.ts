@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SiteChromeConfig } from '../site-chrome/site-chrome.model';
-import { createHarness } from '../testing/component-harness';
+import { createHarness } from '../testing/injector-harness';
 import {
   chromeConfig,
   FakeLocation,

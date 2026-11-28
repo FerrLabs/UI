@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { Location } from '@angular/common';
 import { describe, expect, it } from 'vitest';
-import { createHarness } from '../testing/component-harness';
+import { createHarness } from '../testing/injector-harness';
 import { FakeLocation } from '../testing/site-chrome-fixture';
 import { injectSitePath } from './site-path';
 

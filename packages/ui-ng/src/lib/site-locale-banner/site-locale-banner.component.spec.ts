@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createHarness, setInput } from '../testing/component-harness';
+import { createHarness, setInput } from '../testing/injector-harness';
 import { chromeConfig, FakeLocation, siteProviders } from '../testing/site-chrome-fixture';
 import type { SiteChromeConfig } from '../site-chrome/site-chrome.model';
 import { SiteLocaleBannerComponent } from './site-locale-banner.component';

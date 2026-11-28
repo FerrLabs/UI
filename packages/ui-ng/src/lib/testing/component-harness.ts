@@ -1,44 +1,53 @@
-import '@angular/compiler';
 import {
   ApplicationRef,
   createEnvironmentInjector,
+  ElementRef,
+  Injector,
+  isSignal,
   provideZonelessChangeDetection,
   runInInjectionContext,
-  ɵINJECTOR_SCOPE,
-  ɵSIGNAL,
-  type EnvironmentInjector,
-  type InputSignalWithTransform,
+  signal,
   type Provider,
+  ɵINJECTOR_SCOPE,
 } from '@angular/core';
 
-export interface ComponentHarness {
-  readonly injector: EnvironmentInjector;
-  create<T>(factory: () => T): T;
-  flush(): void;
+export interface HarnessOptions {
+  readonly providers?: readonly Provider[];
+  readonly host?: Partial<HTMLElement>;
 }
 
-interface InputNode<T> {
-  applyValueToInputSignal(node: InputNode<T>, value: T): void;
-}
+const environments = new WeakMap<object, Injector>();
 
-export function createHarness(providers: readonly Provider[] = []): ComponentHarness {
-  const root = createEnvironmentInjector([], null as unknown as EnvironmentInjector);
-  const injector = createEnvironmentInjector(
-    [
-      { provide: ɵINJECTOR_SCOPE, useValue: 'root' },
-      provideZonelessChangeDetection(),
-      ...providers,
-    ],
-    root,
+export function createComponent<T extends object>(
+  type: new () => T,
+  inputs: Record<string, unknown> = {},
+  options: HarnessOptions = {},
+): T {
+  const environment = createEnvironmentInjector(
+    [{ provide: ɵINJECTOR_SCOPE, useValue: 'root' }, provideZonelessChangeDetection()],
+    Injector.NULL as never,
   );
-  return {
-    injector,
-    create: (factory) => runInInjectionContext(injector, factory),
-    flush: () => injector.get(ApplicationRef).tick(),
-  };
+  const host = { contains: () => false, ...options.host } as unknown as HTMLElement;
+  const injector = Injector.create({
+    providers: [
+      { provide: ElementRef, useValue: new ElementRef(host) },
+      ...(options.providers ?? []),
+    ],
+    parent: environment,
+  });
+  const instance = runInInjectionContext(injector, () => new type());
+  environments.set(instance, environment);
+  setInputs(instance, inputs);
+  return instance;
 }
 
-export function setInput<T, U>(input: InputSignalWithTransform<T, U>, value: U): void {
-  const node = (input as unknown as Record<symbol, InputNode<U>>)[ɵSIGNAL];
-  node.applyValueToInputSignal(node, value);
+export function setInputs(instance: object, inputs: Record<string, unknown>): void {
+  const target = instance as Record<string, unknown>;
+  for (const [name, value] of Object.entries(inputs)) {
+    target[name] = isSignal(value) ? value : signal(value);
+  }
+}
+
+export function flushEffects(instance: object): void {
+  environments.get(instance)?.get(ApplicationRef).tick();
 }

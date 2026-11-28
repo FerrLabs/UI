@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { DOCUMENT } from '@angular/common';
 import type { WritableSignal } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createHarness, setInput } from '../testing/component-harness';
+import { createHarness, setInput } from '../testing/injector-harness';
 import type { SiteLocaleOption } from './site-locale-option';
 import { SiteLocalePickerComponent } from './site-locale-picker.component';
 

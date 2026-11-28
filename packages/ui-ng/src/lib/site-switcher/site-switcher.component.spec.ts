@@ -1,6 +1,6 @@
 import { ElementRef } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createHarness, setInput } from '../testing/component-harness';
+import { createHarness, setInput } from '../testing/injector-harness';
 import { SiteSwitcherComponent, type SiteSwitcherItem } from './site-switcher.component';
 
 class Probe extends SiteSwitcherComponent {
