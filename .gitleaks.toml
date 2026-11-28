@@ -5,4 +5,4 @@ useDefault = true
 
 [[allowlists]]
 description = "Redaction fixtures: fake credentials the tests must scrub"
-paths = ['''packages/telemetry/src/.*\.spec\.ts''']
+paths = ['''packages/telemetry/src/.*\.(spec|fixture)\.ts''']
