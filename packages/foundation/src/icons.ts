@@ -15,6 +15,8 @@ const ENVELOPE = `<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path p
 const FILE = `<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3v5.5H19"/>`;
 const LENS = `<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>`;
 const ALERT = `<path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path class="fi-blink" d="M12 9v4"/><path class="fi-blink" d="M12 17h.01"/>`;
+const MONITOR = `<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7"/><path d="M12 17v3.5"/>`;
+const GLOBE = `${RING}<path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/>`;
 
 export const icons = {
   ferrlabsLogo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="4" fill="currentColor"/><circle cx="16" cy="16" r="8" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.7"/><circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/></svg>`,
@@ -67,9 +69,7 @@ export const icons = {
   tokens: stroke(
     `<g class="fi-tilt"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3"/><path d="m16 7.5 3 3"/></g>`,
   ),
-  sessions: stroke(
-    `<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7"/><path d="M12 17v3.5"/>`,
-  ),
+  sessions: stroke(MONITOR),
   shield: stroke(SHIELD),
 
   // Vault
@@ -211,9 +211,7 @@ export const icons = {
     `${FILE}<path pathLength="1" class="fi-draw" d="M9 13h6"/><path pathLength="1" class="fi-draw fi-d2" d="M9 17h4"/>`,
   ),
   emails: stroke(ENVELOPE),
-  domains: stroke(
-    `${RING}<path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/>`,
-  ),
+  domains: stroke(GLOBE),
   integrations: stroke(
     `<g class="fi-ny"><path d="M9 8V2.5"/><path d="M15 8V2.5"/><path d="M6 8h12v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z"/></g><path d="M12 17v4.5"/>`,
   ),
@@ -247,6 +245,21 @@ export const icons = {
   arrowRight: stroke(
     `<g class="fi-nx"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></g>`,
   ),
+  keyboard: stroke(
+    `<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M8 14h8"/>`,
+  ),
+  sun: stroke(
+    `<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>`,
+  ),
+  moon: stroke(`<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>`),
+  monitor: stroke(MONITOR),
+  globe: stroke(GLOBE),
+  signOut: stroke(
+    `<path d="M10 3.5H5.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2H10"/><g class="fi-nx"><path d="M9.5 12h11"/><path d="m16.5 8 4 4-4 4"/></g>`,
+  ),
+  chevronRight: stroke(`<path d="m9.5 6 6 6-6 6"/>`),
+  chevronLeft: stroke(`<path d="m14.5 6-6 6 6 6"/>`),
+  check: stroke(`<path d="m5 12.5 4.5 4.5L19 7.5"/>`),
 } as const;
 
 export type IconName = keyof typeof icons;
