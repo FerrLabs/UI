@@ -4,6 +4,12 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.13.1] - 2026-11-28
+
+### Bug Fixes
+
+- fix: resolve SonarQube violations (#857)
+
 ## [5.13.0] - 2026-11-27
 
 ### Features

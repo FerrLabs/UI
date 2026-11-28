@@ -4,6 +4,12 @@ All notable changes to `telemetry` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.6.3] - 2026-11-28
+
+### Bug Fixes
+
+- fix: resolve SonarQube violations (#857)
+
 ## [0.6.2] - 2026-11-26
 
 ### Bug Fixes
