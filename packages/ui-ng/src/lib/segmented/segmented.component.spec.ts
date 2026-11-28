@@ -97,6 +97,20 @@ describe('SegmentedComponent selection', () => {
     expect(component.value()).toBe('day');
   });
 
+  it('leaves vertical arrows to the menu when inMenu is on', () => {
+    const { component, internals } = setup('week');
+    (component as unknown as Record<string, unknown>)['inMenu'] = () => true;
+    const down = { key: 'ArrowDown', preventDefault: vi.fn() } as unknown as KeyboardEvent;
+    internals.handleKeydown(down, 1);
+    expect(component.value()).toBe('week');
+    expect(down.preventDefault).not.toHaveBeenCalled();
+    internals.handleKeydown(
+      { key: 'ArrowRight', preventDefault: vi.fn() } as unknown as KeyboardEvent,
+      1,
+    );
+    expect(component.value()).toBe('month');
+  });
+
   it('ignores unrelated keys without preventing default', () => {
     const { component, internals } = setup('week');
     const event = { key: 'a', preventDefault: vi.fn() } as unknown as KeyboardEvent;

@@ -34,6 +34,7 @@ export class SegmentedComponent {
   readonly options = input.required<readonly SegmentedOption[]>();
   readonly value = model.required<string>();
   readonly iconOnly = input(false);
+  readonly inMenu = input(false);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
@@ -68,6 +69,7 @@ export class SegmentedComponent {
   }
 
   protected handleKeydown(event: KeyboardEvent, index: number): void {
+    if (this.inMenu() && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) return;
     const options = this.options();
     const next = keyTargetIndex(event.key, index, options.length);
     if (next === null) return;
