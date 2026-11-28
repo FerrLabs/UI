@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it, vi } from 'vitest';
-import { createHarness, setInput } from '../testing/injector-harness';
+import { createHarness, setInput } from '../testing/component-harness';
 import { SidebarComponent, SidebarItemComponent } from './sidebar.component';
 
 class SidebarProbe extends SidebarComponent {

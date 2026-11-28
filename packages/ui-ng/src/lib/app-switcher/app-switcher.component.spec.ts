@@ -2,7 +2,7 @@ import { ElementRef, signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppRailItem } from '../app-rail/app-rail.component';
 import { SHELL_CONTEXT } from '../shell/shell-context';
-import { createHarness, setInput } from '../testing/injector-harness';
+import { createHarness, setInput } from '../testing/component-harness';
 import { AppSwitcherComponent } from './app-switcher.component';
 
 class Probe extends AppSwitcherComponent {

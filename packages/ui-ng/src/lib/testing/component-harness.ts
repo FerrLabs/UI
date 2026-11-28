@@ -1,3 +1,4 @@
+import '@angular/compiler';
 import {
   ApplicationRef,
   createEnvironmentInjector,
@@ -9,6 +10,9 @@ import {
   signal,
   type Provider,
   ɵINJECTOR_SCOPE,
+  ɵSIGNAL,
+  type EnvironmentInjector,
+  type InputSignalWithTransform,
 } from '@angular/core';
 
 export interface HarnessOptions {
@@ -50,4 +54,36 @@ export function setInputs(instance: object, inputs: Record<string, unknown>): vo
 
 export function flushEffects(instance: object): void {
   environments.get(instance)?.get(ApplicationRef).tick();
+}
+
+export interface InjectionHarness {
+  readonly injector: EnvironmentInjector;
+  create<T>(factory: () => T): T;
+  flush(): void;
+}
+
+interface InputNode<T> {
+  applyValueToInputSignal(node: InputNode<T>, value: T): void;
+}
+
+export function createHarness(providers: readonly Provider[] = []): InjectionHarness {
+  const root = createEnvironmentInjector([], null as unknown as EnvironmentInjector);
+  const injector = createEnvironmentInjector(
+    [
+      { provide: ɵINJECTOR_SCOPE, useValue: 'root' },
+      provideZonelessChangeDetection(),
+      ...providers,
+    ],
+    root,
+  );
+  return {
+    injector,
+    create: (factory) => runInInjectionContext(injector, factory),
+    flush: () => injector.get(ApplicationRef).tick(),
+  };
+}
+
+export function setInput<T, U>(input: InputSignalWithTransform<T, U>, value: U): void {
+  const node = (input as unknown as Record<symbol, InputNode<U>>)[ɵSIGNAL];
+  node.applyValueToInputSignal(node, value);
 }

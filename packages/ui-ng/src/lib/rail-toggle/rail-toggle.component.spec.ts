@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
-import { createHarness, setInput } from '../testing/injector-harness';
+import { createHarness, setInput } from '../testing/component-harness';
 import { RailToggleComponent } from './rail-toggle.component';
 
 class Probe extends RailToggleComponent {

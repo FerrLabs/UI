@@ -3,7 +3,7 @@ import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import { OverlayContainer, ScrollStrategyOptions } from '@angular/cdk/overlay';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
-import { createHarness, setInput } from '../testing/injector-harness';
+import { createHarness, setInput } from '../testing/component-harness';
 import { ShellComponent, type ShellNavItem } from './shell.component';
 
 class Probe extends ShellComponent {
