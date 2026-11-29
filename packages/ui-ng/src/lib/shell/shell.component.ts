@@ -398,6 +398,7 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
       opacity: 0.5;
     }
     .flr-shell__main {
+      position: relative;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
