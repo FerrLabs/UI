@@ -235,8 +235,13 @@ import {
   render as escaped plain text. The header shows the language and a copy button.
   Optional inputs: `maxLines` (collapses above N lines with a "Show N more lines"
   button; copy always gives the full text), `wrap` and `wrapToggle` (wrap long
-  lines, per block; line numbers are hidden while wrapped), `lineNumbers`
-  (non selectable gutter), `format="ansi"` (SGR colors, bold and dim become token
+  lines, per block; ignored while `lineNumbers` is on, which hides the Wrap button),
+  `lineNumbers` (non selectable gutter, at least 3ch wide), `name` (accessible name of
+  the scroll region, for example "Bash output, step 3"; the body is a focusable region
+  only while it overflows), `labels.copyFailed` ("Copy failed", shown and announced when
+  the clipboard is unavailable or rejects), `labels.copyOutput` and `labels.empty` (an
+  empty output block shows "No output" and disables Copy). One trailing newline is not
+  counted as a line, `format="ansi"` (SGR colors, bold and dim become token
   classes; every other escape sequence is stripped), `variant="output"` (muted
   header, no language label) and `maxHeight` (vertical scroll that follows the
   end while the reader is at the bottom).

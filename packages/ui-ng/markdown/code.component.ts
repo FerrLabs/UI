@@ -7,6 +7,7 @@ import {
   input,
   linkedSignal,
   AfterViewChecked,
+  AfterViewInit,
   OnDestroy,
   signal,
   viewChild,
@@ -30,6 +31,9 @@ export interface CodeLabels {
   readonly copy: string;
   readonly copied: string;
   readonly copyCode: string;
+  readonly copyOutput: string;
+  readonly copyFailed: string;
+  readonly empty: string;
   readonly copiedToClipboard: string;
   readonly output: string;
   readonly wrap: string;
@@ -43,6 +47,9 @@ const DEFAULT_LABELS: CodeLabels = {
   copy: 'Copy',
   copied: 'Copied',
   copyCode: 'Copy code',
+  copyOutput: 'Copy output',
+  copyFailed: 'Copy failed',
+  empty: 'No output',
   copiedToClipboard: 'Copied to clipboard',
   output: 'Output',
   wrap: 'Wrap',
@@ -65,7 +72,7 @@ const DEFAULT_LABELS: CodeLabels = {
     '[class.flr-code--numbered]': 'lineNumbers()',
   },
 })
-export class CodeComponent implements AfterViewChecked, OnDestroy {
+export class CodeComponent implements AfterViewInit, AfterViewChecked, OnDestroy {
   readonly code = input.required<string>();
   readonly language = input<string>();
   readonly format = input<CodeFormat>('text');
@@ -75,12 +82,14 @@ export class CodeComponent implements AfterViewChecked, OnDestroy {
   readonly wrapToggle = input(false);
   readonly lineNumbers = input(false);
   readonly maxHeight = input<string | undefined>(undefined);
+  readonly name = input<string>();
   readonly labels = input<Partial<CodeLabels>>({});
 
   private readonly document = inject(DOCUMENT);
   private resetTimer: ReturnType<typeof setTimeout> | undefined;
   private following: boolean | undefined;
   private followedLength = 0;
+  private resizeObserver: ResizeObserver | undefined;
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
 
   protected readonly resolvedLabels = computed<CodeLabels>(() => ({
@@ -88,14 +97,21 @@ export class CodeComponent implements AfterViewChecked, OnDestroy {
     ...this.labels(),
   }));
 
-  protected readonly wrapped = linkedSignal(() => this.wrap());
+  protected readonly wrapped = linkedSignal(() => this.wrap() && !this.lineNumbers());
   protected readonly expanded = signal(false);
   protected readonly copied = signal(false);
+  protected readonly copyFailed = signal(false);
+  protected readonly scrollable = signal(false);
 
   protected readonly plain = computed(() =>
     this.format() === 'ansi' ? stripAnsi(this.code()) : this.code(),
   );
-  protected readonly lines = computed(() => this.code().split('\n'));
+  protected readonly lines = computed(() => {
+    const lines = this.code().split('\n');
+    if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    return lines;
+  });
+  protected readonly empty = computed(() => this.variant() === 'output' && this.code() === '');
   protected readonly totalLines = computed(() => this.lines().length);
   protected readonly limit = computed(() => {
     const max = this.maxLines();
@@ -120,38 +136,62 @@ export class CodeComponent implements AfterViewChecked, OnDestroy {
     if (!this.lineNumbers()) return '';
     return Array.from({ length: this.shownLines() }, (_, i) => String(i + 1)).join('\n');
   });
-  protected readonly gutterWidth = computed(() => `${String(this.shownLines()).length}ch`);
+  protected readonly gutterWidth = computed(
+    () => `${Math.max(3, String(this.shownLines()).length)}ch`,
+  );
   protected readonly label = computed(() => this.language()?.trim() || 'text');
   protected readonly headerLabel = computed(() =>
     this.variant() === 'output' ? this.resolvedLabels().output : this.label(),
   );
   protected readonly regionName = computed(() =>
-    this.variant() === 'output'
-      ? this.resolvedLabels().outputRegion
-      : this.resolvedLabels().codeRegion(this.label()),
+    this.name()?.trim()
+      ? (this.name() as string).trim()
+      : this.variant() === 'output'
+        ? this.resolvedLabels().outputRegion
+        : this.resolvedLabels().codeRegion(this.label()),
   );
   protected readonly toggleLabel = computed(() =>
     this.collapsed()
       ? this.resolvedLabels().showMore(this.hiddenLines())
       : this.resolvedLabels().showFewer,
   );
-  protected readonly copyText = computed(() =>
-    this.copied() ? this.resolvedLabels().copied : this.resolvedLabels().copy,
-  );
+  protected readonly copyText = computed(() => {
+    const labels = this.resolvedLabels();
+    if (this.copyFailed()) return labels.copyFailed;
+    return this.copied() ? labels.copied : labels.copy;
+  });
   protected readonly copyAriaLabel = computed(() =>
-    this.copied() ? this.resolvedLabels().copied : this.resolvedLabels().copyCode,
+    this.variant() === 'output' ? this.resolvedLabels().copyOutput : this.resolvedLabels().copyCode,
   );
-  protected readonly announcement = computed(() =>
-    this.copied() ? this.resolvedLabels().copiedToClipboard : '',
-  );
+  protected readonly announcement = computed(() => {
+    const labels = this.resolvedLabels();
+    if (this.copyFailed()) return labels.copyFailed;
+    return this.copied() ? labels.copiedToClipboard : '';
+  });
 
   protected onScroll(event: Event): void {
     this.following = isAtBottom(event.target as HTMLElement);
   }
 
+  ngAfterViewInit(): void {
+    const el = this.body()?.nativeElement;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    this.resizeObserver = new ResizeObserver(() => this.measure(el));
+    this.resizeObserver.observe(el);
+    const pre = el.querySelector('pre');
+    if (pre) this.resizeObserver.observe(pre);
+  }
+
   ngAfterViewChecked(): void {
     const el = this.body()?.nativeElement;
-    if (el && this.maxHeight()) this.syncScroll(el);
+    if (!el) return;
+    if (this.maxHeight()) this.syncScroll(el);
+    this.measure(el);
+  }
+
+  protected measure(el: HTMLElement): void {
+    const overflows = el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
+    if (overflows !== this.scrollable()) this.scrollable.set(overflows);
   }
 
   protected syncScroll(el: HTMLElement): void {
@@ -171,18 +211,26 @@ export class CodeComponent implements AfterViewChecked, OnDestroy {
 
   protected async copy(): Promise<void> {
     const clipboard = this.document.defaultView?.navigator.clipboard;
-    if (!clipboard) return;
-    try {
-      await clipboard.writeText(this.plain());
-    } catch {
-      return;
+    let ok = false;
+    if (clipboard) {
+      try {
+        await clipboard.writeText(this.plain());
+        ok = true;
+      } catch {
+        ok = false;
+      }
     }
-    this.copied.set(true);
+    this.copied.set(ok);
+    this.copyFailed.set(!ok);
     clearTimeout(this.resetTimer);
-    this.resetTimer = setTimeout(() => this.copied.set(false), COPIED_RESET_MS);
+    this.resetTimer = setTimeout(() => {
+      this.copied.set(false);
+      this.copyFailed.set(false);
+    }, COPIED_RESET_MS);
   }
 
   ngOnDestroy(): void {
     clearTimeout(this.resetTimer);
+    this.resizeObserver?.disconnect();
   }
 }
