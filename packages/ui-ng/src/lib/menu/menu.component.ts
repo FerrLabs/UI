@@ -290,10 +290,10 @@ export class MenuComponent {
       color: var(--color-ink-2, #475569);
     }
     .flr-menu-item--danger {
-      color: var(--color-danger, #dc2626);
+      color: var(--color-danger-text, #dc2626);
     }
     .flr-menu-item--danger:hover {
-      color: var(--color-danger, #dc2626);
+      color: var(--color-danger-fg, #7f1d1d);
       background: color-mix(
         in oklab,
         var(--color-danger, #dc2626) 8%,
