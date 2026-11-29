@@ -179,6 +179,28 @@ export const FullBleedTable: Story = {
   },
 };
 
+export const AbsoluteDescendantStaysInMain: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <flr-shell
+        [productName]="productName" [marketingHref]="marketingHref" [sections]="sections"
+        [currentPath]="currentPath" [breadcrumb]="breadcrumb" [searchEnabled]="searchEnabled"
+      >
+        <span class="far-below" style="position:absolute; top:5000px; left:0; width:1px; height:1px">hidden</span>
+        <div style="padding:24px">Content</div>
+      </flr-shell>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const farBelow = canvasElement.querySelector<HTMLElement>('.far-below');
+    if (!farBelow) throw new Error('absolute element not found');
+    await waitFor(() => {
+      expect(farBelow.offsetParent?.classList.contains('flr-shell__main')).toBe(true);
+      expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+    });
+  },
+};
+
 export const Merged: Story = {
   render: (args) => ({
     props: {
