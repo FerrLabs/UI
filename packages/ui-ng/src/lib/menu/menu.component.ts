@@ -7,7 +7,9 @@ import {
   computed,
   contentChildren,
   ElementRef,
+  forwardRef,
   inject,
+  InjectionToken,
   Injector,
   input,
   model,
@@ -23,6 +25,13 @@ const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
 
 export type MenuAlign = 'start' | 'end';
 export type MenuDirection = 'down' | 'up';
+
+export interface MenuFocusable {
+  focus(): void;
+  disabled(): boolean;
+}
+
+export const MENU_FOCUSABLE = new InjectionToken<MenuFocusable>('flr-menu-focusable');
 
 @Component({
   selector: 'flr-menu',
@@ -150,9 +159,9 @@ export class MenuComponent {
     this.open.set(!this.open());
   }
 
-  private readonly items = contentChildren(MenuItemComponent, { descendants: true });
+  private readonly items = contentChildren(MENU_FOCUSABLE, { descendants: true });
 
-  private readonly optionsByItem = new WeakMap<MenuItemComponent, FocusableOption>();
+  private readonly optionsByItem = new WeakMap<MenuFocusable, FocusableOption>();
 
   private readonly options = computed<FocusableOption[]>(() =>
     this.items().map((item) => {
@@ -172,6 +181,13 @@ export class MenuComponent {
     .withHomeAndEnd()
     .withTypeAhead()
     .skipPredicate((item) => item.disabled === true);
+
+  syncActiveItem(item: MenuFocusable): void {
+    const index = this.items().indexOf(item);
+    if (index !== -1) {
+      this.keyManager.updateActiveItem(index);
+    }
+  }
 
   protected onAttach(): void {
     afterNextRender(() => this.keyManager.setFirstItemActive(), { injector: this.injector });
@@ -202,6 +218,7 @@ export class MenuComponent {
   selector: 'flr-menu-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, IconPlayDirective],
+  providers: [{ provide: MENU_FOCUSABLE, useExisting: forwardRef(() => MenuItemComponent) }],
   template: `
     @if (href() && !disabled()) {
       <a
@@ -220,10 +237,11 @@ export class MenuComponent {
         class="flr-menu-item"
         flrIconPlay
         [class.flr-menu-item--danger]="destructive()"
-        role="menuitem"
+        [attr.role]="checked() === undefined ? 'menuitem' : 'menuitemradio'"
+        [attr.aria-checked]="checked() ?? null"
         #control
         [disabled]="disabled()"
-        (click)="onClick()"
+        (click)="onClick($event)"
       >
         <ng-container [ngTemplateOutlet]="body" />
       </button>
@@ -272,10 +290,10 @@ export class MenuComponent {
       color: var(--color-ink-2, #475569);
     }
     .flr-menu-item--danger {
-      color: var(--color-danger, #dc2626);
+      color: var(--color-danger-text, #dc2626);
     }
     .flr-menu-item--danger:hover {
-      color: var(--color-danger, #dc2626);
+      color: var(--color-danger-fg, #7f1d1d);
       background: color-mix(
         in oklab,
         var(--color-danger, #dc2626) 8%,
@@ -320,10 +338,12 @@ export class MenuComponent {
     }
   `,
 })
-export class MenuItemComponent {
+export class MenuItemComponent implements MenuFocusable {
   readonly href = input<string | null>(null);
   readonly disabled = input(false);
   readonly destructive = input(false);
+  readonly keepOpen = input(false);
+  readonly checked = input<boolean | undefined>(undefined);
 
   readonly selected = output<void>();
 
@@ -333,8 +353,9 @@ export class MenuItemComponent {
     this.control()?.nativeElement.focus();
   }
 
-  protected onClick(): void {
+  protected onClick(event: Event): void {
     if (this.disabled()) return;
+    if (this.keepOpen()) event.stopPropagation();
     this.selected.emit();
   }
 }

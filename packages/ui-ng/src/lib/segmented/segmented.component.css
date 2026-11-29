@@ -19,7 +19,7 @@
   display: inline-flex;
   overflow: hidden;
   gap: 2px;
-  padding: 4px;
+  padding: var(--flr-seg-pad, 4px);
   border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
@@ -28,8 +28,8 @@
 
 .flr-seg__thumb {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: var(--flr-seg-pad, 4px);
+  bottom: var(--flr-seg-pad, 4px);
   left: 0;
   box-sizing: border-box;
   border: 1px solid var(--flr-seg-edge);
@@ -61,7 +61,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
+  height: var(--flr-seg-size, 30px);
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius-control, 8px);
@@ -120,7 +120,7 @@
 }
 
 .flr-seg__option--icon-only {
-  width: 30px;
+  width: var(--flr-seg-size, 30px);
   padding: 0;
   justify-content: center;
 }

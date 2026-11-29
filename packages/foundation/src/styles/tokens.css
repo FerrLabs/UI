@@ -68,6 +68,8 @@
    * toast background, a progress track) and keeps its value in both themes
    * so white text on it holds its contrast. `--color-<status>-fg` is the text
    * that sits on a surface tinted with that status, and flips with the theme.
+   * `--color-danger-text` is destructive or error text and icons on a plain
+   * surface (card, paper), and lightens on the dark theme.
    */
   --color-success: #10b981;
   --color-success-fg: #065f46;
@@ -75,6 +77,7 @@
   --color-warning-fg: #78350f;
   --color-danger: #dc2626;
   --color-danger-fg: #7f1d1d;
+  --color-danger-text: #dc2626;
 
   --color-code-bg: #f1f5f9;
   --color-code-fg: #1e293b;
@@ -133,6 +136,7 @@ html[data-theme='dark'] {
   --color-success-fg: #6ee7b7;
   --color-warning-fg: #fcd34d;
   --color-danger-fg: #fca5a5;
+  --color-danger-text: #f87171;
 
   --color-code-bg: #0a101d;
   --color-code-fg: #e2e8f0;

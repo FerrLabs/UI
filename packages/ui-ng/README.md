@@ -145,6 +145,32 @@ Hover on the other options keeps using `--color-ink`, and idle options `--color-
 thumb is placed (prerendered HTML that has not hydrated yet) the selected option carries the same
 fill and border itself. In `forced-colors` mode the selection uses `Highlight` and `HighlightText`.
 
+`--flr-seg-size` (option height, and width when `iconOnly`, default 30px) and `--flr-seg-pad` (track
+padding, default 4px) resize the control. Inside a `flr-menu`, set `inMenu`: the group becomes
+`role="group"` with `role="menuitemradio"` options, and Up and Down are left to the menu.
+
+## User menu and theme
+
+`flr-user-menu` takes `name`, `email`, `avatarSrc`, `accent`, `showName` and `items`
+(`{ id?, label, href?, icon?, shortcut?, danger?, separatorAbove? }[]`), and emits `select`. `icon` is
+SVG markup from `@ferrlabs/ui-foundation/icons` (any other string is shown as text) and `shortcut` is
+a keyboard hint shown on the right. Items with `danger` are grouped at the bottom.
+
+The panel always has a Theme row (System, Light, Dark) wired to `ThemeService`, so an app needs no
+code for it. Pass `locales` (`{ code, label }[]`) and `locale` to get a Language row; it opens the
+list in place and emits `localeChange` with the chosen code. The app applies the locale itself.
+`labels` translates the built-in copy (`theme`, `system`, `light`, `dark`, `language`).
+
+`ThemeService` (root) holds the preference as a signal (`preference()`, `resolved()`,
+`setPreference()`), stores it in `localStorage` under `flr-theme`, sets `data-theme="dark"` on
+`<html>` for dark and removes the attribute for light, and follows `prefers-color-scheme` while the
+preference is `system`. It runs once something injects it. To avoid a light flash before Angular
+starts, an app can set the attribute from the same key in an inline script in `index.html`.
+
+To add a row of your own to a `flr-menu`, provide `MENU_FOCUSABLE` (`focus()`, `disabled()`) on it so
+the arrow keys reach it. `flr-menu-item` takes `keepOpen` (the click does not close the menu) and
+`checked` (renders a `menuitemradio`).
+
 ## Versioned docs (`@ferrlabs/ui-ng/docs`)
 
 Brand-agnostic versioned-documentation layout, shared across product sites.

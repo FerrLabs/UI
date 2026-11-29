@@ -28,7 +28,7 @@
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
   font-size: 14px;
-  color: var(--color-danger, #b91c1c);
+  color: var(--color-danger-text, #b91c1c);
   background: color-mix(in srgb, var(--color-danger, #b91c1c) 8%, transparent);
 }
 

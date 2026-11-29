@@ -1,7 +1,7 @@
 <div
   #group
   class="flr-seg"
-  role="radiogroup"
+  [attr.role]="inMenu() ? 'group' : 'radiogroup'"
   [attr.aria-label]="ariaLabel()"
   [attr.aria-labelledby]="ariaLabelledby()"
   [attr.aria-describedby]="ariaDescribedby()"
@@ -12,7 +12,7 @@
     <button
       #optionButton
       type="button"
-      role="radio"
+      [attr.role]="inMenu() ? 'menuitemradio' : 'radio'"
       class="flr-seg__option"
       [class.flr-seg__option--selected]="selected"
       [class.flr-seg__option--icon-only]="iconOnly() && option.icon"

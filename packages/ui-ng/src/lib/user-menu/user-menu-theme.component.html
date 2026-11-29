@@ -1,0 +1,10 @@
+<span class="flr-um-theme__icon" aria-hidden="true" [innerHTML]="moon"></span>
+<span class="flr-um-theme__label">{{ labels().theme }}</span>
+<flr-segmented
+  [iconOnly]="true"
+  [inMenu]="true"
+  [options]="options()"
+  [value]="theme.preference()"
+  [aria-label]="labels().theme"
+  (valueChange)="choose($event)"
+/>
