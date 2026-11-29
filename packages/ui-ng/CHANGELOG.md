@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.67.0] - 2026-11-29
+
+### Features
+
+- feat(ui-ng): add theme, language and SVG icons to the user menu (#867)
+
 ## [1.66.3] - 2026-11-28
 
 ### Bug Fixes
