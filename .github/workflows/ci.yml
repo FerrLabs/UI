@@ -97,3 +97,12 @@ jobs:
       id-token: write
     uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@e8c13e73fe8ac6c55f5361ef3f60cdd6f07391fa # main
     secrets: inherit
+
+  all-passed:
+    name: All passed
+    if: always()
+    needs: [check, a11y]
+    permissions: {}
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@8d4ca87ab13ec04ca3b77a806fcf619803dd94c2 # main
+    with:
+      needs: ${{ toJSON(needs) }}
