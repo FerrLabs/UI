@@ -89,3 +89,43 @@
 .flr-markdown .token.italic {
   font-style: italic;
 }
+.flr-code .flr-ansi-fg {
+  color: var(--color-code-fg, #1e293b);
+}
+.flr-code .flr-ansi-deleted {
+  color: var(--color-code-deleted, #b91c1c);
+}
+.flr-code .flr-ansi-inserted {
+  color: var(--color-code-inserted, #166534);
+}
+.flr-code .flr-ansi-number {
+  color: var(--color-code-number, #a04a08);
+}
+.flr-code .flr-ansi-function {
+  color: var(--color-code-function, #1d4ed8);
+}
+.flr-code .flr-ansi-keyword {
+  color: var(--color-code-keyword, #6d28d9);
+}
+.flr-code .flr-ansi-string {
+  color: var(--color-code-string, #0f766e);
+}
+.flr-code .flr-ansi-comment {
+  color: var(--color-code-comment, #5d6b80);
+}
+.flr-code .flr-ansi-bold {
+  font-weight: 700;
+}
+.flr-code .flr-ansi-dim {
+  color: var(--color-code-comment, #5d6b80);
+}
+@media (prefers-contrast: more) {
+  .flr-code .token.comment,
+  .flr-code .flr-ansi-comment,
+  .flr-code .flr-ansi-dim {
+    color: var(--color-code-fg, #1e293b);
+  }
+  .flr-code .flr-ansi-dim {
+    color: inherit;
+  }
+}

@@ -15,6 +15,9 @@ import 'prismjs/components/prism-diff';
 import 'prismjs/components/prism-markdown';
 import 'prismjs/components/prism-go';
 import 'prismjs/components/prism-docker';
+import 'prismjs/components/prism-ini';
+import 'prismjs/components/prism-log';
+import 'prismjs/components/prism-powershell';
 import { escapeHtml } from './escape-html';
 
 const ALIASES: Readonly<Record<string, string>> = {
@@ -34,6 +37,9 @@ const ALIASES: Readonly<Record<string, string>> = {
   svg: 'markup',
   golang: 'go',
   dockerfile: 'docker',
+  ps1: 'powershell',
+  pwsh: 'powershell',
+  conf: 'ini',
 };
 
 function resolveLanguage(language: string | undefined): string | null {

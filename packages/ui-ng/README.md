@@ -233,6 +233,13 @@ import {
 
 - `flr-code`: inputs `code` (required) and `language`. Unknown or missing languages
   render as escaped plain text. The header shows the language and a copy button.
+  Optional inputs: `maxLines` (collapses above N lines with a "Show N more lines"
+  button; copy always gives the full text), `wrap` and `wrapToggle` (wrap long
+  lines, per block; line numbers are hidden while wrapped), `lineNumbers`
+  (non selectable gutter), `format="ansi"` (SGR colors, bold and dim become token
+  classes; every other escape sequence is stripped), `variant="output"` (muted
+  header, no language label) and `maxHeight` (vertical scroll that follows the
+  end while the reader is at the bottom).
 - `flr-markdown`: input `source`. Renders GFM (tables, task lists, strikethrough),
   highlights fenced code, and passes the result through Angular's `[innerHTML]`
   sanitizer, so scripts and event handlers in the source are stripped. Links get
