@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.68.0] - 2026-11-29
+
+### Features
+
+- feat(ui-ng): add collapse, wrap, line numbers and ANSI output to flr-code (#869)
+
 ## [1.67.0] - 2026-11-29
 
 ### Features
