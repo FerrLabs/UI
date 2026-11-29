@@ -34,6 +34,24 @@ class CodeProbe extends CodeComponent {
   get isWrapped() {
     return this.wrapped();
   }
+  get chrome() {
+    return {
+      header: this.headerLabel(),
+      copyText: this.copyText(),
+      copyAria: this.copyAriaLabel(),
+      announcement: this.announcement(),
+      wrap: this.resolvedLabels().wrap,
+    };
+  }
+  get lineCount() {
+    return this.totalLines();
+  }
+  scrollSync(el: HTMLElement) {
+    this.syncScroll(el);
+  }
+  scrolled(el: HTMLElement) {
+    this.onScroll({ target: el } as unknown as Event);
+  }
   flip() {
     this.toggleExpanded();
   }
@@ -54,6 +72,15 @@ function create(code: string, language: string | undefined, view: unknown): Code
   setInput(component.language, language);
   return component;
 }
+
+interface FakeScroller {
+  scrollTop: number;
+  scrollHeight: number;
+  clientHeight: number;
+}
+
+const scroller = (init: Partial<FakeScroller> = {}): FakeScroller & HTMLElement =>
+  ({ scrollTop: 0, scrollHeight: 1000, clientHeight: 200, ...init }) as FakeScroller & HTMLElement;
 
 const viewWith = (clipboard: unknown) => ({ navigator: { clipboard } });
 
@@ -222,5 +249,144 @@ describe('CodeComponent options', () => {
     const code = create('a', undefined, null);
     setInput(code.code, 'a\nb');
     expect(code.rendered).toBe('a\nb');
+  });
+});
+
+describe('CodeComponent labels', () => {
+  const lines = (n: number) => Array.from({ length: n }, (_, i) => `l${i + 1}`).join('\n');
+
+  const german = {
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    copyCode: 'Code kopieren',
+    copiedToClipboard: 'In die Zwischenablage kopiert',
+    output: 'Ausgabe',
+    wrap: 'Umbrechen',
+    outputRegion: 'Werkzeugausgabe',
+    codeRegion: (language: string) => `${language}-Code`,
+    showMore: (count: number) => `${count} weitere Zeilen anzeigen`,
+    showFewer: 'Weniger Zeilen anzeigen',
+  };
+
+  it('keeps the English defaults', () => {
+    const code = create(lines(5), 'ts', null);
+    setInput(code.maxLines, 2);
+    expect(code.chrome).toEqual({
+      header: 'ts',
+      copyText: 'Copy',
+      copyAria: 'Copy code',
+      announcement: '',
+      wrap: 'Wrap',
+    });
+    expect(code.region).toBe('ts code');
+  });
+
+  it('overrides every string, aria labels included', async () => {
+    const code = create(lines(5), 'ts', viewWith({ writeText: () => Promise.resolve() }));
+    setInput(code.labels, german);
+    setInput(code.maxLines, 2);
+    expect(code.chrome).toEqual({
+      header: 'ts',
+      copyText: 'Kopieren',
+      copyAria: 'Code kopieren',
+      announcement: '',
+      wrap: 'Umbrechen',
+    });
+    expect(code.region).toBe('ts-Code');
+    expect(code.shown.toggle).toBe('3 weitere Zeilen anzeigen');
+    code.flip();
+    expect(code.shown.toggle).toBe('Weniger Zeilen anzeigen');
+    await code.press();
+    expect(code.chrome).toMatchObject({
+      copyText: 'Kopiert',
+      copyAria: 'Kopiert',
+      announcement: 'In die Zwischenablage kopiert',
+    });
+    setInput(code.variant, 'output');
+    expect(code.chrome.header).toBe('Ausgabe');
+    expect(code.region).toBe('Werkzeugausgabe');
+  });
+
+  it('overrides only the supplied labels', () => {
+    const code = create('x', undefined, null);
+    setInput(code.labels, { wrap: 'Umbrechen' });
+    expect(code.chrome.wrap).toBe('Umbrechen');
+    expect(code.chrome.copyText).toBe('Copy');
+  });
+});
+
+describe('CodeComponent scroll following', () => {
+  it('stays at the top on first render of overflowing content', () => {
+    const code = create('a\nb', undefined, null);
+    const el = scroller();
+    code.scrollSync(el);
+    expect(el.scrollTop).toBe(0);
+  });
+
+  it('keeps the position when expanding', () => {
+    const code = create('a\nb\nc\nd', undefined, null);
+    setInput(code.maxLines, 2);
+    const el = scroller({ scrollTop: 120 });
+    code.scrollSync(el);
+    code.scrolled(el);
+    code.flip();
+    el.scrollHeight = 2000;
+    code.scrollSync(el);
+    expect(el.scrollTop).toBe(120);
+  });
+
+  it('follows an append while at the bottom', () => {
+    const code = create('a', undefined, null);
+    const el = scroller({ scrollHeight: 200 });
+    code.scrollSync(el);
+    setInput(code.code, 'a\nb');
+    el.scrollHeight = 400;
+    code.scrollSync(el);
+    expect(el.scrollTop).toBe(400);
+  });
+
+  it('does not follow an append while scrolled up', () => {
+    const code = create('a', undefined, null);
+    const el = scroller({ scrollTop: 300, scrollHeight: 500 });
+    code.scrollSync(el);
+    el.scrollTop = 100;
+    code.scrolled(el);
+    setInput(code.code, 'a\nb');
+    el.scrollHeight = 700;
+    code.scrollSync(el);
+    expect(el.scrollTop).toBe(100);
+  });
+
+  it('resumes following once the reader returns to the bottom', () => {
+    const code = create('a', undefined, null);
+    const el = scroller({ scrollTop: 0 });
+    code.scrollSync(el);
+    el.scrollTop = 800;
+    code.scrolled(el);
+    setInput(code.code, 'a\nb');
+    el.scrollHeight = 1400;
+    code.scrollSync(el);
+    expect(el.scrollTop).toBe(1400);
+  });
+});
+
+describe('CodeComponent ansi line consistency', () => {
+  const rendered = (code: CodeProbe) => code.rendered.split('\n').length;
+
+  it('counts, slices and renders the same lines with an unterminated OSC', () => {
+    const text = 'one\n\u001b]0;title\ntwo\nthree\nfour';
+    const code = create(text, undefined, null);
+    setInput(code.format, 'ansi');
+    expect(code.lineCount).toBe(5);
+    setInput(code.maxLines, 3);
+    expect(code.shown.hidden).toBe(2);
+    expect(rendered(code)).toBe(3);
+    expect(code.rendered).toBe('one\n\ntwo');
+  });
+
+  it('still swallows a terminated OSC', () => {
+    const code = create('a\u001b]0;t\u0007b\nc', undefined, null);
+    setInput(code.format, 'ansi');
+    expect(code.rendered).toBe('ab\nc');
   });
 });

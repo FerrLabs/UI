@@ -19,7 +19,7 @@ interface AnsiState {
 
 const ESCAPE_SEQUENCE =
   // eslint-disable-next-line no-control-regex
-  /\u001b\[([0-9;:]*)m|\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)?|\u001b[@-Z\\-_]?|[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
+  /\u001b\[([0-9;:]*)m|\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b\n]*(?:\u0007|\u001b\\)?|\u001b[@-Z\\-_]?|[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
 
 function applyCodes(state: AnsiState, params: string): AnsiState {
   const codes = params === '' ? [0] : params.split(/[;:]/).map((part) => Number(part || 0));

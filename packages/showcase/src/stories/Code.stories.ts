@@ -18,7 +18,7 @@ const meta: Meta<CodeComponent> = {
   decorators: [moduleMetadata({ imports: [CodeComponent] })],
   render: (args) => ({
     props: args,
-    template: `<flr-code [code]="code" [language]="language" [format]="format" [variant]="variant" [maxLines]="maxLines" [wrap]="wrap" [wrapToggle]="wrapToggle" [lineNumbers]="lineNumbers" [maxHeight]="maxHeight" />`,
+    template: `<flr-code [code]="code" [language]="language" [format]="format" [variant]="variant" [maxLines]="maxLines" [wrap]="wrap" [wrapToggle]="wrapToggle" [lineNumbers]="lineNumbers" [maxHeight]="maxHeight" [labels]="labels" />`,
   }),
   args: {
     code: RUST,
@@ -30,6 +30,7 @@ const meta: Meta<CodeComponent> = {
     wrapToggle: false,
     lineNumbers: false,
     maxHeight: undefined,
+    labels: {},
   },
   argTypes: {
     language: {
@@ -131,4 +132,23 @@ export const VeryLongLine: Story = {
 
 export const FiveThousandLines: Story = {
   args: { language: undefined, code: bigOutput(5000), maxLines: 20, lineNumbers: true },
+};
+
+export const German: Story = {
+  args: {
+    ...Collapsed.args,
+    wrapToggle: true,
+    labels: {
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      copyCode: 'Code kopieren',
+      copiedToClipboard: 'In die Zwischenablage kopiert',
+      output: 'Ausgabe',
+      wrap: 'Umbrechen',
+      outputRegion: 'Werkzeugausgabe',
+      codeRegion: (language: string) => `${language}-Code`,
+      showMore: (count: number) => `${count} weitere Zeilen anzeigen`,
+      showFewer: 'Weniger Zeilen anzeigen',
+    },
+  },
 };

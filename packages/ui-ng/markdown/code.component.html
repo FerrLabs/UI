@@ -1,9 +1,5 @@
 <div class="flr-code__header">
-  @if (variant() === 'code') {
-    <span class="flr-code__lang">{{ label() }}</span>
-  } @else {
-    <span class="flr-code__lang">Output</span>
-  }
+  <span class="flr-code__lang">{{ headerLabel() }}</span>
   <span class="flr-code__actions">
     @if (wrapToggle()) {
       <button
@@ -12,16 +8,16 @@
         [attr.aria-pressed]="wrapped()"
         (click)="toggleWrap()"
       >
-        Wrap
+        {{ resolvedLabels().wrap }}
       </button>
     }
     <button
       type="button"
       class="flr-code__btn"
-      [attr.aria-label]="copied() ? 'Copied' : 'Copy code'"
+      [attr.aria-label]="copyAriaLabel()"
       (click)="copy()"
     >
-      {{ copied() ? 'Copied' : 'Copy' }}
+      {{ copyText() }}
     </button>
   </span>
 </div>
@@ -51,6 +47,4 @@
     {{ toggleLabel() }}
   </button>
 }
-<span class="flr-code__status" role="status" aria-live="polite">{{
-  copied() ? 'Copied to clipboard' : ''
-}}</span>
+<span class="flr-code__status" role="status" aria-live="polite">{{ announcement() }}</span>

@@ -121,8 +121,7 @@
 }
 @media (prefers-contrast: more) {
   .flr-code .token.comment,
-  .flr-code .flr-ansi-comment,
-  .flr-code .flr-ansi-dim {
+  .flr-code .flr-ansi-comment {
     color: var(--color-code-fg, #1e293b);
   }
   .flr-code .flr-ansi-dim {
