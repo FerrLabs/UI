@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.68.4] - 2026-11-29
+
+### Bug Fixes
+
+- fix(deps): update dependency @ferrlabs/ui-foundation to ^5.14.1 (#883)
+
 ## [1.68.3] - 2026-11-29
 
 ### Bug Fixes
