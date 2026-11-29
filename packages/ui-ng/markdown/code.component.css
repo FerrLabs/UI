@@ -105,6 +105,7 @@
 }
 .flr-code--output .flr-code__lang {
   text-transform: none;
+  color: var(--color-ink-2, #475569);
 }
 .flr-code__more {
   display: block;
