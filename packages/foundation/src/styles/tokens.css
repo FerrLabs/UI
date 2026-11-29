@@ -54,6 +54,10 @@
   --color-fg: var(--color-ink);
   --color-fg-2: var(--color-ink-2);
   --color-fg-3: var(--color-ink-3);
+  --color-bg: var(--color-paper);
+  --color-bg-2: var(--color-paper-2);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --shadow-card: 0 1px 2px rgba(30, 41, 59, 0.04), 0 6px 20px rgba(30, 41, 59, 0.05);
 
   /* App dashboards — same ink and surfaces, plus the sidebar tint. */
   --color-app-bg: var(--color-paper);
@@ -124,6 +128,14 @@ html[data-theme='dark'] {
   --color-rule-strong: rgba(241, 245, 249, 0.32);
   --color-card: #131c30;
   --color-card-rule: rgba(241, 245, 249, 0.1);
+
+  --color-fg: var(--color-ink);
+  --color-fg-2: var(--color-ink-2);
+  --color-fg-3: var(--color-ink-3);
+  --color-bg: var(--color-paper);
+  --color-bg-2: var(--color-paper-2);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --shadow-card: 0 0 0 1px rgba(241, 245, 249, 0.06), 0 6px 20px rgba(0, 0, 0, 0.4);
 
   --color-app-bg: #0c1322;
   --color-app-bg-2: #131c30;
