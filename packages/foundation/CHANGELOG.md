@@ -4,6 +4,12 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.14.1] - 2026-11-29
+
+### Bug Fixes
+
+- fix(foundation): flip fg and bg tokens with the dark theme (#881)
+
 ## [5.14.0] - 2026-11-29
 
 ### Features

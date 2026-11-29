@@ -4,6 +4,13 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.68.3] - 2026-11-29
+
+### Bug Fixes
+
+- fix(foundation): flip fg and bg tokens with the dark theme (#881)
+- fix(ui-ng): make the shell main a containing block for absolute descendants (#880)
+
 ## [1.68.2] - 2026-11-29
 
 ### Bug Fixes
