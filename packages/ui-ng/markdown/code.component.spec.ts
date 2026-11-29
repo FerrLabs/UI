@@ -43,6 +43,21 @@ class CodeProbe extends CodeComponent {
       wrap: this.resolvedLabels().wrap,
     };
   }
+  get failed() {
+    return this.copyFailed();
+  }
+  get isEmpty() {
+    return this.empty();
+  }
+  get gutterMinWidth() {
+    return this.gutterWidth();
+  }
+  get isScrollable() {
+    return this.scrollable();
+  }
+  measureBody(el: HTMLElement) {
+    this.measure(el);
+  }
   get lineCount() {
     return this.totalLines();
   }
@@ -143,15 +158,37 @@ describe('CodeComponent copy', () => {
     const code = create('x', 'ts', viewWith({ writeText: () => Promise.reject(new Error('no')) }));
     await expect(code.press()).resolves.toBeUndefined();
     expect(code.isCopied).toBe(false);
+    expect(code.chrome).toMatchObject({ copyText: 'Copy failed', announcement: 'Copy failed' });
+  });
+
+  it('clears the failure after the timeout', async () => {
+    const code = create('x', 'ts', viewWith({ writeText: () => Promise.reject(new Error('no')) }));
+    await code.press();
+    vi.advanceTimersByTime(1600);
+    expect(code.failed).toBe(false);
+    expect(code.chrome.copyText).toBe('Copy');
+  });
+
+  it('keeps a stable button name and announces through the live region', async () => {
+    const code = create('x', undefined, viewWith({ writeText: () => Promise.resolve() }));
+    setInput(code.variant, 'output');
+    expect(code.chrome.copyAria).toBe('Copy output');
+    await code.press();
+    expect(code.chrome).toMatchObject({
+      copyText: 'Copied',
+      copyAria: 'Copy output',
+      announcement: 'Copied to clipboard',
+    });
   });
 
   it.each([
     ['no clipboard api', viewWith(undefined)],
     ['no window', null],
-  ])('does nothing with %s', async (_name, view) => {
+  ])('reports a failure with %s', async (_name, view) => {
     const code = create('x', 'ts', view);
     await code.press();
     expect(code.isCopied).toBe(false);
+    expect(code.failed).toBe(true);
   });
 
   it('cancels the reset timer on destroy', async () => {
@@ -215,6 +252,70 @@ describe('CodeComponent options', () => {
     expect(code.gutterText).toBe('1\n2');
   });
 
+  it('ignores one trailing newline for count, gutter and limit', () => {
+    const code = create('a\nb\nc\n', undefined, null);
+    setInput(code.lineNumbers, true);
+    setInput(code.maxLines, 3);
+    expect(code.lineCount).toBe(3);
+    expect(code.gutterText).toBe('1\n2\n3');
+    expect(code.shown.hidden).toBe(0);
+    setInput(code.code, 'a\nb\nc\n\n');
+    expect(code.lineCount).toBe(4);
+    expect(code.shown.hidden).toBe(1);
+  });
+
+  it('keeps a lone newline as one line', () => {
+    expect(create('\n', undefined, null).lineCount).toBe(1);
+  });
+
+  it('keeps the gutter at least 3ch wide', () => {
+    const code = create('a\nb', undefined, null);
+    expect(code.gutterMinWidth).toBe('3ch');
+    setInput(code.code, Array.from({ length: 1000 }, () => 'x').join('\n'));
+    expect(code.gutterMinWidth).toBe('4ch');
+  });
+
+  it('ignores wrap while lines are numbered', () => {
+    const code = create('x', undefined, null);
+    setInput(code.wrap, true);
+    setInput(code.lineNumbers, true);
+    expect(code.isWrapped).toBe(false);
+  });
+
+  it('flags the empty output variant only', () => {
+    const code = create('', undefined, null);
+    expect(code.isEmpty).toBe(false);
+    setInput(code.variant, 'output');
+    expect(code.isEmpty).toBe(true);
+    setInput(code.code, 'x');
+    expect(code.isEmpty).toBe(false);
+  });
+
+  it('is a scrollable region only when the body overflows', () => {
+    const code = create('x', undefined, null);
+    code.measureBody({
+      scrollHeight: 100,
+      clientHeight: 100,
+      scrollWidth: 50,
+      clientWidth: 50,
+    } as HTMLElement);
+    expect(code.isScrollable).toBe(false);
+    code.measureBody({
+      scrollHeight: 300,
+      clientHeight: 100,
+      scrollWidth: 50,
+      clientWidth: 50,
+    } as HTMLElement);
+    expect(code.isScrollable).toBe(true);
+    code.measureBody({
+      scrollHeight: 100,
+      clientHeight: 100,
+      scrollWidth: 90,
+      clientWidth: 50,
+    } as HTMLElement);
+    expect(code.isScrollable).toBe(true);
+  });
+
   it('seeds wrap from the input and toggles per block', () => {
     const a = create('x', undefined, null);
     const b = create('x', undefined, null);
@@ -259,6 +360,9 @@ describe('CodeComponent labels', () => {
     copy: 'Kopieren',
     copied: 'Kopiert',
     copyCode: 'Code kopieren',
+    copyOutput: 'Ausgabe kopieren',
+    copyFailed: 'Kopieren fehlgeschlagen',
+    empty: 'Keine Ausgabe',
     copiedToClipboard: 'In die Zwischenablage kopiert',
     output: 'Ausgabe',
     wrap: 'Umbrechen',
@@ -281,6 +385,12 @@ describe('CodeComponent labels', () => {
     expect(code.region).toBe('ts code');
   });
 
+  it('prefers the name input for the region', () => {
+    const code = create('x', undefined, null);
+    setInput(code.name, ' Bash output, step 3 ');
+    expect(code.region).toBe('Bash output, step 3');
+  });
+
   it('overrides every string, aria labels included', async () => {
     const code = create(lines(5), 'ts', viewWith({ writeText: () => Promise.resolve() }));
     setInput(code.labels, german);
@@ -299,7 +409,7 @@ describe('CodeComponent labels', () => {
     await code.press();
     expect(code.chrome).toMatchObject({
       copyText: 'Kopiert',
-      copyAria: 'Kopiert',
+      copyAria: 'Code kopieren',
       announcement: 'In die Zwischenablage kopiert',
     });
     setInput(code.variant, 'output');

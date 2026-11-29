@@ -1,7 +1,7 @@
 <div class="flr-code__header">
   <span class="flr-code__lang">{{ headerLabel() }}</span>
   <span class="flr-code__actions">
-    @if (wrapToggle()) {
+    @if (wrapToggle() && !lineNumbers()) {
       <button
         type="button"
         class="flr-code__btn"
@@ -15,6 +15,7 @@
       type="button"
       class="flr-code__btn"
       [attr.aria-label]="copyAriaLabel()"
+      [disabled]="empty()"
       (click)="copy()"
     >
       {{ copyText() }}
@@ -24,9 +25,9 @@
 <div
   #body
   class="flr-code__body"
-  tabindex="0"
-  role="region"
-  [attr.aria-label]="regionName()"
+  [attr.tabindex]="scrollable() ? 0 : null"
+  [attr.role]="scrollable() ? 'region' : null"
+  [attr.aria-label]="scrollable() ? regionName() : null"
   [style.max-height]="maxHeight() ?? null"
   (scroll)="onScroll($event)"
 >
@@ -35,7 +36,11 @@
       gutter()
     }}</span>
   }
-  <pre class="flr-code__pre"><code [innerHTML]="html()"></code></pre>
+  @if (empty()) {
+    <p class="flr-code__empty">{{ resolvedLabels().empty }}</p>
+  } @else {
+    <pre class="flr-code__pre"><code [innerHTML]="html()"></code></pre>
+  }
 </div>
 @if (hiddenLines() > 0) {
   <button

@@ -8,7 +8,7 @@
   corner-shape: var(--corner-shape, round);
   background: var(--color-code-bg, #f1f5f9);
   color: var(--color-code-fg, #1e293b);
-  overflow: hidden;
+  overflow: clip;
 }
 .flr-code__header {
   display: flex;
@@ -44,7 +44,7 @@
 }
 .flr-code__btn:focus-visible,
 .flr-code__body:focus-visible {
-  outline: 2px solid var(--color-accent, #1e293b);
+  outline: 2px solid var(--color-ink, #1e293b);
   outline-offset: -2px;
 }
 .flr-code__body {
@@ -76,8 +76,16 @@
   -webkit-user-select: none;
   border-right: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
 }
-.flr-code--wrap .flr-code__gutter {
-  display: none;
+.flr-code__empty {
+  margin: 0;
+  padding: 14px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  color: var(--color-ink-3, #5d6b80);
+}
+.flr-code__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .flr-code__pre {
   flex: 1 0 auto;
@@ -120,13 +128,16 @@
   color: var(--color-ink-2, #475569);
   text-align: left;
   cursor: pointer;
+  position: sticky;
+  bottom: 0;
+  background: var(--color-code-bg, #f1f5f9);
 }
 .flr-code__more:hover {
   background: var(--color-app-nav-active, rgba(30, 41, 59, 0.06));
   color: var(--color-ink, #1e293b);
 }
 .flr-code__more:focus-visible {
-  outline: 2px solid var(--color-accent, #1e293b);
+  outline: 2px solid var(--color-ink, #1e293b);
   outline-offset: -2px;
 }
 .flr-code__status {
@@ -136,6 +147,20 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .flr-code__btn,
+  .flr-code__more {
+    min-height: 44px;
+  }
+  .flr-code__btn {
+    min-width: 44px;
+  }
+}
+@media (prefers-contrast: more) {
+  .flr-code__gutter {
+    color: var(--color-code-fg, #1e293b);
+  }
 }
 @media (forced-colors: active) {
   .flr-code,
