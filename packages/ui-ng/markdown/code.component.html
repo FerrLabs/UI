@@ -1,12 +1,50 @@
 <div class="flr-code__header">
-  <span class="flr-code__lang">{{ label() }}</span>
+  <span class="flr-code__lang">{{ headerLabel() }}</span>
+  <span class="flr-code__actions">
+    @if (wrapToggle()) {
+      <button
+        type="button"
+        class="flr-code__btn"
+        [attr.aria-pressed]="wrapped()"
+        (click)="toggleWrap()"
+      >
+        {{ resolvedLabels().wrap }}
+      </button>
+    }
+    <button
+      type="button"
+      class="flr-code__btn"
+      [attr.aria-label]="copyAriaLabel()"
+      (click)="copy()"
+    >
+      {{ copyText() }}
+    </button>
+  </span>
+</div>
+<div
+  #body
+  class="flr-code__body"
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="regionName()"
+  [style.max-height]="maxHeight() ?? null"
+  (scroll)="onScroll($event)"
+>
+  @if (lineNumbers()) {
+    <span class="flr-code__gutter" aria-hidden="true" [style.min-width]="gutterWidth()">{{
+      gutter()
+    }}</span>
+  }
+  <pre class="flr-code__pre"><code [innerHTML]="html()"></code></pre>
+</div>
+@if (hiddenLines() > 0) {
   <button
     type="button"
-    class="flr-code__copy"
-    [attr.aria-label]="copied() ? 'Copied' : 'Copy code'"
-    (click)="copy()"
+    class="flr-code__more"
+    [attr.aria-expanded]="!collapsed()"
+    (click)="toggleExpanded()"
   >
-    {{ copied() ? 'Copied' : 'Copy' }}
+    {{ toggleLabel() }}
   </button>
-</div>
-<pre class="flr-code__pre" tabindex="0"><code [innerHTML]="html()"></code></pre>
+}
+<span class="flr-code__status" role="status" aria-live="polite">{{ announcement() }}</span>
