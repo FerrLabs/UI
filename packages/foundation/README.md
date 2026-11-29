@@ -64,6 +64,21 @@ import { icons } from '@ferrlabs/ui-foundation/icons';
 @import '@ferrlabs/ui-foundation/styles/global.css';
 ```
 
+## Theme tokens
+
+`tokens.css` owns these tokens and flips them with `data-theme="dark"` (the dark block re-declares them, so an app `:root` rule cannot pin them to a light value).
+
+| Token                                        | Light                     | Dark                                    |
+| -------------------------------------------- | ------------------------- | --------------------------------------- |
+| `--color-fg`, `--color-fg-2`, `--color-fg-3` | `--color-ink`, `-2`, `-3` | same aliases, resolve to the dark ink   |
+| `--color-bg`, `--color-bg-2`                 | `--color-paper`, `-2`     | same aliases, resolve to the dark paper |
+| `--color-accent-soft`                        | 12% of `--color-accent`   | 20% of `--color-accent`                 |
+| `--shadow-card`                              | soft two-layer shadow     | hairline ring plus a deeper drop shadow |
+
+`--color-accent-soft` is transparent-based, so it tints whatever surface it sits on. Keep text on it as `--color-fg` or `--color-accent`.
+
+Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and must not redefine `--color-fg*`, `--color-bg*`, `--color-accent-soft` or `--shadow-card` with literals: a literal stays light under the dark theme.
+
 ## Radius tokens
 
 | Token              | Value | Tailwind utility  | Use                                                 |

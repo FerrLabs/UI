@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+
+import css from '../../../foundation/src/styles/tokens.css?raw';
+
+const block = (opening: string): string => {
+  const start = css.indexOf(opening);
+  return css.slice(start, css.indexOf('\n}', start));
+};
+
+const darkBlock = block("html[data-theme='dark'] {");
+const themeBlock = block('@theme {');
+
+const declaration = (source: string, name: string): string | undefined =>
+  new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm').exec(source)?.[1];
+
+const luminance = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+const themeTokens = [
+  '--color-fg',
+  '--color-fg-2',
+  '--color-fg-3',
+  '--color-bg',
+  '--color-bg-2',
+  '--color-accent-soft',
+  '--shadow-card',
+];
+
+describe('foundation theme tokens', () => {
+  it.each(themeTokens)('declares %s in the light theme', (token) => {
+    expect(declaration(themeBlock, token)).toBeDefined();
+  });
+
+  it.each(themeTokens)('re-declares %s in the dark block', (token) => {
+    expect(declaration(darkBlock, token)).toBeDefined();
+  });
+
+  it('aliases fg and bg onto the ink and paper tokens in dark', () => {
+    expect(declaration(darkBlock, '--color-fg')).toBe('var(--color-ink)');
+    expect(declaration(darkBlock, '--color-fg-2')).toBe('var(--color-ink-2)');
+    expect(declaration(darkBlock, '--color-fg-3')).toBe('var(--color-ink-3)');
+    expect(declaration(darkBlock, '--color-bg')).toBe('var(--color-paper)');
+    expect(declaration(darkBlock, '--color-bg-2')).toBe('var(--color-paper-2)');
+  });
+
+  describe('dark contrast', () => {
+    const value = (name: string) => declaration(darkBlock, name) as string;
+    const surfaces = {
+      bg: value('--color-paper'),
+      bg2: value('--color-paper-2'),
+      card: value('--color-card'),
+    };
+
+    it.each(Object.entries(surfaces))('fg tokens meet 4.5:1 on %s', (_name, surface) => {
+      for (const ink of ['--color-ink', '--color-ink-2', '--color-ink-3']) {
+        expect(contrast(value(ink), surface)).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  });
+});

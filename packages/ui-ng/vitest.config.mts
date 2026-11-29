@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'markdown/**/*.spec.ts', 'docs/**/*.spec.ts'],
     environment: 'node',
+    css: { include: [/tokens\.css/] },
     coverage: {
       provider: 'v8',
       reporter: ['lcov'],
