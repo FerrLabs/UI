@@ -134,7 +134,7 @@ let nextId = 0;
       box-sizing: border-box;
       border: 0;
       border-bottom: 1px solid var(--flr-rule, var(--color-rule, #e2e8f0));
-      padding: 9px 12px;
+      padding: 8px 12px;
       font: 400 13px/1.4 var(--flr-ts-font);
       color: inherit;
       background: transparent;
@@ -157,7 +157,7 @@ let nextId = 0;
     .flr-ts__grouprow {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       padding: 8px 12px;
     }
     .flr-ts__toggle {
@@ -188,7 +188,7 @@ let nextId = 0;
       white-space: nowrap;
     }
     .flr-ts__groupmeta {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--color-ink-3, #5d6b80);
       white-space: nowrap;
     }
@@ -198,8 +198,8 @@ let nextId = 0;
     .flr-ts__row {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
-      padding: 6px 12px 6px 33px;
+      gap: 8px;
+      padding: 6px 12px 6px 36px;
       cursor: pointer;
       font: 400 13px/1.4 var(--flr-ts-font);
     }
@@ -211,8 +211,13 @@ let nextId = 0;
     }
     .flr-ts__box {
       accent-color: var(--flr-ts-accent);
-      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      margin: 0;
       flex-shrink: 0;
+    }
+    .flr-ts__row .flr-ts__box {
+      margin-top: 1px;
     }
     .flr-ts__text {
       display: flex;
@@ -225,7 +230,7 @@ let nextId = 0;
       white-space: nowrap;
     }
     .flr-ts__hint {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--color-ink-3, #5d6b80);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -234,7 +239,7 @@ let nextId = 0;
     .flr-ts__empty {
       margin: 0;
       padding: 14px 12px;
-      font: 400 12.5px/1.4 var(--flr-ts-font);
+      font: 400 13px/1.4 var(--flr-ts-font);
       opacity: 0.6;
     }
     .flr-ts__foot {
@@ -242,9 +247,9 @@ let nextId = 0;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-top: 1px solid var(--flr-rule, var(--color-rule, #e2e8f0));
-      font: 400 11.5px/1 var(--flr-ts-font);
+      font: 400 12px/1 var(--flr-ts-font);
       opacity: 0.75;
     }
     .flr-ts__clear {

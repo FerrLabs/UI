@@ -180,7 +180,7 @@ interface SiblingLink {
       border: 1px solid var(--paper-rule);
       border-radius: var(--radius-card, 16px);
       corner-shape: var(--corner-shape, round);
-      padding: 7px 30px 7px 12px;
+      padding: 8px 30px 8px 12px;
       cursor: pointer;
       transition:
         border-color 160ms ease,
@@ -258,7 +258,7 @@ interface SiblingLink {
       display: block;
       font-size: 14px;
       line-height: 1.4;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-left: 2px solid transparent;
       color: var(--paper-ink-2);
       text-decoration: none;

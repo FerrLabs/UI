@@ -218,7 +218,7 @@ function segmentsFor(value: string, diagnostics: readonly TextareaDiagnostic[]):
       position: absolute;
       z-index: 2;
       max-width: 34ch;
-      padding: 6px 9px;
+      padding: 6px 8px;
       transform: translateY(-100%);
       border-radius: var(--radius-card, 16px);
       corner-shape: var(--corner-shape, round);
