@@ -87,17 +87,11 @@ export function isTrustedIconMarkup(markup: string | undefined): markup is strin
   return !value.slice(cursor).includes('<');
 }
 
-export interface IconMarkupParser {
-  parseFromString(
-    markup: string,
-    type: 'text/html',
-  ): { body: { firstElementChild: Element | null } };
-}
+export type IconMarkupParser = (markup: string) => Element | null;
 
 export function parseTrustedIcon(
   markup: string | undefined,
-  parser: IconMarkupParser,
+  parse: IconMarkupParser,
 ): Element | null {
-  if (!isTrustedIconMarkup(markup)) return null;
-  return parser.parseFromString(markup, 'text/html').body.firstElementChild;
+  return isTrustedIconMarkup(markup) ? parse(markup) : null;
 }

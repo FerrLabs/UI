@@ -3,14 +3,13 @@ import { parseTrustedIcon } from './icon-markup';
 
 describe('parseTrustedIcon', () => {
   const svg = { tagName: 'svg' } as Element;
-  const parse = vi.fn(() => ({ body: { firstElementChild: svg } }));
-  const parser = { parseFromString: parse };
+  const parse = vi.fn(() => svg);
 
   beforeEach(() => parse.mockClear());
 
   it('returns the parsed svg for trusted markup', () => {
-    expect(parseTrustedIcon('<svg><path d="M0 0"/></svg>', parser)).toBe(svg);
-    expect(parse).toHaveBeenCalledWith('<svg><path d="M0 0"/></svg>', 'text/html');
+    expect(parseTrustedIcon('<svg><path d="M0 0"/></svg>', parse)).toBe(svg);
+    expect(parse).toHaveBeenCalledWith('<svg><path d="M0 0"/></svg>');
   });
 
   it.each([
@@ -22,7 +21,7 @@ describe('parseTrustedIcon', () => {
     ['foreignObject', '<svg><foreignObject><div></div></foreignObject></svg>'],
     ['trailing html', '<svg><path d="M0 0"/></svg><b>x</b>'],
   ])('drops %s without parsing it', (_name, markup) => {
-    expect(parseTrustedIcon(markup, parser)).toBeNull();
+    expect(parseTrustedIcon(markup, parse)).toBeNull();
     expect(parse).not.toHaveBeenCalled();
   });
 });
