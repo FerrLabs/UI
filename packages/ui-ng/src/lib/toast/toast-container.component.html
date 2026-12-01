@@ -9,7 +9,11 @@
         (focusin)="onFocusIn($event, toast.id)"
         (focusout)="resumeWhenIdle($event, toast.id)"
       >
-        <span class="flr-toast__icon mono" aria-hidden="true">{{ icon(toast.variant) }}</span>
+        <span
+          class="flr-toast__icon"
+          aria-hidden="true"
+          [flrIconMarkup]="icon(toast.variant)"
+        ></span>
         <div class="flr-toast__content">
           <div class="flr-toast__body">
             @if (toast.title; as title) {
@@ -34,7 +38,7 @@
           aria-label="Dismiss"
           (click)="dismiss($event, toast.id)"
         >
-          ×
+          <span class="flr-toast__close-icon" aria-hidden="true" [flrIconMarkup]="closeIcon"></span>
         </button>
       </div>
     }

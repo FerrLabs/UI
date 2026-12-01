@@ -1,16 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { GLYPHS_16 } from '../icon/glyphs';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { ToastService, ToastVariant } from './toast.service';
 
 const ICON: Record<ToastVariant, string> = {
-  info: '·',
-  success: '✓',
-  warning: '!',
-  error: '×',
+  info: GLYPHS_16.info,
+  success: GLYPHS_16.check,
+  warning: GLYPHS_16.incidents,
+  error: GLYPHS_16.close,
 };
 
 @Component({
   selector: 'flr-toast-container',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconMarkupDirective],
   templateUrl: './toast-container.component.html',
   styleUrl: './toast-container.component.css',
 })
@@ -18,6 +21,7 @@ export class ToastContainerComponent {
   private readonly service = inject(ToastService);
 
   protected readonly toasts = this.service.toasts;
+  protected readonly closeIcon = GLYPHS_16.close;
 
   protected icon(variant: ToastVariant): string {
     return ICON[variant];

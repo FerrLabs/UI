@@ -11,14 +11,14 @@ import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { MENU_FOCUSABLE, MenuComponent, type MenuFocusable } from '../menu/menu.component';
 import { SegmentedComponent, type SegmentedOption } from '../segmented/segmented.component';
 import { ThemeService, type ThemePreference } from '../theme/theme.service';
-import { USER_MENU_GLYPHS } from './user-menu-glyphs';
+import { GLYPHS as ICONS } from '../icon/glyphs';
 import type { UserMenuLabels } from './user-menu.labels';
 
 const PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 const GLYPHS = {
-  system: USER_MENU_GLYPHS.monitor,
-  light: USER_MENU_GLYPHS.sun,
-  dark: USER_MENU_GLYPHS.moon,
+  system: ICONS.monitor,
+  light: ICONS.sun,
+  dark: ICONS.moon,
 } as const satisfies Record<ThemePreference, string>;
 const OWN_KEYS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
@@ -42,7 +42,7 @@ export class UserMenuThemeComponent implements MenuFocusable {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly menu = inject(MenuComponent, { optional: true });
 
-  protected readonly moon = USER_MENU_GLYPHS.moon;
+  protected readonly moon = ICONS.moon;
   protected readonly options = computed<readonly SegmentedOption[]>(() => {
     const labels = this.labels();
     return PREFERENCES.map((value) => ({ value, label: labels[value], icon: GLYPHS[value] }));

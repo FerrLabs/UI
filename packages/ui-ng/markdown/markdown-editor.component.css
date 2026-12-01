@@ -55,6 +55,11 @@
   text-align: center;
 }
 
+.flr-md-editor__icon {
+  display: block;
+  margin: 0 auto;
+}
+
 .flr-md-editor__glyph::before {
   content: attr(data-glyph);
 }

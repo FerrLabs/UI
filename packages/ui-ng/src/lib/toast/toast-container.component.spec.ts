@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { Injector, runInInjectionContext, signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GLYPHS_16, type GlyphName } from '../icon/glyphs';
 import { ToastContainerComponent } from './toast-container.component';
 import { ToastService, type ToastVariant } from './toast.service';
 
@@ -89,13 +90,13 @@ afterEach(() => {
 });
 
 describe('ToastContainerComponent icons', () => {
-  it.each<[ToastVariant, string]>([
-    ['info', '·'],
-    ['success', '✓'],
-    ['warning', '!'],
-    ['error', '×'],
-  ])('%s uses %s', (variant, glyph) => {
-    expect(createContainer().container.iconFor(variant)).toBe(glyph);
+  it.each<[ToastVariant, GlyphName]>([
+    ['info', 'info'],
+    ['success', 'check'],
+    ['warning', 'incidents'],
+    ['error', 'close'],
+  ])('%s uses the %s icon', (variant, glyph) => {
+    expect(createContainer().container.iconFor(variant)).toBe(GLYPHS_16[glyph]);
   });
 });
 

@@ -10,6 +10,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { GLYPHS_16 } from '../icon/glyphs';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 
 export interface SiteSwitcherItem {
   readonly id: string;
@@ -22,6 +24,7 @@ export interface SiteSwitcherItem {
 @Component({
   selector: 'flr-site-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconMarkupDirective],
   templateUrl: './site-switcher.component.html',
   styleUrl: './site-switcher.component.css',
   host: {
@@ -31,6 +34,7 @@ export interface SiteSwitcherItem {
 })
 export class SiteSwitcherComponent {
   private readonly hostEl = inject(ElementRef<HTMLElement>);
+  protected readonly glyphs = GLYPHS_16;
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   readonly items = input<readonly SiteSwitcherItem[]>([]);

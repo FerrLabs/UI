@@ -7,6 +7,7 @@ import {
   type AppRailItem,
   type ProjectSwitcherItem,
 } from '@ferrlabs/ui-ng';
+import { icons } from '@ferrlabs/ui-foundation/icons';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 
@@ -56,6 +57,11 @@ const meta: Meta<AppRailComponent> = {
 export default meta;
 type Story = StoryObj<AppRailComponent>;
 
+const SETTINGS_ICON = icons.settings.replace(
+  '<svg ',
+  '<svg width="16" height="16" aria-hidden="true" ',
+);
+
 const shell = (variant: string) => `
       <div style="height:640px">
         <flr-shell [sections]="sections" [currentPath]="currentPath" [breadcrumb]="['Issues']">
@@ -65,9 +71,9 @@ const shell = (variant: string) => `
               rail-utility
               type="button"
               aria-label="Settings"
-              style="width:32px;height:32px;border:none;border-radius:9px;background:transparent;color:rgba(255,255,255,.62);cursor:pointer"
+              style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;border-radius:8px;background:transparent;color:rgba(255,255,255,.62);cursor:pointer"
             >
-              &#9881;
+              ${SETTINGS_ICON}
             </button>
             <flr-avatar rail-user name="Ada Doe" [size]="32" />
           </flr-app-rail>

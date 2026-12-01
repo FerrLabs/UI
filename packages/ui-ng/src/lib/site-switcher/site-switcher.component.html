@@ -69,7 +69,7 @@
               }
             </span>
             @if (item.id === activeId()) {
-              <span class="flr-ss__check" aria-hidden="true">✓</span>
+              <span class="flr-ss__check" aria-hidden="true" [flrIconMarkup]="glyphs.check"></span>
             }
           </button>
         }
@@ -78,7 +78,7 @@
     @if (createLabel(); as label) {
       <div class="flr-ss__sep"></div>
       <button type="button" class="flr-ss__footer-btn" (click)="onCreate()">
-        <span aria-hidden="true">+</span>
+        <span class="flr-ss__footer-icon" aria-hidden="true" [flrIconMarkup]="glyphs.plus"></span>
         <span class="flr-ss__footer-label">{{ label }}</span>
       </button>
     }

@@ -90,8 +90,8 @@ export const GlyphIcons: Story = {
   args: {
     locales: [],
     items: [
-      { id: 'shortcuts', label: 'Keyboard shortcuts', icon: '⌨', shortcut: '?' },
-      { id: 'settings', label: 'Settings', href: '/settings', icon: '⚙' },
+      { id: 'shortcuts', label: 'Keyboard shortcuts', icon: icons.keyboard, shortcut: '?' },
+      { id: 'settings', label: 'Settings', href: '/settings', icon: icons.settings },
       { id: 'signout', label: 'Sign out', danger: true },
     ],
   },

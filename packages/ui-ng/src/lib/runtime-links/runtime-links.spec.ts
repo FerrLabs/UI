@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { isTrustedIconMarkup } from '../icon/icon-markup';
 import {
   accountUrl,
   brandApps,
@@ -93,6 +94,13 @@ describe('userMenuItems', () => {
       ['signout', undefined],
     ]);
     expect(items.at(-1)?.separatorAbove).toBe(true);
+  });
+
+  it('gives the default rows icon markup the user menu renders as SVG', () => {
+    const [profile, prefs] = userMenuItems({ env: { accountUrl: 'https://acc.test' } });
+    expect(isTrustedIconMarkup(profile.icon)).toBe(true);
+    expect(isTrustedIconMarkup(prefs.icon)).toBe(true);
+    expect(profile.icon).not.toBe(prefs.icon);
   });
 
   it('inserts extra items before sign out and separates sign out when only extras exist', () => {
