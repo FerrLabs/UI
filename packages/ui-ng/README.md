@@ -382,6 +382,21 @@ import {
   with the components (`ViewEncapsulation.None`, scoped by the `.flr-code` and
   `.flr-markdown` host classes so the rendered HTML can be styled).
 
+## Deprecated
+
+These still work and render as before. They are removed in the next major:
+
+| API                                           | Use instead                                       |
+| --------------------------------------------- | ------------------------------------------------- |
+| `flr-page-header` input `eyebrow`             | Nothing: the title and breadcrumbs carry it       |
+| `flr-comparison-table` input `eyebrow`        | Nothing: `heading` carries it                     |
+| `flr-site-card` slot `[site-card-eyebrow]`    | Nothing: `label` and `[site-card-meta]` carry it  |
+| `flr-project-switcher` input `triggerEyebrow` | Nothing: the current item label and meta carry it |
+
+In dev mode each one logs a single `console.warn` the first time it is used. Production builds stay
+silent. The slot warning covers content present when the card first renders, not content projected
+later.
+
 ## Conventions
 
 - **Standalone** components, no NgModules.

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { deprecatedInput } from '../deprecation/warn-deprecated';
 
 export type ComparisonCell = boolean | string;
 
@@ -247,7 +248,12 @@ export class ComparisonTableComponent {
   readonly yesLabel = input('Yes');
   readonly noLabel = input('No');
   readonly partialLabel = input('Partial');
-  readonly eyebrow = input('');
+  readonly eyebrow = input('', {
+    transform: deprecatedInput<string>(
+      'flr-comparison-table.eyebrow',
+      'flr-comparison-table: the `eyebrow` input is deprecated and goes away in the next major. Remove it, the heading carries the context.',
+    ),
+  });
   readonly heading = input('');
   readonly headingAccent = input('');
   readonly lead = input('');
