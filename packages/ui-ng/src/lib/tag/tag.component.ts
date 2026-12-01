@@ -47,7 +47,7 @@ const SIZE: Record<TagSize, { padding: string; fontSize: string; gap: string; do
             <path
               d="m3 3 6 6M3 9 9 3"
               stroke="currentColor"
-              stroke-width="1.5"
+              stroke-width="1.75"
               stroke-linecap="round"
             />
           </svg>

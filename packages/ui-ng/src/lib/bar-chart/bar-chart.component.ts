@@ -125,7 +125,7 @@ function niceCeil(raw: number): number {
       opacity: 0.75;
     }
     .flr-bc__summary {
-      font: 400 11.5px/1.2 var(--flr-bc-mono);
+      font: 400 12px/1.2 var(--flr-bc-mono);
       color: var(--color-ink-3, #5d6b80);
     }
     .flr-bc__grid {
@@ -215,7 +215,7 @@ function niceCeil(raw: number): number {
       display: flex;
       flex-direction: column;
       gap: 1px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       border-radius: var(--radius-control, 8px);
       corner-shape: var(--corner-shape, round);
       background: var(--flr-tooltip-bg, rgba(20, 20, 20, 0.94));

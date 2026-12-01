@@ -247,7 +247,7 @@ interface BrandRow {
       color: var(--color-ink-2, #475569);
       background: transparent;
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
-      font-size: 13.5px;
+      font-size: 14px;
       transition: background 120ms;
     }
     .flr-bd__app:hover {

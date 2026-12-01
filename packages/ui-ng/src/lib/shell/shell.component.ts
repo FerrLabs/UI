@@ -382,7 +382,7 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
       border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
       background: var(--color-card, #fff);
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.04em;
     }
     .flr-shell__slot {

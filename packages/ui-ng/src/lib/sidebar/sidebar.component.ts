@@ -315,7 +315,7 @@ export class SidebarSectionComponent {
       border: none;
       cursor: pointer;
       color: var(--color-ink-2, #475569);
-      font-size: 13.5px;
+      font-size: 14px;
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
       transition: background 120ms;
       position: relative;

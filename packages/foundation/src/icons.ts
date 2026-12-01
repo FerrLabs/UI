@@ -1,6 +1,6 @@
 /**
  * FerrLabs icon set — Lucide-inspired stroke icons designed at 24×24 viewBox,
- * stroke-width 1.5, stroke="currentColor". Render at any size; the icon column
+ * stroke-width 1.75, stroke="currentColor". Render at any size; the icon column
  * in `@ferrlabs/ui-primitives` Sidebar uses 16×16. Each entry is a raw SVG
  * string for portability across React + Astro.
  */

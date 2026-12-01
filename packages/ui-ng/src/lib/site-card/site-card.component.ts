@@ -30,7 +30,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
           <path
             d="M3 4.5L6 7.5L9 4.5"
             stroke="currentColor"
-            stroke-width="1.4"
+            stroke-width="1.75"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -73,7 +73,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     }
     .flr-sc__eyebrow {
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;

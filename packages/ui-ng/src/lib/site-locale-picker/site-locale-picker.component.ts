@@ -51,7 +51,7 @@ let nextPanelId = 0;
         height="14"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.4"
+        stroke-width="1.75"
         stroke-linecap="round"
         aria-hidden="true"
       >
@@ -68,7 +68,7 @@ let nextPanelId = 0;
         height="10"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.4"
+        stroke-width="1.75"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
@@ -112,7 +112,7 @@ let nextPanelId = 0;
                 height="12"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.6"
+                stroke-width="1.75"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
@@ -140,7 +140,7 @@ let nextPanelId = 0;
     .flr-locale-picker__trigger {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       box-sizing: border-box;
       min-height: 44px;
       padding: 6px 10px 6px 12px;
