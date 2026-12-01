@@ -12,13 +12,15 @@ export class IconMarkupDirective {
   constructor() {
     effect(() => {
       const icon = parseTrustedIcon(this.flrIconMarkup(), (markup) => this.parse(markup));
-      this.host.nativeElement.replaceChildren(...(icon ? [icon] : []));
+      const host = this.host.nativeElement;
+      host.textContent = '';
+      if (icon) host.appendChild(icon);
     });
   }
 
   private parse(markup: string): Element | null {
     const template = this.document.createElement('template');
     template.innerHTML = markup;
-    return template.content.firstElementChild;
+    return template.content.querySelector('svg');
   }
 }
