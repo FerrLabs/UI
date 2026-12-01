@@ -87,6 +87,18 @@ The dark palette is a neutral graphite with three surface levels: `--color-app-s
 
 Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and must not redefine `--color-fg*`, `--color-bg*`, `--color-accent-soft` or the `--shadow-*` tokens with literals: a literal stays light under the dark theme.
 
+## Label tokens
+
+Section markers (sidebar and menu group titles, divider and stat labels, switcher panel titles,
+footer column titles, table group heads, code language labels) share one uppercase mono style:
+
+| Token              | Value  | Use                        |
+| ------------------ | ------ | -------------------------- |
+| `--label-size`     | 11px   | Font size of a marker      |
+| `--label-tracking` | 0.14em | Letter spacing of a marker |
+
+Form labels, buttons, navigation links and tags are sentence case and do not use these tokens.
+
 ## Radius tokens
 
 | Token              | Value | Tailwind utility  | Use                                                 |

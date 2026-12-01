@@ -158,8 +158,7 @@ let nextPanelId = 0;
         Consolas,
         monospace
       );
-      font-size: 11px;
-      letter-spacing: 0.08em;
+      font-size: 12px;
       text-transform: uppercase;
       cursor: pointer;
       transition:
@@ -233,8 +232,8 @@ let nextPanelId = 0;
         Consolas,
         monospace
       );
-      font-size: 11px;
-      letter-spacing: 0.08em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-ink-3, #64748b);
     }

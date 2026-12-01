@@ -174,9 +174,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       margin-left: auto;
     }
     .nav__link {
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: 13px;
       color: var(--color-ink-2, #475569);
       position: relative;
       display: inline-flex;
@@ -204,9 +202,8 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.04em;
       box-sizing: border-box;
       min-height: 44px;
       margin-left: 8px;
@@ -243,9 +240,8 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       min-height: 44px;
       align-items: center;
       padding: 8px 14px;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
     @media (max-width: 880px) {

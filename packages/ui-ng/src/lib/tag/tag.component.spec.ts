@@ -65,8 +65,8 @@ describe('TagComponent styles', () => {
   });
 
   it.each([
-    ['sm', '9.5px', '2px 6px', 4],
-    ['md', '10px', '3px 8px', 5],
+    ['sm', '11px', '2px 6px', 4],
+    ['md', '12px', '3px 8px', 5],
   ])('size %s sets font, padding and dot size', (size, font, padding, dot) => {
     const { internals } = setup({ size });
     expect(internals.styles()['font-size']).toBe(font);

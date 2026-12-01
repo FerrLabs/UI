@@ -1,11 +1,11 @@
 <div class="flr-field">
   <div class="flr-field__head">
     @if (group()) {
-      <span class="flr-field__label mono" [id]="labelId">
+      <span class="flr-field__label" [id]="labelId">
         <ng-container *ngTemplateOutlet="labelContent" />
       </span>
     } @else {
-      <label class="flr-field__label mono" [attr.for]="labelFor()">
+      <label class="flr-field__label" [attr.for]="labelFor()">
         <ng-container *ngTemplateOutlet="labelContent" />
       </label>
     }

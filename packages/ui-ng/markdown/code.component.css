@@ -20,8 +20,8 @@
 }
 .flr-code__lang {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: var(--label-size, 11px);
+  letter-spacing: var(--label-tracking, 0.14em);
   text-transform: uppercase;
   color: var(--color-ink-3, #5d6b80);
 }

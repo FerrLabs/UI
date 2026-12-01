@@ -224,8 +224,8 @@ interface BrandRow {
       padding: 10px 12px 4px;
       margin-top: 4px;
       border-top: 1px solid var(--color-rule, rgba(30, 41, 59, 0.1));
-      font-size: 10px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-ink-3, #64748b);
     }
@@ -341,8 +341,8 @@ interface BrandRow {
       align-items: center;
       gap: 8px;
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-ink-3, #64748b);
     }

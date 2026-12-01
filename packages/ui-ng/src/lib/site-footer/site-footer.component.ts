@@ -122,8 +122,8 @@ import {
       gap: 24px;
     }
     .footer__col-title {
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--paper-ink-3, var(--color-ink-3, #64748b));
       margin-bottom: 4px;

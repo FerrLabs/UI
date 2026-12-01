@@ -111,6 +111,8 @@
   --corner-shape: squircle;
   --control-height: 40px;
   --font-display-weight: 900;
+  --label-size: 11px;
+  --label-tracking: 0.14em;
 }
 
 /* Dark mode tokens — opt-in via `<html data-theme="dark">`. The marketing

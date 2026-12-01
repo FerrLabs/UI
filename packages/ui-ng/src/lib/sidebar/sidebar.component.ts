@@ -223,8 +223,8 @@ export class SidebarComponent {
     .flr-sb-section__title {
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
       padding: 4px 12px;
-      font-size: 10px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-ink-3, #64748b);
       margin-bottom: 6px;

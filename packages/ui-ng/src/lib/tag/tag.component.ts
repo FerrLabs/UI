@@ -20,8 +20,8 @@ const VARIANT_TEXT: Record<TagVariant, string> = {
 };
 
 const SIZE: Record<TagSize, { padding: string; fontSize: string; gap: string; dot: number }> = {
-  sm: { padding: '2px 6px', fontSize: '9.5px', gap: '5px', dot: 4 },
-  md: { padding: '3px 8px', fontSize: '10px', gap: '6px', dot: 5 },
+  sm: { padding: '2px 6px', fontSize: '11px', gap: '5px', dot: 4 },
+  md: { padding: '3px 8px', fontSize: '12px', gap: '6px', dot: 5 },
 };
 
 @Component({
@@ -64,8 +64,6 @@ const SIZE: Record<TagSize, { padding: string; fontSize: string; gap: string; do
       align-items: center;
       border-radius: min(var(--radius-control, 8px), 4px);
       corner-shape: var(--corner-shape, round);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       white-space: nowrap;
     }
     .flr-tag__dot {

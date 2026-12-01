@@ -140,9 +140,8 @@ interface SiblingLink {
       background: transparent;
       color: var(--paper-ink);
       padding: 8px 16px;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
     .docs__sidebar {
@@ -160,8 +159,8 @@ interface SiblingLink {
       margin-bottom: 28px;
     }
     .docs__versions-label {
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--paper-ink-3);
     }
@@ -199,8 +198,8 @@ interface SiblingLink {
       margin-bottom: 20px;
     }
     .docs__section-label {
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--paper-ink-3);
       cursor: pointer;
@@ -310,8 +309,8 @@ interface SiblingLink {
       align-items: flex-end;
     }
     .docs__pager-dir {
-      font-size: 10px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--paper-ink-3);
     }
@@ -329,8 +328,8 @@ interface SiblingLink {
       overflow-y: auto;
     }
     .docs__toc-label {
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--paper-ink-3);
       margin-bottom: 14px;
