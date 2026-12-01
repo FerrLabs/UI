@@ -62,8 +62,9 @@ export interface InjectionHarness {
   flush(): void;
 }
 
-interface InputNode<T> {
-  applyValueToInputSignal(node: InputNode<T>, value: T): void;
+interface InputNode<T, U> {
+  transformFn?: (value: U) => T;
+  applyValueToInputSignal(node: InputNode<T, U>, value: T): void;
 }
 
 export function createHarness(providers: readonly Provider[] = []): InjectionHarness {
@@ -84,6 +85,6 @@ export function createHarness(providers: readonly Provider[] = []): InjectionHar
 }
 
 export function setInput<T, U>(input: InputSignalWithTransform<T, U>, value: U): void {
-  const node = (input as unknown as Record<symbol, InputNode<U>>)[ɵSIGNAL];
-  node.applyValueToInputSignal(node, value);
+  const node = (input as unknown as Record<symbol, InputNode<T, U>>)[ɵSIGNAL];
+  node.applyValueToInputSignal(node, node.transformFn ? node.transformFn(value) : (value as never));
 }

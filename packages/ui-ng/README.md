@@ -380,7 +380,8 @@ These still work and render as before. They are removed in the next major:
 | `flr-project-switcher` input `triggerEyebrow` | Nothing: the current item label and meta carry it |
 
 In dev mode each one logs a single `console.warn` the first time it is used. Production builds stay
-silent.
+silent. The slot warning covers content present when the card first renders, not content projected
+later.
 
 ## Conventions
 

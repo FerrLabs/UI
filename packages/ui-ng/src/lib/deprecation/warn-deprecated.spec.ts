@@ -1,10 +1,11 @@
 import '@angular/compiler';
-import { type InputSignalWithTransform, ɵSIGNAL } from '@angular/core';
+import type { InputSignalWithTransform } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComparisonTableComponent } from '../comparison-table/comparison-table.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { ProjectSwitcherComponent } from '../project-switcher/project-switcher.component';
-import { createComponent } from '../testing/component-harness';
+import { SiteCardComponent } from '../site-card/site-card.component';
+import { createComponent, setInput } from '../testing/component-harness';
 import { deprecatedInput, warnDeprecated } from './warn-deprecated';
 
 let warn: ReturnType<typeof vi.spyOn>;
@@ -43,16 +44,6 @@ describe('deprecatedInput', () => {
   });
 });
 
-interface InputNode {
-  transformFn?: (value: unknown) => unknown;
-  applyValueToInputSignal(node: InputNode, value: unknown): void;
-}
-
-function bind(input: InputSignalWithTransform<unknown, unknown>, value: unknown): void {
-  const node = (input as unknown as Record<symbol, InputNode>)[ɵSIGNAL];
-  node.applyValueToInputSignal(node, node.transformFn ? node.transformFn(value) : value);
-}
-
 describe('deprecated eyebrow inputs', () => {
   it.each([
     ['flr-page-header eyebrow', () => createComponent(PageHeaderComponent).eyebrow],
@@ -64,14 +55,38 @@ describe('deprecated eyebrow inputs', () => {
   ] as const)('%s warns once when bound and never when left unset', (_name, create) => {
     const input = create() as InputSignalWithTransform<unknown, unknown>;
     expect(input()).toBeFalsy();
-    bind(input, null);
+    setInput(input, null);
     expect(warn).not.toHaveBeenCalled();
 
-    bind(input, 'Workspace');
-    bind(create() as InputSignalWithTransform<unknown, unknown>, 'Again');
+    setInput(input, 'Workspace');
+    setInput(create() as InputSignalWithTransform<unknown, unknown>, 'Again');
 
     expect(input()).toBe('Workspace');
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain('deprecated');
+  });
+});
+
+describe('deprecated site card eyebrow slot', () => {
+  const projected = (reported: boolean) => ({
+    hasAttribute: (name: string) => reported && name === 'data-flr-deprecation-reported',
+  });
+  const render = (children: readonly ReturnType<typeof projected>[]) =>
+    createComponent(SiteCardComponent, {
+      label: 'ferrlabs.com',
+      eyebrow: { nativeElement: { children } },
+    }).ngAfterViewInit();
+
+  it('stays silent for an empty slot and for content its owner already reported', () => {
+    render([]);
+    render([projected(true)]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('warns once for content projected by a consumer', () => {
+    render([projected(true), projected(false)]);
+    render([projected(false)]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('[site-card-eyebrow]');
   });
 });
