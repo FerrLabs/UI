@@ -85,7 +85,7 @@ import {
     }
     .footer__wordmark {
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
-      font-weight: 900;
+      font-weight: var(--font-display-weight, 900);
       font-size: 36px;
       letter-spacing: -0.03em;
       color: var(--paper-ink, var(--color-ink, #1e293b));

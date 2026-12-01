@@ -133,7 +133,7 @@ export interface BreadcrumbCrumb {
     }
     .flr-ph__title {
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
-      font-weight: 900;
+      font-weight: var(--font-display-weight, 900);
       font-size: clamp(28px, 3vw, 40px);
       line-height: 1.05;
       letter-spacing: -0.025em;
