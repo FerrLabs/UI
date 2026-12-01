@@ -217,9 +217,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       color: #fff;
       color: oklch(from var(--accent, #1e293b) clamp(0, (0.564 - l) * 1000, 1) 0 0);
       text-decoration: none;
-      transition:
-        transform 180ms,
-        opacity 180ms;
+      transition: opacity 180ms;
     }
     .nav__cta-icon {
       display: inline-flex;
@@ -231,7 +229,6 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       margin-left: 16px;
     }
     .nav__cta:hover {
-      transform: translateY(-1px);
       opacity: 0.92;
     }
     .nav__toggle {

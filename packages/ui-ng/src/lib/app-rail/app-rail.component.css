@@ -77,15 +77,13 @@
   transition:
     opacity 130ms ease,
     filter 130ms ease,
-    box-shadow 130ms ease,
-    transform 130ms ease;
+    box-shadow 130ms ease;
 }
 
 .flr-rail__tile:hover,
 .flr-rail__tile:focus-visible {
-  transform: translateY(-1px);
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.34),
     0 0 0 1px color-mix(in srgb, var(--flr-rail-accent, #64748b) 55%, transparent);
 }
 
@@ -197,10 +195,5 @@
   .flr-rail__tile,
   .flr-rail__tip {
     transition: none;
-  }
-
-  .flr-rail__tile:hover,
-  .flr-rail__tile:focus-visible {
-    transform: none;
   }
 }

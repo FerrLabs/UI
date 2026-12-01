@@ -299,14 +299,11 @@ interface SiblingLink {
       border-radius: var(--radius-modal, 24px);
       corner-shape: var(--corner-shape, round);
       text-decoration: none;
-      transition:
-        border-color 160ms ease,
-        transform 160ms ease;
+      transition: border-color 160ms ease;
       max-width: 48%;
     }
     .docs__pager-link:hover {
       border-color: var(--accent);
-      transform: translateY(-1px);
     }
     .docs__pager-link--next {
       text-align: right;
