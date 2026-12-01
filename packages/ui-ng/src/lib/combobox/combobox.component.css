@@ -59,7 +59,7 @@ flr-combobox {
   box-sizing: border-box;
   margin: 0;
   padding: 8px 12px;
-  font: 400 13px/1.4 var(--flr-font-sans, system-ui);
+  font: 400 13px/1.4 var(--flr-ms-font);
 }
 
 .flr-cb__more-status,
@@ -108,7 +108,7 @@ flr-combobox {
   flex: 1 1 160px;
   margin: 0;
   padding: 8px 0;
-  font: 400 12.5px/1.4 var(--flr-font-sans, system-ui);
+  font: 400 12.5px/1.4 var(--flr-ms-font);
   color: var(--color-danger-text);
 }
 

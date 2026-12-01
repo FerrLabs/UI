@@ -118,6 +118,8 @@ let nextId = 0;
       display: block;
     }
     .flr-ts {
+      --flr-ts-font: var(--flr-font-sans, var(--font-sans, 'Fraunces', Georgia, ui-serif, serif));
+      --flr-ts-accent: var(--flr-accent, var(--color-accent, var(--color-ink, #1e293b)));
       border: 1px solid var(--flr-rule, var(--color-rule, #e2e8f0));
       border-radius: var(--radius-card, 16px);
       corner-shape: var(--corner-shape, round);
@@ -133,7 +135,7 @@ let nextId = 0;
       border: 0;
       border-bottom: 1px solid var(--flr-rule, var(--color-rule, #e2e8f0));
       padding: 9px 12px;
-      font: 400 13px/1.4 var(--flr-font-sans, system-ui);
+      font: 400 13px/1.4 var(--flr-ts-font);
       color: inherit;
       background: transparent;
     }
@@ -143,7 +145,7 @@ let nextId = 0;
     }
     .flr-ts__search:focus {
       outline: none;
-      border-bottom-color: var(--flr-accent, #f59e0b);
+      border-bottom-color: var(--flr-ts-accent);
     }
     .flr-ts__tree {
       max-height: 320px;
@@ -170,7 +172,7 @@ let nextId = 0;
       cursor: pointer;
       padding: 0;
       text-align: left;
-      font: 500 13px/1.4 var(--flr-font-sans, system-ui);
+      font: 500 13px/1.4 var(--flr-ts-font);
     }
     .flr-ts__chev {
       display: inline-block;
@@ -199,15 +201,16 @@ let nextId = 0;
       gap: 9px;
       padding: 6px 12px 6px 33px;
       cursor: pointer;
-      font: 400 13px/1.4 var(--flr-font-sans, system-ui);
+      font: 400 13px/1.4 var(--flr-ts-font);
     }
     .flr-ts__row:hover {
       background: color-mix(in oklab, currentColor 5%, transparent);
     }
     .flr-ts__row--on {
-      background: color-mix(in oklab, var(--flr-accent, #f59e0b) 8%, transparent);
+      background: color-mix(in oklab, var(--flr-ts-accent) 8%, transparent);
     }
     .flr-ts__box {
+      accent-color: var(--flr-ts-accent);
       margin-top: 2px;
       flex-shrink: 0;
     }
@@ -223,7 +226,7 @@ let nextId = 0;
     }
     .flr-ts__hint {
       font-size: 11.5px;
-      opacity: 0.65;
+      color: var(--color-ink-3, #5d6b80);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -231,7 +234,7 @@ let nextId = 0;
     .flr-ts__empty {
       margin: 0;
       padding: 14px 12px;
-      font: 400 12.5px/1.4 var(--flr-font-sans, system-ui);
+      font: 400 12.5px/1.4 var(--flr-ts-font);
       opacity: 0.6;
     }
     .flr-ts__foot {
@@ -241,7 +244,7 @@ let nextId = 0;
       gap: 8px;
       padding: 7px 12px;
       border-top: 1px solid var(--flr-rule, var(--color-rule, #e2e8f0));
-      font: 400 11.5px/1 var(--flr-font-sans, system-ui);
+      font: 400 11.5px/1 var(--flr-ts-font);
       opacity: 0.75;
     }
     .flr-ts__clear {
