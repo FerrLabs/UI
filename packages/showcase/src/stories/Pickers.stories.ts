@@ -19,6 +19,26 @@ const WORKFLOWS = [
   { value: 'ag-review', label: 'Review agent', hint: 'Agent' },
 ];
 
+const SONAR_PROJECTS = Array.from({ length: 23 }, (_, i) => ({
+  value: `ferr_${i + 1}`,
+  label: `Service ${i + 1}`,
+  hint: `ferr_service_${i + 1}`,
+}));
+
+const LINKABLE = [
+  {
+    value: 'ferr_api',
+    label: 'Backend API',
+    hint: 'ferr_api',
+    disabled: true,
+    disabledReason: 'Linked to Mobile',
+  },
+  { value: 'ferr_web', label: 'Web app', hint: 'ferr_web' },
+  { value: 'ferr_docs', label: 'Docs', hint: 'ferr_docs' },
+];
+
+const PAGE_SIZE = 10;
+
 const GROUPS = [
   { id: 'eu', label: 'Europe', options: REGIONS.slice(0, 2) },
   { id: 'us', label: 'Americas', options: REGIONS.slice(2, 3) },
@@ -266,4 +286,276 @@ export const ComboboxLoading: Story = {
     await userEvent.click(canvas.getByRole('combobox'));
     await expect(await overlay.findByRole('status')).toHaveTextContent('Loading…');
   },
+};
+
+export const ComboboxDisabledOption: Story = {
+  render: () => ({
+    props: { options: LINKABLE, picked: new FormControl<string | null>(null) },
+    template: `
+      <div style="max-width:320px; min-height:320px">
+        <flr-combobox
+          [options]="options"
+          aria-label="SonarQube project"
+          placeholder="Choose a SonarQube project"
+          searchPlaceholder="Search projects"
+          [formControl]="picked"
+        />
+        <p data-testid="value" style="margin-top:12px">{{ picked.value }}</p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overlay = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('combobox', { name: /^SonarQube project:/ });
+    const value = canvas.getByTestId('value');
+
+    await userEvent.click(trigger);
+    const listbox = await overlay.findByRole('listbox');
+    const search = overlay.getByRole('combobox', { name: 'Search projects' });
+    const linked = within(listbox).getByRole('option', { name: /Backend API.*Linked to Mobile/ });
+    await expect(linked).toHaveAttribute('aria-disabled', 'true');
+    await expect(within(listbox).getByRole('option', { name: /Web app/ })).not.toHaveAttribute(
+      'aria-disabled',
+    );
+    await waitFor(() => expect(search).toHaveFocus());
+    await expect(search).toHaveAttribute(
+      'aria-activedescendant',
+      within(listbox).getByRole('option', { name: /Web app/ }).id,
+    );
+
+    await userEvent.click(linked);
+    await expect(value.textContent?.trim()).toBe('');
+    await expect(overlay.getByRole('listbox')).toBeVisible();
+
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(search).toHaveAttribute('aria-activedescendant', linked.id);
+    await userEvent.keyboard('{Enter}');
+    await expect(value.textContent?.trim()).toBe('');
+    await expect(overlay.getByRole('listbox')).toBeVisible();
+
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() => expect(value).toHaveTextContent('ferr_web'));
+    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+function pagedSearch(failFirstPageTwo: boolean) {
+  const options = signal<typeof SONAR_PROJECTS>([]);
+  const loading = signal(true);
+  const loadingMore = signal(false);
+  const hasMore = signal(false);
+  const error = signal<string | null>(null);
+  const requests = signal(0);
+  let query = '';
+  let shouldFail = failFirstPageTwo;
+  const matches = () => SONAR_PROJECTS.filter((o) => o.label.toLowerCase().includes(query));
+  const search = (next: string) => {
+    query = next.toLowerCase();
+    loading.set(true);
+    error.set(null);
+    options.set([]);
+    setTimeout(() => {
+      const all = matches();
+      options.set(all.slice(0, PAGE_SIZE));
+      hasMore.set(all.length > PAGE_SIZE);
+      loading.set(false);
+    }, 150);
+  };
+  const more = () => {
+    requests.update((n) => n + 1);
+    loadingMore.set(true);
+    error.set(null);
+    setTimeout(() => {
+      loadingMore.set(false);
+      if (shouldFail) {
+        shouldFail = false;
+        error.set('Could not load projects from SonarQube.');
+        return;
+      }
+      const all = matches();
+      const next = all.slice(0, options().length + PAGE_SIZE);
+      options.set(next);
+      hasMore.set(next.length < all.length);
+    }, 400);
+  };
+  search('');
+  return {
+    props: {
+      options,
+      loading,
+      loadingMore,
+      hasMore,
+      error,
+      requests,
+      search,
+      more,
+      picked: new FormControl<string | null>(null),
+    },
+    template: `
+      <div style="max-width:320px; min-height:460px">
+        <flr-combobox
+          [options]="options()"
+          [loading]="loading()"
+          [loadingMore]="loadingMore()"
+          [hasMore]="hasMore()"
+          [error]="error()"
+          [localFilter]="false"
+          aria-label="SonarQube project"
+          placeholder="Choose a SonarQube project"
+          searchPlaceholder="Search projects"
+          loadingText="Loading SonarQube projects…"
+          noMatchText="No project matches."
+          emptyText="The service token cannot see any project. Ask an admin to give it Browse permission."
+          [formControl]="picked"
+          (searchChange)="search($event)"
+          (loadMore)="more()"
+          (retry)="more()"
+        />
+        <p data-testid="requests">{{ requests() }}</p>
+        <p data-testid="value">{{ picked.value }}</p>
+      </div>`,
+  };
+}
+
+export const ComboboxLoadMore: Story = {
+  render: () => pagedSearch(false),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overlay = within(canvasElement.ownerDocument.body);
+    const requests = canvas.getByTestId('requests');
+    await userEvent.click(canvas.getByRole('combobox', { name: /^SonarQube project:/ }));
+    const listbox = await overlay.findByRole('listbox');
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(10));
+
+    await userEvent.click(overlay.getByRole('button', { name: 'Load more' }));
+    await expect(await overlay.findByText('Loading more…')).toHaveAttribute('role', 'status');
+    await expect(listbox).toHaveAttribute('aria-busy', 'true');
+    await expect(overlay.queryByRole('button', { name: 'Load more' })).toBeNull();
+    await expect(overlay.getByRole('combobox', { name: 'Search projects' })).toHaveFocus();
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(20));
+    await expect(within(listbox).getAllByRole('option')[0]).toHaveTextContent('Service 1');
+    await expect(listbox).toHaveAttribute('aria-busy', 'false');
+
+    await userEvent.keyboard('{ArrowDown}'.repeat(20));
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(23));
+    await expect(requests).toHaveTextContent('2');
+    await expect(overlay.queryByRole('button', { name: 'Load more' })).toBeNull();
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('ferr_23'));
+    await expect(requests).toHaveTextContent('2');
+  },
+};
+
+export const ComboboxLoadingMore: Story = {
+  render: () => ({
+    props: { options: SONAR_PROJECTS.slice(0, 3), picked: new FormControl<string | null>(null) },
+    template: `
+      <div style="max-width:320px; min-height:320px">
+        <flr-combobox
+          [options]="options"
+          [hasMore]="true"
+          [loadingMore]="true"
+          [localFilter]="false"
+          aria-label="SonarQube project"
+          [formControl]="picked"
+        />
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const overlay = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole('combobox'));
+    await expect(await overlay.findByRole('status')).toHaveTextContent('Loading more…');
+    await expect(overlay.getByRole('listbox')).toHaveAttribute('aria-busy', 'true');
+  },
+};
+
+export const ComboboxEmpty: Story = {
+  render: () => ({
+    props: { options: [], picked: new FormControl<string | null>(null) },
+    template: `
+      <div style="max-width:320px; min-height:240px">
+        <flr-combobox
+          [options]="options"
+          [localFilter]="false"
+          aria-label="SonarQube project"
+          emptyText="The service token cannot see any project. Ask an admin to give it Browse permission."
+          [formControl]="picked"
+        />
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const overlay = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole('combobox'));
+    await expect(await overlay.findByRole('status')).toHaveTextContent(
+      'The service token cannot see any project.',
+    );
+    await expect(overlay.queryByRole('option')).toBeNull();
+  },
+};
+
+export const ComboboxError: Story = {
+  render: () => pagedSearch(true),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overlay = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('combobox', { name: /^SonarQube project:/ }));
+    const listbox = await overlay.findByRole('listbox');
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(10));
+    await userEvent.click(overlay.getByRole('button', { name: 'Load more' }));
+
+    const alert = await overlay.findByRole('alert');
+    await expect(alert).toHaveTextContent('Could not load projects from SonarQube.');
+    await expect(within(listbox).getAllByRole('option')).toHaveLength(10);
+    await expect(overlay.queryByRole('button', { name: 'Load more' })).toBeNull();
+
+    await userEvent.tab();
+    const retry = overlay.getByRole('button', { name: 'Try again' });
+    await expect(retry).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(20));
+    await expect(overlay.queryByRole('alert')).toBeNull();
+    await expect(overlay.getByRole('combobox', { name: 'Search projects' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+  },
+};
+
+export const ComboboxLoadFailed: Story = {
+  render: () => {
+    const retries = signal(0);
+    return {
+      props: { options: [], retries, picked: new FormControl<string | null>(null) },
+      template: `
+        <div style="max-width:320px; min-height:240px">
+          <flr-combobox
+            [options]="options"
+            [localFilter]="false"
+            error="Could not load projects from SonarQube."
+            aria-label="SonarQube project"
+            [formControl]="picked"
+            (retry)="retries.set(retries() + 1)"
+          />
+          <p data-testid="retries">{{ retries() }}</p>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overlay = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('combobox'));
+    await expect(await overlay.findByRole('alert')).toHaveTextContent(
+      'Could not load projects from SonarQube.',
+    );
+    await expect(overlay.queryByText('Nothing to choose from.')).toBeNull();
+    await userEvent.click(overlay.getByRole('button', { name: 'Try again' }));
+    await expect(canvas.getByTestId('retries')).toHaveTextContent('1');
+    await expect(overlay.getByRole('listbox')).toBeVisible();
+  },
+};
+
+export const ComboboxNarrow: Story = {
+  ...ComboboxDisabledOption,
+  globals: { viewport: { value: 'phoneNarrow', isRotated: false } },
 };
