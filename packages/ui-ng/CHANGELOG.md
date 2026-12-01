@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.73.0] - 2026-12-01
+
+### Features
+
+- feat(ui-ng): fill the segmented track with the selected thumb (#953)
+
 ## [1.72.0] - 2026-12-01
 
 ### Features
