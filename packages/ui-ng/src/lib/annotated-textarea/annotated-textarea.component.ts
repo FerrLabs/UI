@@ -228,7 +228,7 @@ function segmentsFor(value: string, diagnostics: readonly TextareaDiagnostic[]):
       font-size: 12px;
       line-height: 1.4;
       pointer-events: none;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--color-shadow, #0f172a) 22%, transparent);
     }
     .flr-at__bubble--below {
       transform: none;

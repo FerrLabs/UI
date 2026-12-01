@@ -74,7 +74,7 @@
 }
 
 .flr-as--collapsed .flr-as__trigger:hover .flr-as__mark {
-  background: color-mix(in srgb, var(--flr-as-accent, #ffffff) 26%, #101012);
+  background: color-mix(in srgb, var(--flr-as-accent, #ffffff) 26%, var(--color-app-rail, #101012));
 }
 
 .flr-as--collapsed .flr-as__trigger[aria-expanded='true'] .flr-as__mark {
@@ -90,7 +90,7 @@
   flex: none;
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
-  background: color-mix(in srgb, var(--flr-as-accent, #ffffff) 16%, #101012);
+  background: color-mix(in srgb, var(--flr-as-accent, #ffffff) 16%, var(--color-app-rail, #101012));
 }
 
 .flr-as__trigger .flr-as__mark {

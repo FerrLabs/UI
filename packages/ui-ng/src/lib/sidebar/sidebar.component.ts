@@ -152,7 +152,7 @@ let sidebarCounter = 0;
         height: 100%;
         padding: 0;
         border: none;
-        background: var(--flr-sidebar-backdrop, rgba(15, 23, 42, 0.5));
+        background: var(--flr-sidebar-backdrop, var(--color-scrim, rgba(15, 23, 42, 0.5)));
         opacity: 0;
         transition: opacity 220ms ease;
       }
