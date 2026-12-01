@@ -154,9 +154,12 @@
 }
 
 .flr-as__caption {
-  font-size: var(--label-size, 11px);
-  letter-spacing: var(--label-tracking, 0.14em);
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .flr-as__chevron,
