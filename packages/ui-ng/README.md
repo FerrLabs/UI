@@ -177,6 +177,17 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
+To avoid a light frame before Angular bootstraps, paste this into the `<head>` of `index.html`,
+before the stylesheets. It reads `localStorage['flr-theme']` and `prefers-color-scheme` and sets
+`data-theme="dark"` on `<html>`, with the same resolution as `ThemeService`. It is exported as
+`THEME_PREPAINT_SCRIPT` (generated from the same storage key and rule as the service), and a test
+checks it against `ThemeService`. Under a strict CSP, allow it with a hash or nonce.
+
+<!-- prettier-ignore -->
+```html
+<script>(function(){var s=null,d=false;try{s=localStorage.getItem("flr-theme")}catch(e){}try{d=matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}var p=["system","light","dark"].indexOf(s)<0?"system":s;if(p==="dark"||(p==="system"&&d))document.documentElement.setAttribute("data-theme","dark")})()</script>
+```
+
 To add a row of your own to a `flr-menu`, provide `MENU_FOCUSABLE` (`focus()`, `disabled()`) on it so
 the arrow keys reach it. `flr-menu-item` takes `keepOpen` (the click does not close the menu) and
 `checked` (renders a `menuitemradio`).
