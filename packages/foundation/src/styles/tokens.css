@@ -110,6 +110,7 @@
   --radius-full: 999px; /* Switch, avatar, badges, status dots */
   --corner-shape: squircle;
   --control-height: 40px;
+  --font-display-weight: 900;
 }
 
 /* Dark mode tokens — opt-in via `<html data-theme="dark">`. The marketing
@@ -183,6 +184,7 @@ html[data-style='precision'] {
   --radius-modal: 6px;
   --font-sans: 'Geist Sans', system-ui, sans-serif;
   --font-display: 'Geist Sans', system-ui, sans-serif;
+  --font-display-weight: 700;
   --control-height: 36px;
 }
 
@@ -192,5 +194,6 @@ html[data-style='soft'] {
   --radius-modal: 16px;
   --font-sans: 'Geist Sans', system-ui, sans-serif;
   --font-display: 'Geist Sans', system-ui, sans-serif;
+  --font-display-weight: 700;
   --control-height: 36px;
 }

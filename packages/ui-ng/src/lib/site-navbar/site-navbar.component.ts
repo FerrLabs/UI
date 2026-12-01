@@ -159,7 +159,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
     }
     .nav__wordmark {
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
-      font-weight: 900;
+      font-weight: var(--font-display-weight, 900);
       font-size: 22px;
       letter-spacing: -0.02em;
       color: var(--color-ink, #1e293b);

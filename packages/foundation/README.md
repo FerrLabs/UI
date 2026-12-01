@@ -24,11 +24,15 @@ Icons carry optional `fi-*` classes. They are static until an ancestor gets the 
 `data-theme="dark"` selects the dark palette. The two combine freely. No attribute
 is the default editorial look.
 
-| `data-style` | Radii (control / card / modal) | Font     | `--control-height` |
-| ------------ | ------------------------------ | -------- | ------------------ |
-| (none)       | 8px / 16px / 24px              | Fraunces | 40px               |
-| `precision`  | 4px / 4px / 6px                | Geist    | 36px               |
-| `soft`       | 8px / 12px / 16px              | Geist    | 36px               |
+| `data-style` | Radii (control / card / modal) | Font     | `--font-display-weight` | `--control-height` |
+| ------------ | ------------------------------ | -------- | ----------------------- | ------------------ |
+| (none)       | 8px / 16px / 24px              | Fraunces | 900                     | 40px               |
+| `precision`  | 4px / 4px / 6px                | Geist    | 700                     | 36px               |
+| `soft`       | 8px / 12px / 16px              | Geist    | 700                     | 36px               |
+
+`--font-display-weight` is the weight of display titles (page header title, site navbar and footer
+wordmark). Each preset sets it to a weight its font ships, so a title never falls back to a
+synthesised or lighter face.
 
 `--control-height` is the `md` height of buttons, inputs, selects, search fields,
 multi-selects and submit buttons. `sm` and `lg` are 8px below and above it.

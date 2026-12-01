@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import globalCss from '../../../foundation/src/styles/global.css?raw';
 import css from '../../../foundation/src/styles/tokens.css?raw';
 
 const block = (opening: string): string => {
@@ -130,4 +131,32 @@ describe('foundation theme tokens', () => {
       }
     });
   });
+});
+
+describe('display weight', () => {
+  const presets = {
+    editorial: block('@theme static {'),
+    precision: block("html[data-style='precision'] {"),
+    soft: block("html[data-style='soft'] {"),
+  };
+  const families = {
+    editorial: declaration(themeBlock, '--font-display'),
+    precision: declaration(presets.precision, '--font-display'),
+    soft: declaration(presets.soft, '--font-display'),
+  };
+
+  it('keeps 900 for the default preset', () => {
+    expect(declaration(presets.editorial, '--font-display-weight')).toBe('900');
+  });
+
+  it.each(Object.keys(presets) as (keyof typeof presets)[])(
+    '%s asks for a weight its display font ships',
+    (preset) => {
+      const weight = declaration(presets[preset], '--font-display-weight');
+      const family = /'([^']+)'/.exec(families[preset] ?? '')?.[1] ?? '';
+      const fontPackage = family.toLowerCase().replaceAll(' ', '-');
+      expect(weight).toBeDefined();
+      expect(globalCss).toContain(`@import '@fontsource/${fontPackage}/${weight}.css';`);
+    },
+  );
 });
