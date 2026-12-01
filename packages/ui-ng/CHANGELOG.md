@@ -4,6 +4,26 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.72.0] - 2026-12-01
+
+### Features
+
+- feat: keep uppercase labels for section markers only (#934)
+- feat(ui-ng): deprecate the eyebrow inputs and slot (#933)
+- feat(foundation): add overlay and modal shadow tokens (#928)
+- feat(ui-ng): add a delta label and tabular figures to stat (#924)
+
+### Bug Fixes
+
+- fix(foundation): set the display weight per style preset (#932)
+- fix(ui-ng): show bar chart axis labels in full (#931)
+- fix(ui-ng): snap one-off sizes, spacing and icon strokes to the scale (#929)
+- fix: drop the hover lift from buttons, rail tiles and docs cards (#927)
+- fix(ui-ng): calm the app switch overlay and copy icon motion (#926)
+- fix(ui-ng): make the site navbar opaque and square its controls (#925)
+- fix(ui-ng): replace text glyphs with foundation icons (#923)
+- fix(ui-ng): use foundation tokens in option lists and bar chart (#922)
+
 ## [1.71.2] - 2026-12-01
 
 ### Bug Fixes

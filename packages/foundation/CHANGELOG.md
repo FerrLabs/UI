@@ -4,6 +4,21 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.16.0] - 2026-12-01
+
+### Features
+
+- feat: keep uppercase labels for section markers only (#934)
+- feat(ui-ng): deprecate the eyebrow inputs and slot (#933)
+- feat(foundation): add overlay and modal shadow tokens (#928)
+
+### Bug Fixes
+
+- fix(foundation): set the display weight per style preset (#932)
+- fix(ui-ng): snap one-off sizes, spacing and icon strokes to the scale (#929)
+- fix: drop the hover lift from buttons, rail tiles and docs cards (#927)
+- fix(ui-ng): replace text glyphs with foundation icons (#923)
+
 ## [5.15.0] - 2026-12-01
 
 ### Features
