@@ -22,6 +22,9 @@ export type StatDelta = 'up' | 'down' | 'flat';
             ></span>
             {{ d }}
           </span>
+          @if (deltaLabel(); as note) {
+            <span class="flr-stat__delta-label">{{ note }}</span>
+          }
         }
       </div>
     </div>
@@ -38,7 +41,7 @@ export type StatDelta = 'up' | 'down' | 'flat';
       padding: 20px;
     }
     .flr-stat__label {
-      font-size: 10.5px;
+      font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--color-fg-3, var(--color-ink-3, #64748b));
@@ -46,8 +49,9 @@ export type StatDelta = 'up' | 'down' | 'flat';
     }
     .flr-stat__row {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      gap: 10px;
+      gap: 4px 10px;
     }
     .flr-stat__value {
       font-family: var(--font-sans, 'Fraunces', Georgia, ui-serif, serif);
@@ -55,15 +59,22 @@ export type StatDelta = 'up' | 'down' | 'flat';
       font-size: 32px;
       letter-spacing: -0.025em;
       line-height: 1;
+      font-variant-numeric: tabular-nums lining-nums;
     }
     .flr-stat__delta {
+      font-variant-numeric: tabular-nums lining-nums;
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       gap: 4px;
       font-size: 12px;
     }
     .flr-stat__delta-icon {
       display: inline-flex;
+      align-self: center;
+    }
+    .flr-stat__delta-label {
+      font-size: 12px;
+      color: var(--color-fg-3, var(--color-ink-3, #64748b));
     }
   `,
 })
@@ -72,6 +83,7 @@ export class StatComponent {
   readonly value = input.required<string>();
   readonly delta = input<string | null>(null);
   readonly deltaType = input<StatDelta>('flat');
+  readonly deltaLabel = input<string | null>(null);
   readonly accent = input<string | null>(null);
 
   protected readonly deltaColor = computed(() => {
