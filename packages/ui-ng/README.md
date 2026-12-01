@@ -122,6 +122,10 @@ or removing a pane later keeps the live layout. A drag is cancelled if its handl
 `flr-segmented` is a radio group drawn as a pill of options: `options` (`{ value, label, icon? }[]`),
 `[(value)]`, `iconOnly`, and `aria-label` / `aria-labelledby` / `aria-describedby`.
 
+The selected option fills its whole segment: flush with the top and bottom of the track, square
+against its neighbours, and following the track's corners (`--radius-card`, `--corner-shape`) on the
+first and last option. Idle neighbours are separated by a short `--color-rule` hairline.
+
 The selected option is filled with `--color-accent`, so each app gets its own accent with no
 override: an accent thumb with an accent border, and a label that turns black or white depending on
 the accent's lightness (the rule `.btn-primary` uses), which keeps it above 4.5:1 on every product
@@ -145,8 +149,10 @@ Hover on the other options keeps using `--color-ink`, and idle options `--color-
 thumb is placed (prerendered HTML that has not hydrated yet) the selected option carries the same
 fill and border itself. In `forced-colors` mode the selection uses `Highlight` and `HighlightText`.
 
-`--flr-seg-size` (option height, and width when `iconOnly`, default 30px) and `--flr-seg-pad` (track
-padding, default 4px) resize the control. Inside a `flr-menu`, set `inMenu`: the group becomes
+`--flr-seg-size` (option height, and width when `iconOnly`, default 40px) and `--flr-seg-pad` (track
+padding, a length with its unit, default 0px) resize the control, which is `--flr-seg-size` plus
+twice `--flr-seg-pad` tall. A non-zero `--flr-seg-pad` brings back the inset look: the thumb floats
+inside the track with `--radius-control` corners and the hairlines go away. Inside a `flr-menu`, set `inMenu`: the group becomes
 `role="group"` with `role="menuitemradio"` options, and Up and Down are left to the menu.
 
 ## Stat

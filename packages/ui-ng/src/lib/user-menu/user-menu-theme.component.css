@@ -26,8 +26,7 @@
 }
 
 flr-segmented {
-  --flr-seg-size: 24px;
-  --flr-seg-pad: 2px;
+  --flr-seg-size: 30px;
 }
 
 @media (pointer: coarse) {
