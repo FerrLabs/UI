@@ -189,10 +189,11 @@ interface RenderCell {
       corner-shape: var(--corner-shape, round);
     }
     .flr-cmp__group th {
+      font-weight: 400;
       text-align: left;
       padding: 18px 16px 6px;
-      font-size: 11px;
-      letter-spacing: 0.08em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-ink-3, #5d6b80);
     }

@@ -37,10 +37,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         Consolas,
         monospace
       );
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       line-height: 1;
       white-space: nowrap;
       user-select: none;

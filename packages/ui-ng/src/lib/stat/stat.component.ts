@@ -41,8 +41,8 @@ export type StatDelta = 'up' | 'down' | 'flat';
       padding: 20px;
     }
     .flr-stat__label {
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-fg-3, var(--color-ink-3, #64748b));
       margin-bottom: 12px;

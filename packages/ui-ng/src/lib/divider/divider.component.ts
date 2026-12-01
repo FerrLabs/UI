@@ -46,8 +46,8 @@ export type DividerOrientation = 'horizontal' | 'vertical';
     }
     .flr-divider__label {
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: var(--label-size, 11px);
+      letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
       color: var(--color-ink-3, #64748b);
     }
