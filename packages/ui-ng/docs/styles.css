@@ -226,15 +226,10 @@
 a.ferr-card {
   text-decoration: none;
   color: inherit;
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease,
-    box-shadow 160ms ease;
+  transition: border-color 160ms ease;
 }
 a.ferr-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px -8px color-mix(in oklab, var(--accent) 40%, transparent);
+  border-color: var(--paper-rule-strong);
 }
 .ferr-card__title {
   font-family: var(--font-display);
