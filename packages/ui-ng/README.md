@@ -149,6 +149,23 @@ fill and border itself. In `forced-colors` mode the selection uses `Highlight` a
 padding, default 4px) resize the control. Inside a `flr-menu`, set `inMenu`: the group becomes
 `role="group"` with `role="menuitemradio"` options, and Up and Down are left to the menu.
 
+## Stat
+
+`flr-stat` shows one figure: `label`, `value`, and an optional `delta` (`+12%`) with `deltaType`
+(`up`, `down`, `flat`) driving its icon and colour. Set `deltaLabel` to say what the delta compares
+to (`vs last month`), it renders after the delta in the caption colour. Value and delta use tabular
+lining figures, so stacked stats line up.
+
+```html
+<flr-stat
+  label="Runs this month"
+  value="1,284"
+  delta="+12%"
+  deltaType="up"
+  deltaLabel="vs last month"
+/>
+```
+
 ## User menu and theme
 
 `flr-user-menu` takes `name`, `email`, `avatarSrc`, `accent`, `showName` and `items`
