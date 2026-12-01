@@ -6,6 +6,7 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
+import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import {
   localeEntry,
@@ -57,8 +58,9 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
 
           @if (cta) {
             <a [href]="cta.href" class="nav__cta mono"
-              >{{ cta.label }}<span aria-hidden="true">→</span></a
-            >
+              >{{ cta.label
+              }}<span class="nav__cta-icon" aria-hidden="true" [flrIconMarkup]="arrow"></span
+            ></a>
           }
         </nav>
 
@@ -223,6 +225,9 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
         transform 180ms,
         opacity 180ms;
     }
+    .nav__cta-icon {
+      display: inline-flex;
+    }
     .nav__desktop flr-site-locale-picker {
       margin-left: 8px;
     }
@@ -323,6 +328,7 @@ export class SiteNavbarComponent {
   private readonly chrome = inject(SITE_CHROME);
 
   protected readonly logo = this.chrome.logoSvg;
+  protected readonly arrow = GLYPHS_16.arrowRight;
   protected readonly locale: SiteLocale = resolveSiteLocale(this.chrome, inject(LOCALE_ID));
   protected readonly wordmark = this.chrome.wordmark;
   protected readonly wordmarkAccent = this.chrome.wordmarkAccent ?? '';

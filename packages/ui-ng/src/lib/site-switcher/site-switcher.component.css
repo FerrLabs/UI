@@ -175,10 +175,14 @@
   text-overflow: ellipsis;
 }
 
+.flr-ss__check,
+.flr-ss__footer-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .flr-ss__check {
   color: var(--color-ink-3, #64748b);
-  font-size: 11px;
-  flex-shrink: 0;
 }
 
 .flr-ss__sep {

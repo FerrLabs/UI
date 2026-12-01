@@ -2,6 +2,7 @@ import type {
   BrandDropdownApp,
   BrandDropdownAppId,
 } from '../brand-dropdown/brand-dropdown.component';
+import { GLYPHS } from '../icon/glyphs';
 import type { UserMenuItem } from '../user-menu/user-menu.component';
 
 export interface RuntimeEnv {
@@ -78,8 +79,8 @@ export function userMenuItems(
 
   if (base) {
     items.push(
-      { id: 'profile', label: 'Profile', href: `${base}/profile`, icon: '◯' },
-      { id: 'prefs', label: 'Preferences', href: `${base}/prefs`, icon: '⚙' },
+      { id: 'profile', label: 'Profile', href: `${base}/profile`, icon: GLYPHS.profile },
+      { id: 'prefs', label: 'Preferences', href: `${base}/prefs`, icon: GLYPHS.prefs },
     );
   }
   if (options.extra?.length) {

@@ -29,13 +29,21 @@
             <span class="mono flr-um__email">{{ email() }}</span>
           }
         </span>
-        <span class="flr-um__chev flr-um__chev--up" aria-hidden="true">▾</span>
+        <span
+          class="flr-um__glyph flr-um__chev flr-um__chev--up"
+          aria-hidden="true"
+          [flrIconMarkup]="glyphs.chevronDown"
+        ></span>
       }
     } @else {
       @if (showName()) {
         <span class="flr-um__name">{{ name() }}</span>
       }
-      <span class="flr-um__chev" aria-hidden="true">▾</span>
+      <span
+        class="flr-um__glyph flr-um__chev"
+        aria-hidden="true"
+        [flrIconMarkup]="glyphs.chevronDown"
+      ></span>
     }
   </button>
 

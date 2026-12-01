@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { SiteCardComponent } from '../site-card/site-card.component';
 import { IconPlayDirective } from '../icon/icon-play.directive';
@@ -68,7 +69,11 @@ export interface ProjectSwitcherPlaceholder {
             <span class="flr-ps__brand-meta">{{ displayedMeta() }}</span>
           }
         </span>
-        <span class="flr-ps__brand-chev" aria-hidden="true">▾</span>
+        <span
+          class="flr-ps__brand-chev"
+          aria-hidden="true"
+          [flrIconMarkup]="glyphs.chevronDown"
+        ></span>
       </button>
     } @else {
       <flr-site-card [label]="displayedLabel()" (select)="toggle()">
@@ -136,7 +141,11 @@ export interface ProjectSwitcherPlaceholder {
                   }
                 </span>
                 @if (item.id === current()?.id) {
-                  <span class="flr-ps__check" aria-hidden="true">✓</span>
+                  <span
+                    class="flr-ps__check"
+                    aria-hidden="true"
+                    [flrIconMarkup]="glyphs.check"
+                  ></span>
                 }
               </button>
             }
@@ -146,13 +155,21 @@ export interface ProjectSwitcherPlaceholder {
           <div class="flr-ps__sep"></div>
           @if (viewAllLabel(); as label) {
             <button type="button" class="flr-ps__footer-btn" (click)="onViewAll()">
-              <span class="mono" aria-hidden="true">→</span>
+              <span
+                class="flr-ps__footer-icon"
+                aria-hidden="true"
+                [flrIconMarkup]="glyphs.arrowRight"
+              ></span>
               <span class="flr-ps__footer-label">{{ label }}</span>
             </button>
           }
           @if (createLabel(); as label) {
             <button type="button" class="flr-ps__footer-btn" (click)="onCreate()">
-              <span aria-hidden="true">+</span>
+              <span
+                class="flr-ps__footer-icon"
+                aria-hidden="true"
+                [flrIconMarkup]="glyphs.plus"
+              ></span>
               <span class="flr-ps__footer-label">{{ label }}</span>
             </button>
           }
@@ -227,10 +244,10 @@ export interface ProjectSwitcherPlaceholder {
       white-space: nowrap;
     }
     .flr-ps__brand-chev {
+      display: inline-flex;
       flex-shrink: 0;
-      max-width: 1em;
+      max-width: 16px;
       overflow: hidden;
-      font-size: 12px;
       transition:
         max-width 220ms ease,
         opacity 140ms ease;
@@ -425,10 +442,13 @@ export interface ProjectSwitcherPlaceholder {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .flr-ps__check,
+    .flr-ps__footer-icon {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
     .flr-ps__check {
       color: var(--color-ink-3, #64748b);
-      font-size: 11px;
-      flex-shrink: 0;
     }
     .flr-ps__sep {
       height: 1px;
@@ -471,6 +491,7 @@ export interface ProjectSwitcherPlaceholder {
 })
 export class ProjectSwitcherComponent {
   private readonly hostEl = inject(ElementRef<HTMLElement>);
+  protected readonly glyphs = GLYPHS_16;
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 

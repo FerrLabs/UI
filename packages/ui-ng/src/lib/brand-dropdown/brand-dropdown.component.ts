@@ -9,6 +9,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { GLYPHS_16 } from '../icon/glyphs';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { LogoMarkComponent } from '../logo-mark/logo-mark.component';
 
 export type BrandDropdownAppId =
@@ -49,7 +51,7 @@ interface BrandRow {
 @Component({
   selector: 'flr-brand-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LogoMarkComponent],
+  imports: [LogoMarkComponent, IconMarkupDirective],
   host: {
     '(document:mousedown)': 'onDocumentDown($event)',
     '(document:keydown.escape)': 'open.set(false)',
@@ -64,9 +66,12 @@ interface BrandRow {
       (click)="open.set(!open())"
     >
       <span class="flr-bd__brand"><ng-content /></span>
-      <span class="flr-bd__chev" [class.flr-bd__chev--hidden]="collapsed()" aria-hidden="true"
-        >▾</span
-      >
+      <span
+        class="flr-bd__chev"
+        [class.flr-bd__chev--hidden]="collapsed()"
+        aria-hidden="true"
+        [flrIconMarkup]="glyphs.chevronDown"
+      ></span>
     </button>
 
     @if (open()) {
@@ -102,7 +107,11 @@ interface BrandRow {
             @if (!collapsed()) {
               <span class="flr-bd__label">{{ row.app.label }}</span>
               @if (row.app.newTab) {
-                <span class="flr-bd__ext" aria-hidden="true">↗</span>
+                <span
+                  class="flr-bd__ext"
+                  aria-hidden="true"
+                  [flrIconMarkup]="glyphs.externalLink"
+                ></span>
               }
             }
           </a>
@@ -167,8 +176,8 @@ interface BrandRow {
       gap: 12px;
     }
     .flr-bd__chev {
+      display: inline-flex;
       color: var(--color-ink-3, #64748b);
-      font-size: 12px;
       flex-shrink: 0;
       opacity: 0.7;
       max-width: 16px;
@@ -271,9 +280,8 @@ interface BrandRow {
       font-weight: 700;
     }
     .flr-bd__ext {
+      display: inline-flex;
       flex-shrink: 0;
-      font-size: 11px;
-      line-height: 1;
       color: var(--color-ink-3, #64748b);
       opacity: 0.7;
     }
@@ -342,6 +350,7 @@ interface BrandRow {
 })
 export class BrandDropdownComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
+  protected readonly glyphs = GLYPHS_16;
 
   readonly current = input.required<BrandDropdownAppId>();
   readonly apps = input<readonly BrandDropdownApp[]>(DEFAULT_APPS);

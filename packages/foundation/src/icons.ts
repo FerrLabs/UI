@@ -260,6 +260,19 @@ export const icons = {
   chevronRight: stroke(`<path d="m9.5 6 6 6-6 6"/>`),
   chevronLeft: stroke(`<path d="m14.5 6-6 6 6 6"/>`),
   check: stroke(`<path d="m5 12.5 4.5 4.5L19 7.5"/>`),
+  chevronDown: stroke(`<path d="m6 9.5 6 6 6-6"/>`),
+  arrowUp: stroke(`<path d="M12 19.5v-15"/><path d="M5.5 11 12 4.5l6.5 6.5"/>`),
+  arrowDown: stroke(`<path d="M12 4.5v15"/><path d="m5.5 13 6.5 6.5 6.5-6.5"/>`),
+  externalLink: stroke(
+    `<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M18.5 14v4.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2H10"/>`,
+  ),
+  link: stroke(
+    `<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`,
+  ),
+  close: stroke(`<path d="m6 6 12 12"/><path d="M18 6 6 18"/>`),
+  plus: stroke(`<path d="M12 5.5v13"/><path d="M5.5 12h13"/>`),
+  minus: stroke(`<path d="M5.5 12h13"/>`),
+  info: stroke(`${RING}<path d="M12 11v5.5"/><path d="M12 7.5h.01"/>`),
 } as const;
 
 export type IconName = keyof typeof icons;

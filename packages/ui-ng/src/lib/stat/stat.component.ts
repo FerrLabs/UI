@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { GLYPHS_16 } from '../icon/glyphs';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 
 export type StatDelta = 'up' | 'down' | 'flat';
 
 @Component({
   selector: 'flr-stat',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconMarkupDirective],
   template: `
     <div class="flr-stat">
       <div class="flr-stat__label mono">{{ label() }}</div>
@@ -12,7 +15,12 @@ export type StatDelta = 'up' | 'down' | 'flat';
         <span class="flr-stat__value">{{ value() }}</span>
         @if (delta(); as d) {
           <span class="flr-stat__delta mono" [style.color]="deltaColor()">
-            {{ deltaSymbol() }} {{ d }}
+            <span
+              class="flr-stat__delta-icon"
+              aria-hidden="true"
+              [flrIconMarkup]="deltaIcon()"
+            ></span>
+            {{ d }}
           </span>
         }
       </div>
@@ -49,7 +57,13 @@ export type StatDelta = 'up' | 'down' | 'flat';
       line-height: 1;
     }
     .flr-stat__delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 12px;
+    }
+    .flr-stat__delta-icon {
+      display: inline-flex;
     }
   `,
 })
@@ -74,14 +88,14 @@ export class StatComponent {
     }
   });
 
-  protected readonly deltaSymbol = computed(() => {
+  protected readonly deltaIcon = computed(() => {
     switch (this.deltaType()) {
       case 'up':
-        return '↑';
+        return GLYPHS_16.arrowUp;
       case 'down':
-        return '↓';
+        return GLYPHS_16.arrowDown;
       default:
-        return '·';
+        return GLYPHS_16.minus;
     }
   });
 }

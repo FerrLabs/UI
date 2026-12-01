@@ -107,7 +107,7 @@ const ACTIONS: readonly ToolbarAction[] = [
   { id: 'heading', glyph: 'H', label: 'heading', apply: cycleHeading },
   { id: 'code', glyph: '</>', label: 'code', apply: (s) => toggleWrap(s, '`') },
   { id: 'code-block', glyph: '{ }', label: 'codeBlock', apply: (s) => insertBlock(s, '```') },
-  { id: 'link', glyph: '[↗]', label: 'link', apply: (s) => insertLink(s) },
+  { id: 'link', glyph: '', label: 'link', apply: (s) => insertLink(s) },
   { id: 'bullet', glyph: '•', label: 'bullet', apply: (s) => toggleLinePrefix(s, BULLET) },
   {
     id: 'numbered',

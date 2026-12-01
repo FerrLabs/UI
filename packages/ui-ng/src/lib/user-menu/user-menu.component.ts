@@ -16,7 +16,7 @@ import { AvatarComponent } from '../avatar/avatar.component';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { MenuComponent, MenuItemComponent, MenuSeparatorComponent } from '../menu/menu.component';
 import { SHELL_CONTEXT } from '../shell/shell-context';
-import { USER_MENU_GLYPHS } from './user-menu-glyphs';
+import { GLYPHS } from '../icon/glyphs';
 import { UserMenuThemeComponent } from './user-menu-theme.component';
 import { DEFAULT_USER_MENU_LABELS, type UserMenuLabels } from './user-menu.labels';
 
@@ -102,7 +102,7 @@ export class UserMenuComponent {
       ...danger.map((item, index) => this.itemRow(item, index === 0 || !!item.separatorAbove)),
     ];
   });
-  protected readonly glyphs = USER_MENU_GLYPHS;
+  protected readonly glyphs = GLYPHS;
 
   private readonly menu = viewChild(MenuComponent);
   private readonly languageRow = viewChild<MenuItemComponent>('languageRow');
