@@ -325,7 +325,7 @@ export interface ProjectSwitcherPlaceholder {
       border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
       border-radius: var(--radius-modal, 24px);
       corner-shape: var(--corner-shape, round);
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--color-shadow, #0f172a) 14%, transparent);
       padding: 6px;
       z-index: 60;
       display: flex;

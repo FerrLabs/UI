@@ -33,7 +33,7 @@ const PADDING: Record<CardPadding, string> = {
       cursor: pointer;
     }
     .flr-card--interactive:hover {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--color-shadow, #0f172a) 8%, transparent);
     }
   `,
 })
@@ -52,7 +52,10 @@ export class CardComponent {
         variant === 'outlined'
           ? '1px solid var(--color-card-rule, rgba(30, 41, 59, 0.1))'
           : '1px solid transparent',
-      'box-shadow': variant === 'raised' ? '0 1px 2px rgba(15, 23, 42, 0.06)' : null,
+      'box-shadow':
+        variant === 'raised'
+          ? '0 1px 2px color-mix(in srgb, var(--color-shadow, #0f172a) 6%, transparent)'
+          : null,
     };
   });
 }

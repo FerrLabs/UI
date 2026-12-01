@@ -119,15 +119,15 @@
  * `var(--color-paper)` directly so the dark variant is automatic.
  */
 html[data-theme='dark'] {
-  --color-paper: #0c1322;
-  --color-paper-2: #131c30;
-  --color-ink: #f1f5f9;
-  --color-ink-2: #cbd5e1;
-  --color-ink-3: #94a3b8;
-  --color-rule: rgba(241, 245, 249, 0.14);
-  --color-rule-strong: rgba(241, 245, 249, 0.32);
-  --color-card: #131c30;
-  --color-card-rule: rgba(241, 245, 249, 0.1);
+  --color-paper: #111113;
+  --color-paper-2: #1b1b1e;
+  --color-ink: #f4f4f5;
+  --color-ink-2: #d4d4d8;
+  --color-ink-3: #a1a1aa;
+  --color-rule: rgba(244, 244, 245, 0.14);
+  --color-rule-strong: rgba(244, 244, 245, 0.32);
+  --color-card: #1b1b1e;
+  --color-card-rule: rgba(244, 244, 245, 0.1);
 
   --color-fg: var(--color-ink);
   --color-fg-2: var(--color-ink-2);
@@ -135,30 +135,35 @@ html[data-theme='dark'] {
   --color-bg: var(--color-paper);
   --color-bg-2: var(--color-paper-2);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 20%, transparent);
-  --shadow-card: 0 0 0 1px rgba(241, 245, 249, 0.06), 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 0 0 1px rgba(244, 244, 245, 0.06), 0 6px 20px rgba(0, 0, 0, 0.4);
 
-  --color-app-bg: #0c1322;
-  --color-app-bg-2: #131c30;
-  --color-app-sidebar: #131c30;
-  --color-app-rule: rgba(241, 245, 249, 0.1);
-  --color-app-rule-strong: rgba(241, 245, 249, 0.24);
-  --color-app-nav-active: rgba(241, 245, 249, 0.08);
-  --color-app-nav-hover: rgba(241, 245, 249, 0.04);
+  --color-app-bg: #111113;
+  --color-app-bg-2: #1b1b1e;
+  --color-app-sidebar: #09090b;
+  --color-app-rail: #09090b;
+  --color-app-rail-tip: #1b1b1e;
+  --color-app-rail-hover: #27272a;
+  --color-app-rule: rgba(244, 244, 245, 0.1);
+  --color-app-rule-strong: rgba(244, 244, 245, 0.24);
+  --color-app-nav-active: rgba(244, 244, 245, 0.08);
+  --color-app-nav-hover: rgba(244, 244, 245, 0.04);
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-shadow: #000000;
 
   --color-success-fg: #6ee7b7;
   --color-warning-fg: #fcd34d;
   --color-danger-fg: #fca5a5;
   --color-danger-text: #f87171;
 
-  --color-code-bg: #0a101d;
-  --color-code-fg: #e2e8f0;
-  --color-code-comment: #8b9ab0;
+  --color-code-bg: #09090b;
+  --color-code-fg: #e4e4e7;
+  --color-code-comment: #9a9aa3;
   --color-code-keyword: #c4b5fd;
   --color-code-string: #5eead4;
   --color-code-number: #fdba74;
   --color-code-function: #93c5fd;
-  --color-code-operator: #cbd5e1;
-  --color-code-punctuation: #cbd5e1;
+  --color-code-operator: #d4d4d8;
+  --color-code-punctuation: #d4d4d8;
   --color-code-property: #f9a8d4;
   --color-code-inserted: #86efac;
   --color-code-deleted: #fca5a5;

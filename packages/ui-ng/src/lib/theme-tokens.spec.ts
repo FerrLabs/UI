@@ -67,4 +67,65 @@ describe('foundation theme tokens', () => {
       }
     });
   });
+
+  describe('dark surfaces', () => {
+    const value = (name: string) => declaration(darkBlock, name) as string;
+    const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+    it.each(['--color-app-sidebar', '--color-app-rail'])(
+      'keeps %s darker than the page',
+      (token) => {
+        expect(luminance(value(token))).toBeLessThan(luminance(value('--color-paper')));
+        expect(contrast(value(token), value('--color-paper'))).toBeGreaterThanOrEqual(1.05);
+      },
+    );
+
+    it.each(['--color-card', '--color-paper-2', '--color-app-bg-2'])(
+      'keeps %s lighter than the page',
+      (token) => {
+        expect(luminance(value(token))).toBeGreaterThan(luminance(value('--color-paper')));
+        expect(contrast(value(token), value('--color-paper'))).toBeGreaterThanOrEqual(1.08);
+      },
+    );
+
+    it('keeps the app surfaces on the paper values', () => {
+      expect(value('--color-app-bg')).toBe(value('--color-paper'));
+      expect(value('--color-app-bg-2')).toBe(value('--color-paper-2'));
+    });
+
+    it.each([
+      '--color-paper',
+      '--color-paper-2',
+      '--color-card',
+      '--color-ink',
+      '--color-ink-2',
+      '--color-ink-3',
+      '--color-app-sidebar',
+      '--color-app-rail',
+      '--color-app-rail-tip',
+      '--color-app-rail-hover',
+      '--color-code-bg',
+      '--color-code-fg',
+      '--color-code-comment',
+    ])('keeps %s neutral, without a blue cast', (token) => {
+      const [r, g, b] = channels(value(token));
+      expect(r).toBe(g);
+      expect(b - r).toBeGreaterThanOrEqual(0);
+      expect(b - r).toBeLessThanOrEqual(9);
+    });
+
+    it('bases the rules on the neutral ink', () => {
+      for (const token of [
+        '--color-rule',
+        '--color-rule-strong',
+        '--color-card-rule',
+        '--color-app-rule',
+        '--color-app-rule-strong',
+        '--color-app-nav-active',
+        '--color-app-nav-hover',
+      ]) {
+        expect(value(token)).toMatch(/^rgba\(244, 244, 245, 0\.\d+\)$/);
+      }
+    });
+  });
 });
