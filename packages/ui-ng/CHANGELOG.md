@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.71.2] - 2026-12-01
+
+### Bug Fixes
+
+- fix(ui-ng): address the UX review of the secret field and paged combobox (#941)
+
 ## [1.71.1] - 2026-12-01
 
 ### Bug Fixes
