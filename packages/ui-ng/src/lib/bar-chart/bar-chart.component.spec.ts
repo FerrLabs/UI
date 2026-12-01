@@ -169,3 +169,14 @@ describe('BarChartComponent tooltip', () => {
     expect(chart.tooltip()?.edge).toBe('mid');
   });
 });
+
+describe('BarChartComponent axis labels', () => {
+  it('anchors the first and last labels inside the plot and centres the others', () => {
+    const chart = createChart(points(...Array.from({ length: 30 }, () => 1)));
+    const edges = chart.rendered().map((bar) => bar.edge);
+    expect(edges[0]).toBe('start');
+    expect(edges[14]).toBe('mid');
+    expect(edges[28]).toBe('end');
+    expect(edges[29]).toBe('end');
+  });
+});

@@ -16,6 +16,17 @@ function niceCeil(raw: number): number {
   return (STEPS.find((s) => n <= s + 1e-9) ?? 10) * pow;
 }
 
+function centreAt(index: number, count: number): number {
+  return ((index + 0.5) / count) * 100;
+}
+
+function edgeAt(index: number, count: number): 'start' | 'mid' | 'end' {
+  const at = centreAt(index, count);
+  if (at < 12) return 'start';
+  if (at > 88) return 'end';
+  return 'mid';
+}
+
 @Component({
   selector: 'flr-bar-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,7 +107,12 @@ function niceCeil(raw: number): number {
 
             <div class="flr-bc__axis">
               @for (b of bars(); track b.key) {
-                <span class="flr-bc__tick">{{ b.tick }}</span>
+                <span
+                  class="flr-bc__tick"
+                  [class.flr-bc__tick--start]="b.edge === 'start'"
+                  [class.flr-bc__tick--end]="b.edge === 'end'"
+                  >{{ b.tick }}</span
+                >
               }
             </div>
           </div>
@@ -249,11 +265,17 @@ function niceCeil(raw: number): number {
     .flr-bc__tick {
       flex: 1;
       min-width: 0;
-      text-align: center;
+      display: flex;
+      justify-content: center;
       font: 400 10px/1 var(--flr-bc-mono);
       color: var(--color-ink-3, #5d6b80);
       white-space: nowrap;
-      overflow: hidden;
+    }
+    .flr-bc__tick--start {
+      justify-content: flex-start;
+    }
+    .flr-bc__tick--end {
+      justify-content: flex-end;
     }
     .flr-bc__empty {
       margin: 0;
@@ -314,6 +336,7 @@ export class BarChartComponent {
         dangerPct: (danger / max) * 100,
         zero: p.value === 0,
         tick: i % every === 0 ? p.label : '',
+        edge: edgeAt(i, pts.length),
         label,
         value,
         danger: dangerText,
@@ -327,13 +350,9 @@ export class BarChartComponent {
     const bars = this.bars();
     const b = bars[i];
     if (!b) return null;
-    const at = ((i + 0.5) / bars.length) * 100;
-    let edge: 'start' | 'mid' | 'end' = 'mid';
-    if (at < 12) edge = 'start';
-    else if (at > 88) edge = 'end';
     return {
-      at,
-      edge,
+      at: centreAt(i, bars.length),
+      edge: b.edge,
       label: b.label,
       value: b.value,
       danger: b.danger,
