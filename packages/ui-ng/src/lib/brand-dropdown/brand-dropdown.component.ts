@@ -12,6 +12,7 @@ import {
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { LogoMarkComponent } from '../logo-mark/logo-mark.component';
+import { SpinnerComponent } from '../spinner/spinner.component';
 
 export type BrandDropdownAppId =
   | 'ferrflow'
@@ -51,7 +52,7 @@ interface BrandRow {
 @Component({
   selector: 'flr-brand-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LogoMarkComponent, IconMarkupDirective],
+  imports: [LogoMarkComponent, IconMarkupDirective, SpinnerComponent],
   host: {
     '(document:mousedown)': 'onDocumentDown($event)',
     '(document:keydown.escape)': 'open.set(false)',
@@ -131,7 +132,12 @@ interface BrandRow {
           <span class="flr-bd__switch-mark"
             ><flr-logo-mark [product]="$any(app.id)" [accent]="app.accent" [size]="64"
           /></span>
-          <span class="mono flr-bd__switch-label">Opening {{ app.label }}…</span>
+          <span class="mono flr-bd__switch-label">
+            <span class="flr-bd__switch-spinner" aria-hidden="true"
+              ><flr-spinner size="xs" color="current"
+            /></span>
+            Opening {{ app.label }}…
+          </span>
         </div>
       </div>
     }
@@ -298,8 +304,6 @@ interface BrandRow {
       overflow: hidden;
       color: inherit;
       background: var(--color-paper, #f8fafc);
-      backdrop-filter: blur(10px) saturate(140%);
-      -webkit-backdrop-filter: blur(10px) saturate(140%);
       z-index: 2147483600;
       display: flex;
       align-items: center;
@@ -314,21 +318,11 @@ interface BrandRow {
         opacity: 1;
       }
     }
-    @keyframes flr-bd-switch-pulse {
-      0%,
-      100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.06);
-      }
-    }
     .flr-bd__switch-inner {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 18px;
-      animation: flr-bd-switch-pulse 1200ms ease-in-out infinite;
     }
     .flr-bd__switch-mark {
       width: 64px;
@@ -339,7 +333,13 @@ interface BrandRow {
       align-items: center;
       justify-content: center;
     }
+    .flr-bd__switch-spinner {
+      display: inline-flex;
+    }
     .flr-bd__switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
       font-size: 11px;
       letter-spacing: 0.14em;
