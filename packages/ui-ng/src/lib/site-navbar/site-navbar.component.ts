@@ -119,16 +119,11 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       z-index: 50;
     }
     .nav {
-      background: rgba(250, 248, 244, 0.65);
-      -webkit-backdrop-filter: saturate(140%) blur(14px);
-      backdrop-filter: saturate(140%) blur(14px);
+      background: var(--color-paper, #f8fafc);
       border-bottom: 1px solid transparent;
-      transition:
-        background 200ms ease,
-        border-color 200ms ease;
+      transition: border-color 200ms ease;
     }
     .nav--scrolled {
-      background: rgba(250, 248, 244, 0.85);
       border-bottom-color: var(--color-rule, rgba(30, 41, 59, 0.14));
     }
     .nav__container {
@@ -216,7 +211,8 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       min-height: 44px;
       margin-left: 8px;
       padding: 10px 16px;
-      border-radius: var(--radius-full, 999px);
+      border-radius: var(--radius-control, 8px);
+      corner-shape: var(--corner-shape, round);
       background: var(--accent, #1e293b);
       color: #fff;
       color: oklch(from var(--accent, #1e293b) clamp(0, (0.564 - l) * 1000, 1) 0 0);
@@ -242,7 +238,8 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       display: none;
       margin-left: auto;
       border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
-      border-radius: var(--radius-full, 999px);
+      border-radius: var(--radius-control, 8px);
+      corner-shape: var(--corner-shape, round);
       background: transparent;
       color: var(--color-ink, #1e293b);
       box-sizing: border-box;
