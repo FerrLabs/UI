@@ -25,6 +25,22 @@ export function inheritedTokens(element: HTMLElement): Record<string, string> {
   return tokens;
 }
 
+const THEME_ATTRIBUTES = ['data-theme', 'data-accent', 'data-style'];
+
+export function watchTheme(host: HTMLElement, onChange: () => void): () => void {
+  const root = host.ownerDocument.documentElement;
+  const observer = new MutationObserver(onChange);
+  observer.observe(root, { attributes: true, subtree: true, attributeFilter: THEME_ATTRIBUTES });
+  const onTransitionEnd = (event: Event) => {
+    if ((event.target as Node).contains(host)) onChange();
+  };
+  root.addEventListener('transitionend', onTransitionEnd);
+  return () => {
+    observer.disconnect();
+    root.removeEventListener('transitionend', onTransitionEnd);
+  };
+}
+
 export const PANEL_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 6 },
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -6 },

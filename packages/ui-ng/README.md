@@ -198,6 +198,11 @@ A read-only secret, masked until the user asks for it. The value is not in the D
 masked. Show reveals it and masks it again after `revealSeconds` (30 by default, `0` keeps it
 shown), Copy copies it without revealing it. Both buttons are named after `aria-label`.
 
+The value is masked as soon as the tab is hidden or the page is put away, whatever
+`revealSeconds` says. Switching to another window does not mask it, so it can be pasted
+elsewhere. The countdown follows the clock, not timer ticks, and it is held while the value
+has focus so it cannot disappear mid-read or mid-selection; it starts over when focus leaves.
+
 ```html
 <flr-field label="Webhook secret">
   <flr-secret-field aria-label="Webhook secret" [value]="secret()" [revealSeconds]="30" />
@@ -220,7 +225,10 @@ value is masked again, which is the moment to drop it:
 ```
 
 A copy that follows a fetch runs after the click, and some browsers refuse a clipboard write
-that late. The field then says so and asks the user to show the value and copy it by hand.
+that late. The field then shows the value, selects it and says to copy it with the keyboard.
+The message goes away when the value is hidden again.
+
+The field is as tall as `--control-height`, and 44px on a coarse pointer.
 
 Every string is replaceable through `labels` (`SecretFieldLabels`).
 
@@ -240,7 +248,13 @@ For a server-searched list (`[localFilter]="false"`), set `hasMore` while pages 
 `loadMore` emits once per page when the list is scrolled near its end, when the down arrow
 is pressed on the last option, or on the "Load more" button. Append the new page to `options`
 and set `loadingMore` meanwhile. `error` shows a message with a `retry` action in place of
-the empty text or the "Load more" button:
+the empty text or the "Load more" button. Screen readers hear "Loading more…", then
+`loadedText(count)` ("20 results loaded.") and `noMoreText` once `hasMore` turns false.
+
+When a search starts, set `loading` and leave `options` as they are until the results arrive:
+the previous rows stay in place, dimmed, and the panel keeps its height. If `options` is
+emptied anyway, the combobox keeps showing the last rows until the load ends, but they cannot
+be picked.
 
 ```html
 <flr-combobox
