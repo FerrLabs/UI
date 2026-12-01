@@ -10,8 +10,8 @@ import { moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const orgs: readonly AccessOrg[] = [
-  { id: 'org-1', name: 'Acme', slug: 'acme' },
-  { id: 'org-2', name: 'Globex', slug: 'globex' },
+  { id: 'org-1', name: 'FerrLabs Cloud', slug: 'ferrlabs-cloud' },
+  { id: 'org-2', name: 'FerrGames', slug: 'ferrgames' },
 ];
 
 const catalogue: readonly AccessProduct[] = [
@@ -125,7 +125,7 @@ export const ChosenOrgsNeedAtLeastOne: Story = {
     await expectLast(canvasElement, null);
     await expect(await canvas.findByText('Pick at least one organization.')).toBeVisible();
 
-    await userEvent.click(canvas.getByRole('checkbox', { name: /Globex/ }));
+    await userEvent.click(canvas.getByRole('checkbox', { name: /FerrGames/ }));
     await expectLast(canvasElement, {
       orgIds: ['org-2'],
       scopes: ['flow:read', 'vault:read'],

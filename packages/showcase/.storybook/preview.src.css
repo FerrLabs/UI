@@ -1,4 +1,5 @@
 @import '@ferrlabs/ui-foundation/styles/global.css';
+@import '@ferrlabs/ui-ng/docs/styles.css';
 
 @source "../../ui-ng/dist/**/*.mjs";
 @source "../../foundation/dist/**/*.js";
@@ -45,4 +46,17 @@
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+flr-docs-layout {
+  --paper-ink: var(--color-ink);
+  --paper-ink-2: var(--color-ink-2);
+  --paper-ink-3: var(--color-ink-3);
+  --paper-rule: var(--color-rule);
+  --paper-rule-strong: var(--color-rule-strong);
+  --paper-card: var(--color-card);
+  --paper-card-rule: var(--color-card-rule);
+  --paper-accent: var(--color-accent);
+  --accent: var(--color-accent);
+  --accent-strong: var(--color-ink);
 }

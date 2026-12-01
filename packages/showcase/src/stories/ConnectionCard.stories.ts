@@ -10,7 +10,7 @@ const meta: Meta<ConnectionCardComponent> = {
     title: 'FerrFleet',
     description: 'Connection used to launch agents on issues.',
     tone: 'ok',
-    headline: 'Connected to Acme by Ada.',
+    headline: 'Connected to FerrLabs Cloud by Ada.',
     meta: [
       { label: 'Connected', value: 'Jan 4, 2026' },
       { label: 'Token', value: 'fft_ab12…', mono: true },
