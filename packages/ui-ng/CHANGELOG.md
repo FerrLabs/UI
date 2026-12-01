@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.69.0] - 2026-12-01
+
+### Features
+
+- feat(ui-ng): add provideTheme and a pre-paint theme script (#893)
+
 ## [1.68.5] - 2026-12-01
 
 ### Bug Fixes
