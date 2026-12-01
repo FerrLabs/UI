@@ -1,6 +1,7 @@
 import {
   brandApps,
   BrandDropdownComponent,
+  LogoMarkComponent,
   ProjectSwitcherComponent,
   SiteSwitcherComponent,
 } from '@ferrlabs/ui-ng';
@@ -24,7 +25,12 @@ const meta: Meta = {
   title: 'App chrome/Switchers',
   decorators: [
     moduleMetadata({
-      imports: [ProjectSwitcherComponent, SiteSwitcherComponent, BrandDropdownComponent],
+      imports: [
+        ProjectSwitcherComponent,
+        SiteSwitcherComponent,
+        BrandDropdownComponent,
+        LogoMarkComponent,
+      ],
     }),
   ],
 };
@@ -57,7 +63,10 @@ export const BrandDropdown: Story = {
   render: () => ({
     template: `
       <div style="padding:16px; background:var(--color-app-bg-2, var(--color-paper-2)); width:280px">
-        <flr-brand-dropdown current="ferrfleet" />
+        <flr-brand-dropdown current="ferrfleet">
+          <flr-logo-mark product="ferrfleet" accent="#f59e0b" [size]="24" />
+          <span style="font-weight:700">FerrFleet</span>
+        </flr-brand-dropdown>
       </div>`,
   }),
 };
@@ -66,7 +75,9 @@ export const BrandDropdownCollapsed: Story = {
   render: () => ({
     template: `
       <div style="padding:16px; background:var(--color-app-bg-2, var(--color-paper-2)); width:72px">
-        <flr-brand-dropdown current="ferrvault" [collapsed]="true" />
+        <flr-brand-dropdown current="ferrvault" [collapsed]="true">
+          <flr-logo-mark product="ferrvault" accent="#10b981" [size]="24" />
+        </flr-brand-dropdown>
       </div>`,
   }),
 };
@@ -88,7 +99,10 @@ export const BrandDropdownInternal: Story = {
     },
     template: `
       <div style="padding:16px; background:var(--color-app-bg-2, var(--color-paper-2)); width:280px">
-        <flr-brand-dropdown current="ferrvault" [apps]="apps" />
+        <flr-brand-dropdown current="ferrvault" [apps]="apps">
+          <flr-logo-mark product="ferrvault" accent="#10b981" [size]="24" />
+          <span style="font-weight:700">FerrVault</span>
+        </flr-brand-dropdown>
       </div>`,
   }),
 };

@@ -37,7 +37,7 @@ export const Loading: Story = {
     template: `
       <div>
         <flr-loading-state />
-        <flr-loading-state label="Chargement…" />
+        <flr-loading-state label="Loading projects…" />
       </div>`,
   }),
 };
