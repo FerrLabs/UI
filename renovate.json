@@ -3,6 +3,16 @@
   "extends": ["github>FerrLabs/.github"],
   "packageRules": [
     {
+      "description": "The Playwright container image used by the accessibility job must match the Playwright version in the lockfile, so both update in one PR.",
+      "matchPackageNames": [
+        "playwright",
+        "playwright-core",
+        "@playwright/test",
+        "mcr.microsoft.com/playwright"
+      ],
+      "groupName": "playwright"
+    },
+    {
       "description": "@storybook/test-runner 0.24.4 breaks on Jest 30.5: module.register() is not supported in Jest. Hold the Jest family at 30.4 until the test runner adapts. See #475.",
       "matchPackageNames": ["jest", "/^@jest//", "/^jest-/"],
       "allowedVersions": "<30.5.0"
