@@ -73,7 +73,10 @@ let modalCounter = 0;
       background: var(--color-card, #fff);
       border-radius: var(--radius-modal, 24px);
       corner-shape: var(--corner-shape, round);
-      box-shadow: 0 20px 48px color-mix(in srgb, var(--color-shadow, #0f172a) 18%, transparent);
+      box-shadow: var(
+        --shadow-modal,
+        0 20px 48px color-mix(in srgb, var(--color-shadow, #0f172a) 18%, transparent)
+      );
       border: 1px solid var(--color-card-rule, rgba(30, 41, 59, 0.1));
       overflow: hidden;
       outline: none;

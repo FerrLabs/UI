@@ -74,12 +74,14 @@ import { icons } from '@ferrlabs/ui-foundation/icons';
 | `--color-bg`, `--color-bg-2`                 | `--color-paper`, `-2`     | same aliases, resolve to the dark paper |
 | `--color-accent-soft`                        | 12% of `--color-accent`   | 20% of `--color-accent`                 |
 | `--shadow-card`                              | soft two-layer shadow     | hairline ring plus a deeper drop shadow |
+| `--shadow-overlay`                           | menu and popover shadow   | hairline ring plus a deeper drop shadow |
+| `--shadow-modal`                             | modal and drawer shadow   | hairline ring plus a deeper drop shadow |
 
 The dark palette is a neutral graphite with three surface levels: `--color-app-sidebar` and `--color-app-rail` sit one step darker than the page (`--color-paper`), and `--color-card` / `--color-paper-2` one step lighter. The dark block also sets `--color-scrim`, the backdrop behind modals, drawers and the mobile sidebar; without it those components keep their built-in slate scrim.
 
 `--color-accent-soft` is transparent-based, so it tints whatever surface it sits on. Keep text on it as `--color-fg` or `--color-accent`.
 
-Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and must not redefine `--color-fg*`, `--color-bg*`, `--color-accent-soft` or `--shadow-card` with literals: a literal stays light under the dark theme.
+Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and must not redefine `--color-fg*`, `--color-bg*`, `--color-accent-soft` or the `--shadow-*` tokens with literals: a literal stays light under the dark theme.
 
 ## Radius tokens
 

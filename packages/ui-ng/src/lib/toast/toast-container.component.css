@@ -17,7 +17,10 @@
   max-width: min(384px, calc(100vw - 32px));
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-shadow, #0f172a) 18%, transparent);
+  box-shadow: var(
+    --shadow-overlay,
+    0 8px 24px color-mix(in srgb, var(--color-shadow, #0f172a) 14%, transparent)
+  );
   border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 12px 16px;
   display: flex;

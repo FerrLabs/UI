@@ -34,6 +34,8 @@ const themeTokens = [
   '--color-bg-2',
   '--color-accent-soft',
   '--shadow-card',
+  '--shadow-overlay',
+  '--shadow-modal',
 ];
 
 describe('foundation theme tokens', () => {
