@@ -1,7 +1,6 @@
 import '@angular/compiler';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import { OverlayContainer, ScrollStrategyOptions } from '@angular/cdk/overlay';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import { createHarness, setInput } from '../testing/component-harness';
 import { ShellComponent, type ShellNavItem } from './shell.component';
@@ -25,8 +24,8 @@ class Probe extends ShellComponent {
   crumbClick(event: Partial<MouseEvent>, href: string): void {
     this.onCrumbClick(event as MouseEvent, href);
   }
-  icon(markup: string): SafeHtml | null {
-    return this.trustedIcon(markup);
+  icon(markup: string): boolean {
+    return this.isIcon(markup);
   }
   keydown(event: Partial<KeyboardEvent>): void {
     this.onKeydown(event as KeyboardEvent);
@@ -50,8 +49,6 @@ class FakeViewport {
   }
 }
 
-const trusted = (markup: string) => ({ trusted: markup }) as unknown as SafeHtml;
-
 function setup(matches = false) {
   const viewport = new FakeViewport({ matches, breakpoints: {} });
   const scrollBlock = { enable: vi.fn(), disable: vi.fn() };
@@ -60,7 +57,6 @@ function setup(matches = false) {
     { provide: BreakpointObserver, useValue: { observe: () => viewport } },
     { provide: OverlayContainer, useValue: { getContainerElement } },
     { provide: ScrollStrategyOptions, useValue: { block: () => scrollBlock } },
-    { provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: trusted } },
   ]);
   const shell = harness.create(() => new Probe());
   harness.flush();
@@ -224,9 +220,9 @@ describe('ShellComponent', () => {
     it('trusts svg markup and keeps plain text as text', () => {
       const { shell } = setup();
       const svg = '<svg viewBox="0 0 24 24"><path d="M0 0"/></svg>';
-      expect(shell.icon(svg)).toEqual(trusted(svg));
-      expect(shell.icon('⚙')).toBeNull();
-      expect(shell.icon('<svg onload="x()"></svg>')).toBeNull();
+      expect(shell.icon(svg)).toBe(true);
+      expect(shell.icon('⚙')).toBe(false);
+      expect(shell.icon('<svg onload="x()"></svg>')).toBe(false);
     });
   });
 

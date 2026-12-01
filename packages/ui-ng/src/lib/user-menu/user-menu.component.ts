@@ -11,7 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { MenuComponent, MenuItemComponent, MenuSeparatorComponent } from '../menu/menu.component';
@@ -42,7 +42,7 @@ type UserMenuRow =
       readonly key: string;
       readonly separatorAbove: boolean;
       readonly item: UserMenuItem;
-      readonly icon: SafeHtml | null;
+      readonly icon: string | null;
     };
 
 @Component({
@@ -53,6 +53,7 @@ type UserMenuRow =
     MenuItemComponent,
     MenuSeparatorComponent,
     AvatarComponent,
+    IconMarkupDirective,
     UserMenuThemeComponent,
   ],
   host: {
@@ -75,7 +76,6 @@ export class UserMenuComponent {
   readonly select = output<UserMenuItem>();
   readonly localeChange = output<string>();
 
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly injector = inject(Injector);
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   protected readonly inRail = this.shell !== null;
@@ -102,22 +102,11 @@ export class UserMenuComponent {
       ...danger.map((item, index) => this.itemRow(item, index === 0 || !!item.separatorAbove)),
     ];
   });
-  protected readonly glyphs = {
-    globe: this.sanitizer.bypassSecurityTrustHtml(USER_MENU_GLYPHS.globe),
-    chevronRight: this.sanitizer.bypassSecurityTrustHtml(USER_MENU_GLYPHS.chevronRight),
-    chevronLeft: this.sanitizer.bypassSecurityTrustHtml(USER_MENU_GLYPHS.chevronLeft),
-    check: this.sanitizer.bypassSecurityTrustHtml(USER_MENU_GLYPHS.check),
-  };
+  protected readonly glyphs = USER_MENU_GLYPHS;
 
   private readonly menu = viewChild(MenuComponent);
   private readonly languageRow = viewChild<MenuItemComponent>('languageRow');
   private readonly localeRows = viewChildren<MenuItemComponent>('localeRow');
-
-  protected trustedIcon(markup: string | undefined): SafeHtml | null {
-    return markup && isTrustedIconMarkup(markup)
-      ? this.sanitizer.bypassSecurityTrustHtml(markup)
-      : null;
-  }
 
   protected onOpenChange(open: boolean): void {
     this.open.set(open);
@@ -157,7 +146,7 @@ export class UserMenuComponent {
       key: `item:${item.id ?? item.label}`,
       separatorAbove,
       item,
-      icon: this.trustedIcon(item.icon),
+      icon: isTrustedIconMarkup(item.icon) ? item.icon : null,
     };
   }
 

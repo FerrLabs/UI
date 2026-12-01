@@ -1,6 +1,5 @@
 import { LOCALE_ID, type Provider } from '@angular/core';
 import { Location } from '@angular/common';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { SITE_CHROME, type SiteChromeConfig } from '../site-chrome/site-chrome.model';
 
 export const SVG_LOGO = '<svg viewBox="0 0 24 24"><path d="M0 0"/></svg>';
@@ -39,9 +38,6 @@ export function chromeConfig(over: Partial<SiteChromeConfig> = {}): SiteChromeCo
   };
 }
 
-export const trustedHtml = (markup: string): SafeHtml =>
-  ({ trusted: markup }) as unknown as SafeHtml;
-
 export class FakeLocation {
   private listeners: (() => void)[] = [];
 
@@ -77,6 +73,5 @@ export function siteProviders(
     { provide: SITE_CHROME, useValue: config },
     { provide: LOCALE_ID, useValue: localeId },
     { provide: Location, useValue: location },
-    { provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: trustedHtml } },
   ];
 }

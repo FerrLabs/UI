@@ -66,7 +66,8 @@ function attributesAreSafe(raw: string): boolean {
   return rest.replaceAll('/', ' ').trim() === '';
 }
 
-export function isTrustedIconMarkup(markup: string): boolean {
+export function isTrustedIconMarkup(markup: string | undefined): markup is string {
+  if (!markup) return false;
   if (NON_HTML_WHITESPACE.test(markup)) return false;
   const value = markup.trim();
   if (!value.startsWith('<svg') || !value.endsWith('</svg>')) return false;
@@ -84,4 +85,13 @@ export function isTrustedIconMarkup(markup: string): boolean {
   }
 
   return !value.slice(cursor).includes('<');
+}
+
+export type IconMarkupParser = (markup: string) => Element | null;
+
+export function parseTrustedIcon(
+  markup: string | undefined,
+  parse: IconMarkupParser,
+): Element | null {
+  return isTrustedIconMarkup(markup) ? parse(markup) : null;
 }

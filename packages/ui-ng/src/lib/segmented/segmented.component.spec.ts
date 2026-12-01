@@ -1,11 +1,10 @@
 import '@angular/compiler';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createComponent, flushEffects } from '../testing/component-harness';
 import { SegmentedComponent, type SegmentedOption } from './segmented.component';
 
 interface Internals {
-  trustedIcon(markup: string | undefined): SafeHtml | null;
+  isIcon(markup: string | undefined): boolean;
   select(option: SegmentedOption): void;
   handleKeydown(event: KeyboardEvent, index: number): void;
 }
@@ -15,8 +14,6 @@ const OPTIONS: readonly SegmentedOption[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
 ];
-
-const trusted = (markup: string) => ({ trusted: markup }) as unknown as SafeHtml;
 
 interface FakeThumb {
   hidden: boolean;
@@ -44,9 +41,7 @@ function setup(value = 'week', layout?: { thumb: FakeThumb; buttons: unknown[] }
       thumb: { nativeElement: thumb },
       buttons,
     },
-    {
-      providers: [{ provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: trusted } }],
-    },
+    {},
   );
   return { component, internals: component as unknown as Internals, thumb, buttons };
 }
@@ -124,11 +119,11 @@ describe('SegmentedComponent icons', () => {
   const svg = '<svg viewBox="0 0 24 24"><path d="M0 0"/></svg>';
 
   it('trusts well formed svg markup', () => {
-    expect(setup().internals.trustedIcon(svg)).toEqual(trusted(svg));
+    expect(setup().internals.isIcon(svg)).toBe(true);
   });
 
   it.each([['<svg onload="x()"></svg>'], ['plain'], [''], [undefined]])('rejects %s', (markup) => {
-    expect(setup().internals.trustedIcon(markup)).toBeNull();
+    expect(setup().internals.isIcon(markup)).toBe(false);
   });
 });
 

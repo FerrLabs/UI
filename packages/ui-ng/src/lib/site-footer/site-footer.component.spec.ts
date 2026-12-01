@@ -7,7 +7,6 @@ import {
   FakeLocation,
   siteProviders,
   SVG_LOGO,
-  trustedHtml,
 } from '../testing/site-chrome-fixture';
 import { SiteFooterComponent } from './site-footer.component';
 
@@ -32,9 +31,8 @@ function setup(config: SiteChromeConfig = chromeConfig(), localeId = 'en') {
 }
 
 describe('SiteFooterComponent', () => {
-  it('trusts a valid svg logo and drops an invalid one', () => {
-    expect(setup().logoHtml).toEqual(trustedHtml(SVG_LOGO));
-    expect(setup(chromeConfig({ logoSvg: '<script></script>' })).logoHtml).toEqual(trustedHtml(''));
+  it('exposes the configured svg logo', () => {
+    expect(setup().logoHtml).toBe(SVG_LOGO);
   });
 
   it('exposes the wordmark with an empty accent default', () => {
