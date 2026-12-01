@@ -10,6 +10,9 @@ const PADDING: Record<CardPadding, string> = {
   lg: '32px',
 };
 
+const SHADOW =
+  'var(--shadow-card, 0 1px 2px rgba(30, 41, 59, 0.04), 0 6px 20px rgba(30, 41, 59, 0.05))';
+
 @Component({
   selector: 'flr-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +36,11 @@ const PADDING: Record<CardPadding, string> = {
       cursor: pointer;
     }
     .flr-card--interactive:hover {
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--color-shadow, #0f172a) 8%, transparent);
+      box-shadow: var(
+        --shadow-card,
+        0 1px 2px rgba(30, 41, 59, 0.04),
+        0 6px 20px rgba(30, 41, 59, 0.05)
+      );
     }
   `,
 })
@@ -52,10 +59,7 @@ export class CardComponent {
         variant === 'outlined'
           ? '1px solid var(--color-card-rule, rgba(30, 41, 59, 0.1))'
           : '1px solid transparent',
-      'box-shadow':
-        variant === 'raised'
-          ? '0 1px 2px color-mix(in srgb, var(--color-shadow, #0f172a) 6%, transparent)'
-          : null,
+      'box-shadow': variant === 'raised' ? SHADOW : null,
     };
   });
 }
