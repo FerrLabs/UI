@@ -12,7 +12,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { keyTargetIndex } from './segmented-keys';
 
@@ -27,10 +27,9 @@ export interface SegmentedOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './segmented.component.html',
   styleUrl: './segmented.component.css',
+  imports: [IconMarkupDirective],
 })
 export class SegmentedComponent {
-  private readonly sanitizer = inject(DomSanitizer);
-
   readonly options = input.required<readonly SegmentedOption[]>();
   readonly value = model.required<string>();
   readonly iconOnly = input(false);
@@ -55,11 +54,7 @@ export class SegmentedComponent {
     });
   }
 
-  protected trustedIcon(markup: string | undefined): SafeHtml | null {
-    return markup && isTrustedIconMarkup(markup)
-      ? this.sanitizer.bypassSecurityTrustHtml(markup)
-      : null;
-  }
+  protected readonly isIcon = isTrustedIconMarkup;
 
   protected select(option: SegmentedOption): void {
     this.value.set(option.value);

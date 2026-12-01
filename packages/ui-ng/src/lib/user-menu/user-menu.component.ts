@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { MenuComponent, MenuItemComponent, MenuSeparatorComponent } from '../menu/menu.component';
@@ -17,7 +17,13 @@ export interface UserMenuItem {
 @Component({
   selector: 'flr-user-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MenuComponent, MenuItemComponent, MenuSeparatorComponent, AvatarComponent],
+  imports: [
+    MenuComponent,
+    MenuItemComponent,
+    MenuSeparatorComponent,
+    AvatarComponent,
+    IconMarkupDirective,
+  ],
   host: {
     '[class.flr-um--rail]': 'inRail',
   },
@@ -78,9 +84,8 @@ export interface UserMenuItem {
             (selected)="select.emit(item)"
           >
             @if (item.icon) {
-              @let icon = trustedIcon(item.icon);
-              @if (icon) {
-                <span menu-item-icon [innerHTML]="icon"></span>
+              @if (isIcon(item.icon)) {
+                <span menu-item-icon [flrIconMarkup]="item.icon"></span>
               } @else {
                 <span menu-item-icon>{{ item.icon }}</span>
               }
@@ -196,15 +201,10 @@ export class UserMenuComponent {
 
   readonly select = output<UserMenuItem>();
 
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   protected readonly inRail = this.shell !== null;
   protected readonly compact = computed(() => this.shell?.collapsed() ?? false);
   protected readonly nameShown = computed(() => (this.inRail ? !this.compact() : this.showName()));
 
-  protected trustedIcon(markup: string | undefined): SafeHtml | null {
-    return markup && isTrustedIconMarkup(markup)
-      ? this.sanitizer.bypassSecurityTrustHtml(markup)
-      : null;
-  }
+  protected readonly isIcon = isTrustedIconMarkup;
 }

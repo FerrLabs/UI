@@ -3,12 +3,11 @@ import {
   Component,
   computed,
   forwardRef,
-  inject,
   input,
   model,
   output,
 } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import {
   SidebarComponent,
   SidebarItemComponent,
@@ -40,7 +39,13 @@ export interface ShellNavGroup {
 @Component({
   selector: 'flr-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SidebarComponent, SidebarSectionComponent, SidebarItemComponent, RailToggleComponent],
+  imports: [
+    SidebarComponent,
+    SidebarSectionComponent,
+    SidebarItemComponent,
+    RailToggleComponent,
+    IconMarkupDirective,
+  ],
   providers: [{ provide: SHELL_CONTEXT, useExisting: forwardRef(() => ShellComponent) }],
   host: {
     '(window:keydown)': 'onKeydown($event)',
@@ -71,9 +76,8 @@ export interface ShellNavGroup {
                 >
                   @if (item.icon) {
                     <span item-icon>
-                      @let icon = trustedIcon(item.icon);
-                      @if (icon) {
-                        <span [innerHTML]="icon"></span>
+                      @if (isIcon(item.icon)) {
+                        <span [flrIconMarkup]="item.icon"></span>
                       } @else {
                         {{ item.icon }}
                       }
@@ -334,8 +338,6 @@ export class ShellComponent implements ShellContext {
   readonly navigate = output<string>();
   readonly search = output<void>();
 
-  private readonly sanitizer = inject(DomSanitizer);
-
   private readonly activeItemId = computed(() =>
     activeNavItemId(this.sections(), this.currentPath()),
   );
@@ -354,9 +356,7 @@ export class ShellComponent implements ShellContext {
     this.navigate.emit(href);
   }
 
-  protected trustedIcon(markup: string): SafeHtml | null {
-    return isTrustedIconMarkup(markup) ? this.sanitizer.bypassSecurityTrustHtml(markup) : null;
-  }
+  protected readonly isIcon = isTrustedIconMarkup;
 
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.searchEnabled()) return;

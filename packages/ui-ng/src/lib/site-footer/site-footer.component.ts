@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, LOCALE_ID } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
-import { isTrustedIconMarkup } from '../icon/icon-markup';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import {
   SITE_CHROME,
   resolveSiteLocale,
@@ -11,13 +10,14 @@ import {
 @Component({
   selector: 'flr-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconMarkupDirective],
   template: `
     <footer class="footer">
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
             <div class="footer__brand-row" translate="no">
-              <span class="footer__logo" [innerHTML]="logo"></span>
+              <span class="footer__logo" [flrIconMarkup]="logo"></span>
               <!-- prettier-ignore -->
               <span class="footer__wordmark">{{ wordmark }}@if (wordmarkAccent) {<span class="footer__wordmark-accent">{{ wordmarkAccent }}</span>}</span>
             </div>
@@ -171,11 +171,8 @@ import {
 })
 export class SiteFooterComponent {
   private readonly chrome = inject(SITE_CHROME);
-  private readonly sanitizer = inject(DomSanitizer);
 
-  protected readonly logo: SafeHtml = this.sanitizer.bypassSecurityTrustHtml(
-    isTrustedIconMarkup(this.chrome.logoSvg) ? this.chrome.logoSvg : '',
-  );
+  protected readonly logo = this.chrome.logoSvg;
   protected readonly wordmark = this.chrome.wordmark;
   protected readonly wordmarkAccent = this.chrome.wordmarkAccent ?? '';
 
