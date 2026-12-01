@@ -9,6 +9,9 @@ import {
   intentFor,
   isNearEnd,
   labelFor,
+  pagingMessage,
+  type PagingSnapshot,
+  shownRows,
   stepActive,
 } from './combobox.model';
 
@@ -168,5 +171,55 @@ describe('isNearEnd', () => {
     expect(isNearEnd(152, 100, 300, 48)).toBe(true);
     expect(isNearEnd(151, 100, 300, 48)).toBe(false);
     expect(isNearEnd(0, 100, 100, 48)).toBe(true);
+  });
+});
+
+describe('pagingMessage', () => {
+  const texts = {
+    loadingMore: 'Loading more',
+    loaded: (count: number) => `${count} loaded`,
+    noMore: 'No more',
+  };
+  const idle: PagingSnapshot = { count: 10, loadingMore: false, hasMore: true, failed: false };
+  const loading: PagingSnapshot = { ...idle, loadingMore: true };
+
+  it('says a page is loading whatever came before', () => {
+    expect(pagingMessage(false, idle, loading, texts)).toBe('Loading more');
+  });
+
+  it('keeps the current message for changes nobody asked a page for', () => {
+    expect(pagingMessage(false, idle, { ...idle, count: 20 }, texts)).toBeNull();
+    expect(pagingMessage(false, idle, { ...idle, hasMore: false }, texts)).toBeNull();
+  });
+
+  it('counts the results once the page is in, and says when it was the last', () => {
+    expect(pagingMessage(true, loading, { ...idle, count: 20 }, texts)).toBe('20 loaded');
+    expect(pagingMessage(true, loading, { ...idle, count: 13, hasMore: false }, texts)).toBe(
+      '13 loaded No more',
+    );
+    expect(pagingMessage(true, idle, { ...idle, count: 20 }, texts)).toBe('20 loaded');
+  });
+
+  it('clears on a failure and on a page that brought nothing but has more', () => {
+    expect(pagingMessage(true, loading, { ...idle, failed: true }, texts)).toBe('');
+    expect(pagingMessage(true, loading, idle, texts)).toBe('');
+  });
+
+  it('says there is no more when an empty page ends the list', () => {
+    expect(pagingMessage(true, loading, { ...idle, hasMore: false }, texts)).toBe('No more');
+  });
+
+  it('keeps waiting while a requested page has not shown any sign yet', () => {
+    expect(pagingMessage(true, idle, idle, texts)).toBeNull();
+  });
+});
+
+describe('shownRows', () => {
+  it('falls back to the previous rows only while loading with nothing to show', () => {
+    expect(shownRows([], true, OPTIONS)).toBe(OPTIONS);
+    expect(shownRows([], false, OPTIONS)).toEqual([]);
+    expect(shownRows([], true, undefined)).toEqual([]);
+    const next = OPTIONS.slice(0, 1);
+    expect(shownRows(next, true, OPTIONS)).toBe(next);
   });
 });

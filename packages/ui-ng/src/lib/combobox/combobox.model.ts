@@ -85,3 +85,41 @@ export function labelFor(
   if (known) return known.label;
   return picked?.value === value ? picked.label : value;
 }
+
+export interface PagingSnapshot {
+  readonly count: number;
+  readonly loadingMore: boolean;
+  readonly hasMore: boolean;
+  readonly failed: boolean;
+}
+
+export interface PagingTexts {
+  readonly loadingMore: string;
+  readonly loaded: (count: number) => string;
+  readonly noMore: string;
+}
+
+export function pagingMessage(
+  requested: boolean,
+  before: PagingSnapshot,
+  after: PagingSnapshot,
+  texts: PagingTexts,
+): string | null {
+  if (after.loadingMore) return texts.loadingMore;
+  if (!requested && !before.loadingMore) return null;
+  if (after.failed) return '';
+  if (after.count > before.count) {
+    const loaded = texts.loaded(after.count);
+    return after.hasMore ? loaded : `${loaded} ${texts.noMore}`;
+  }
+  if (!before.loadingMore) return null;
+  return after.hasMore ? '' : texts.noMore;
+}
+
+export function shownRows(
+  visible: readonly ComboboxOption[],
+  loading: boolean,
+  previous: readonly ComboboxOption[] | undefined,
+): readonly ComboboxOption[] {
+  return visible.length === 0 && loading && previous ? previous : visible;
+}

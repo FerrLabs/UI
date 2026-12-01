@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   forwardRef,
   inject,
@@ -12,13 +13,14 @@ import {
   linkedSignal,
   output,
   signal,
+  untracked,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import { inheritedTokens, PANEL_POSITIONS } from '../multi-select/panel-tokens';
+import { inheritedTokens, PANEL_POSITIONS, watchTheme } from '../multi-select/panel-tokens';
 import {
   canLoadMore,
   clampIndex,
@@ -29,6 +31,9 @@ import {
   intentFor,
   isNearEnd,
   labelFor,
+  pagingMessage,
+  type PagingSnapshot,
+  shownRows,
   stepActive,
 } from './combobox.model';
 
@@ -75,6 +80,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly loadingMore = input<boolean>(false);
   readonly loadMoreLabel = input<string>('Load more');
   readonly loadingMoreText = input<string>('Loading more…');
+  readonly loadedText = input<(count: number) => string>((count) => `${count} results loaded.`);
+  readonly noMoreText = input<string>('No more results.');
   readonly error = input<string | null>(null);
   readonly retryLabel = input<string>('Try again');
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
@@ -91,6 +98,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   protected readonly panelTokens = signal<Record<string, string>>({});
   protected readonly panelMinWidth = signal(0);
   protected readonly positions = PANEL_POSITIONS;
+  protected readonly heldHeight = signal<number | null>(null);
+  private readonly pageStatus = signal('');
   private readonly value = signal<string | null>(null);
   private readonly picked = signal<ComboboxOption | null>(null);
   private readonly cursor = signal(0);
@@ -105,11 +114,27 @@ export class ComboboxComponent implements ControlValueAccessor {
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
   private readonly listbox = viewChild<ElementRef<HTMLElement>>('listbox');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly action = viewChild<ElementRef<HTMLButtonElement>>('action');
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopWatchingTheme: (() => void) | null = null;
+  private awaitingPage = false;
+  private lastPaging: PagingSnapshot | null = null;
 
   protected readonly visible = computed<readonly ComboboxOption[]>(() =>
     this.localFilter() ? filterOptions(this.options(), this.query()) : this.options(),
   );
+
+  protected readonly rows = linkedSignal<
+    { visible: readonly ComboboxOption[]; loading: boolean },
+    readonly ComboboxOption[]
+  >({
+    source: () => ({ visible: this.visible(), loading: this.loading() }),
+    computation: ({ visible, loading }, previous) => shownRows(visible, loading, previous?.value),
+  }).asReadonly();
+
+  protected readonly stale = computed(() => this.rows().length > 0 && this.visible().length === 0);
+
+  protected readonly dimmed = computed(() => this.loading() && this.rows().length > 0);
 
   protected readonly active = computed(() => clampIndex(this.cursor(), this.visible().length));
 
@@ -138,6 +163,10 @@ export class ComboboxComponent implements ControlValueAccessor {
     () => this.hasMore() && !this.busy() && this.error() === null && this.visible().length > 0,
   );
 
+  protected readonly hasAction = computed(() => this.error() !== null || this.showLoadMore());
+
+  protected readonly statusText = computed(() => this.emptyMessage() ?? this.pageStatus());
+
   protected readonly emptyMessage = computed(() => {
     if (this.error() !== null) return null;
     switch (this.empty()) {
@@ -156,7 +185,27 @@ export class ComboboxComponent implements ControlValueAccessor {
   private onTouched: () => void = () => {};
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cancelSearchTimer());
+    effect(() => {
+      const paging: PagingSnapshot = {
+        count: this.options().length,
+        loadingMore: this.loadingMore(),
+        hasMore: this.hasMore(),
+        failed: this.error() !== null,
+      };
+      untracked(() => this.reportPaging(paging));
+    });
+    effect(() => {
+      const loading = this.loading();
+      untracked(() =>
+        this.heldHeight.set(
+          loading ? (this.panel()?.nativeElement.getBoundingClientRect().height ?? null) : null,
+        ),
+      );
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.cancelSearchTimer();
+      this.unwatchTheme();
+    });
   }
 
   protected isSelected(option: ComboboxOption): boolean {
@@ -171,6 +220,7 @@ export class ComboboxComponent implements ControlValueAccessor {
     const query = (event.target as HTMLInputElement).value;
     this.query.set(query);
     this.cursor.set(firstEnabledIndex(this.visible()));
+    this.forgetPaging();
     this.cancelSearchTimer();
     this.searchTimer = setTimeout(() => this.searchChange.emit(query), SEARCH_DEBOUNCE_MS);
   }
@@ -188,13 +238,23 @@ export class ComboboxComponent implements ControlValueAccessor {
   }
 
   protected onSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Tab') {
+      if (event.shiftKey || !this.hasAction()) this.leave(event);
+      return;
+    }
     const intent = intentFor(event.key);
     if (!intent) return;
     event.preventDefault();
     switch (intent) {
       case 'next':
+        if (this.active() >= this.visible().length - 1 && this.error() !== null) {
+          this.action()?.nativeElement.focus();
+          break;
+        }
+        if (this.active() === this.visible().length - 1) this.requestMore();
+        this.moveActive(stepActive(this.active(), this.visible().length, intent));
+        break;
       case 'previous':
-        if (intent === 'next' && this.active() === this.visible().length - 1) this.requestMore();
         this.moveActive(stepActive(this.active(), this.visible().length, intent));
         break;
       case 'select': {
@@ -206,6 +266,15 @@ export class ComboboxComponent implements ControlValueAccessor {
         event.stopPropagation();
         this.close(true);
         break;
+    }
+  }
+
+  protected onActionKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Tab' && !event.shiftKey) {
+      this.leave(event);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.search()?.nativeElement.focus();
     }
   }
 
@@ -248,6 +317,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   protected close(restoreFocus: boolean): void {
     if (!this.open()) return;
     this.open.set(false);
+    this.unwatchTheme();
+    this.forgetPaging();
     this.resetQuery();
     this.onTouched();
     if (restoreFocus) this.trigger()?.nativeElement.focus();
@@ -266,6 +337,7 @@ export class ComboboxComponent implements ControlValueAccessor {
     const selected = this.visible().findIndex((o) => this.isSelected(o));
     this.cursor.set(selected >= 0 ? selected : firstEnabledIndex(this.visible()));
     this.panelTokens.set(inheritedTokens(this.host.nativeElement));
+    this.watchTheme();
     this.panelMinWidth.set(this.trigger()?.nativeElement.offsetWidth ?? 0);
     this.open.set(true);
     afterNextRender(() => this.search()?.nativeElement.focus(), { injector: this.injector });
@@ -276,7 +348,42 @@ export class ComboboxComponent implements ControlValueAccessor {
       return;
     }
     this.moreRequested.set(true);
+    this.awaitingPage = true;
     this.loadMore.emit();
+  }
+
+  private leave(event: KeyboardEvent): void {
+    event.preventDefault();
+    this.close(true);
+  }
+
+  private reportPaging(paging: PagingSnapshot): void {
+    const message = pagingMessage(this.awaitingPage, this.lastPaging ?? paging, paging, {
+      loadingMore: this.loadingMoreText(),
+      loaded: this.loadedText(),
+      noMore: this.noMoreText(),
+    });
+    this.lastPaging = paging;
+    if (message === null) return;
+    if (!paging.loadingMore) this.awaitingPage = false;
+    this.pageStatus.set(message);
+  }
+
+  private forgetPaging(): void {
+    this.awaitingPage = false;
+    this.pageStatus.set('');
+  }
+
+  private watchTheme(): void {
+    const host = this.host.nativeElement;
+    if (!host.ownerDocument) return;
+    this.unwatchTheme();
+    this.stopWatchingTheme = watchTheme(host, () => this.panelTokens.set(inheritedTokens(host)));
+  }
+
+  private unwatchTheme(): void {
+    this.stopWatchingTheme?.();
+    this.stopWatchingTheme = null;
   }
 
   private moveActive(index: number): void {

@@ -12,6 +12,7 @@ interface ViewportOption {
 interface EmulateOptions {
   readonly reducedMotion?: boolean;
   readonly touch?: boolean;
+  readonly forcedColors?: boolean;
 }
 
 interface StoryGlobals {
@@ -23,17 +24,26 @@ const cdpSessions = new WeakMap<Page, CDPSession>();
 async function emulate(page: Page, options: EmulateOptions): Promise<void> {
   const reducedMotion = options.reducedMotion === true;
   const touch = options.touch === true;
-  await page.emulateMedia({ reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
+  const forcedColors = options.forcedColors === true;
+  await page.emulateMedia({
+    reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    forcedColors: forcedColors ? 'active' : 'none',
+  });
   const cdp = cdpSessions.get(page) ?? (await page.context().newCDPSession(page));
   cdpSessions.set(page, cdp);
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: touch });
   const applied = await page.evaluate(() => ({
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     touch: matchMedia('(pointer: coarse)').matches,
+    forcedColors: matchMedia('(forced-colors: active)').matches,
   }));
-  if (applied.reducedMotion !== reducedMotion || applied.touch !== touch) {
+  if (
+    applied.reducedMotion !== reducedMotion ||
+    applied.touch !== touch ||
+    applied.forcedColors !== forcedColors
+  ) {
     throw new Error(
-      `Media emulation not applied: wanted ${JSON.stringify({ reducedMotion, touch })}, got ${JSON.stringify(applied)}`,
+      `Media emulation not applied: wanted ${JSON.stringify({ reducedMotion, touch, forcedColors })}, got ${JSON.stringify(applied)}`,
     );
   }
 }

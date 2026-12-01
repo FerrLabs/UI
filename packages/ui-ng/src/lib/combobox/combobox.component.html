@@ -34,6 +34,7 @@
     class="flr-ms flr-ms__panel flr-cb__panel"
     role="presentation"
     [style]="panelTokens()"
+    [style.min-height.px]="heldHeight()"
     (mousedown)="$event.preventDefault()"
     (focusout)="onFocusOut($event)"
     (keydown.escape)="close(true)"
@@ -55,18 +56,21 @@
       (keydown)="onSearchKeydown($event)"
     />
 
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
     <div
       #listbox
       class="flr-ms__list"
       role="listbox"
       [attr.id]="uid + '-list'"
       [attr.aria-label]="ariaLabel()"
-      [attr.aria-busy]="busy()"
+      tabindex="-1"
+      [class.flr-cb__list--dimmed]="dimmed()"
+      [class.flr-cb__list--stale]="stale()"
+      [attr.aria-busy]="loading()"
       (click)="onListClick($event)"
       (scroll)="onListScroll($event)"
     >
-      @for (o of visible(); track o.value; let i = $index) {
+      @for (o of rows(); track o.value; let i = $index) {
         <div
           class="flr-ms__row"
           role="option"
@@ -75,7 +79,7 @@
           [attr.aria-disabled]="o.disabled || null"
           [class.flr-cb__row--disabled]="o.disabled"
           [class.flr-ms__row--on]="isSelected(o)"
-          [class.flr-cb__row--active]="i === active()"
+          [class.flr-cb__row--active]="!stale() && i === active()"
           [attr.data-index]="i"
         >
           <span class="flr-ms__text">
@@ -91,23 +95,38 @@
       }
     </div>
 
-    @if (emptyMessage(); as message) {
-      <p class="flr-ms__empty" role="status">{{ message }}</p>
+    @if (!stale()) {
+      @if (emptyMessage(); as message) {
+        <p class="flr-ms__empty">{{ message }}</p>
+      }
     }
 
     @if (error(); as message) {
       <div class="flr-cb__error" role="alert">
         <p class="flr-cb__error-text">{{ message }}</p>
-        <button type="button" class="flr-cb__action" (click)="onRetryClick()">
+        <button
+          #action
+          type="button"
+          class="flr-cb__action"
+          (click)="onRetryClick()"
+          (keydown)="onActionKeydown($event)"
+        >
           {{ retryLabel() }}
         </button>
       </div>
     } @else if (loadingMore()) {
-      <p class="flr-cb__more-status" role="status">{{ loadingMoreText() }}</p>
+      <p class="flr-cb__more-status">{{ loadingMoreText() }}</p>
     } @else if (showLoadMore()) {
-      <button type="button" class="flr-cb__action flr-cb__action--more" (click)="onLoadMoreClick()">
+      <button
+        #action
+        type="button"
+        class="flr-cb__action flr-cb__action--more"
+        (click)="onLoadMoreClick()"
+        (keydown)="onActionKeydown($event)"
+      >
         {{ loadMoreLabel() }}
       </button>
     }
+    <p class="flr-cb__sr" role="status">{{ statusText() }}</p>
   </div>
 </ng-template>

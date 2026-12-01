@@ -4,13 +4,23 @@ import type { Signal, WritableSignal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createComponent, flushEffects } from '../testing/component-harness';
 import { SecretFieldComponent } from './secret-field.component';
-import { actionName, DEFAULT_SECRET_FIELD_LABELS, remaskSeconds } from './secret-field.model';
+import {
+  actionName,
+  DEFAULT_SECRET_FIELD_LABELS,
+  MASK_DOTS,
+  remaskSeconds,
+  secondsUntil,
+} from './secret-field.model';
 
 interface Internals {
   value: WritableSignal<string | null>;
   error: WritableSignal<string | null>;
   revealed: Signal<boolean>;
   loading: Signal<boolean>;
+  revealLoading: Signal<boolean>;
+  copyLoading: Signal<boolean>;
+  counting: Signal<boolean>;
+  copyFailed: Signal<boolean>;
   shownValue: Signal<string>;
   remaining: Signal<number>;
   justCopied: Signal<boolean>;
@@ -21,31 +31,74 @@ interface Internals {
   describedBy: Signal<string | null>;
   announcement: Signal<string>;
   maskedId: string;
+  keptId: string;
   messageId: string;
   toggle(): void;
   copy(): void;
-  selectAll(event: Event): void;
+  onControlFocus(event: Event): void;
+  onControlBlur(): void;
+}
+
+type Listener = () => void;
+
+class FakeTarget {
+  private readonly listeners = new Map<string, Set<Listener>>();
+
+  addEventListener(type: string, listener: Listener): void {
+    const set = this.listeners.get(type) ?? new Set<Listener>();
+    set.add(listener);
+    this.listeners.set(type, set);
+  }
+
+  removeEventListener(type: string, listener: Listener): void {
+    this.listeners.get(type)?.delete(listener);
+  }
+
+  dispatch(type: string): void {
+    for (const listener of this.listeners.get(type) ?? []) listener();
+  }
+
+  count(type: string): number {
+    return this.listeners.get(type)?.size ?? 0;
+  }
+}
+
+class FakeWindow extends FakeTarget {
+  constructor(readonly navigator: { clipboard: unknown }) {
+    super();
+  }
+}
+
+class FakeDocument extends FakeTarget {
+  visibilityState: 'visible' | 'hidden' = 'visible';
+
+  constructor(readonly defaultView: FakeWindow) {
+    super();
+  }
+
+  hideTab(): void {
+    this.visibilityState = 'hidden';
+    this.dispatch('visibilitychange');
+  }
+}
+
+const ANNOUNCE_MS = 100;
+
+function focusEvent() {
+  const select = vi.fn();
+  return { event: { target: { select } } as unknown as Event, select };
 }
 
 const SECRET = 'whsec_4f9a1c77d2';
 
 function setup(inputs: Record<string, unknown> = {}, clipboard: unknown = undefined) {
   const writeText = vi.fn().mockResolvedValue(undefined);
+  const view = new FakeWindow({ clipboard: clipboard === undefined ? { writeText } : clipboard });
+  const document = new FakeDocument(view);
   const component = createComponent(
     SecretFieldComponent,
     { value: SECRET, error: null, ariaLabel: 'Webhook secret', ...inputs },
-    {
-      providers: [
-        {
-          provide: DOCUMENT,
-          useValue: {
-            defaultView: {
-              navigator: { clipboard: clipboard === undefined ? { writeText } : clipboard },
-            },
-          },
-        },
-      ],
-    },
+    { providers: [{ provide: DOCUMENT, useValue: document }] },
   );
   const requested = vi.fn();
   const revealedChange = vi.fn();
@@ -56,6 +109,8 @@ function setup(inputs: Record<string, unknown> = {}, clipboard: unknown = undefi
   return {
     component,
     internals: component as unknown as Internals,
+    document,
+    view,
     writeText,
     requested,
     revealedChange,
@@ -89,6 +144,18 @@ describe('secret field model', () => {
     expect(DEFAULT_SECRET_FIELD_LABELS.shown(30)).toBe('Shown. Hides again in 30 seconds.');
     expect(DEFAULT_SECRET_FIELD_LABELS.shown(0)).toBe('Shown.');
   });
+
+  it('counts whole seconds left until a deadline and never goes below zero', () => {
+    expect(secondsUntil(30_000, 0)).toBe(30);
+    expect(secondsUntil(30_000, 29_001)).toBe(1);
+    expect(secondsUntil(30_000, 30_000)).toBe(0);
+    expect(secondsUntil(30_000, 95_000)).toBe(0);
+  });
+
+  it('draws the mask with text so it survives forced colours', () => {
+    expect(MASK_DOTS).toHaveLength(12);
+    expect(MASK_DOTS.trim()).not.toBe('');
+  });
 });
 
 describe('SecretFieldComponent masking', () => {
@@ -112,9 +179,15 @@ describe('SecretFieldComponent masking', () => {
     expect(internals.toggleName()).toBe('Hide Webhook secret');
   });
 
-  it('describes the control as hidden while masked and drops it once shown', () => {
+  it('describes the control as hidden while masked, then says focus keeps it shown', () => {
     const { internals } = setup();
     expect(internals.describedBy()).toBe(internals.maskedId);
+    internals.toggle();
+    expect(internals.describedBy()).toBe(internals.keptId);
+  });
+
+  it('has nothing to add once shown without a delay', () => {
+    const { internals } = setup({ revealSeconds: 0 });
     internals.toggle();
     expect(internals.describedBy()).toBeNull();
   });
@@ -123,20 +196,22 @@ describe('SecretFieldComponent masking', () => {
     const { internals, revealedChange } = setup();
     internals.toggle();
     expect(revealedChange.mock.calls).toEqual([[true]]);
+    vi.advanceTimersByTime(ANNOUNCE_MS);
     expect(internals.announcement()).toBe('Shown. Hides again in 30 seconds.');
     internals.toggle();
     expect(revealedChange.mock.calls).toEqual([[true], [false]]);
+    vi.advanceTimersByTime(ANNOUNCE_MS);
     expect(internals.announcement()).toBe('Hidden.');
   });
 
   it('selects the whole value on focus only while shown', () => {
     const { internals } = setup();
-    const select = vi.fn();
-    const event = { target: { select } } as unknown as Event;
-    internals.selectAll(event);
+    const { event, select } = focusEvent();
+    internals.onControlFocus(event);
     expect(select).not.toHaveBeenCalled();
+    internals.onControlBlur();
     internals.toggle();
-    internals.selectAll(event);
+    internals.onControlFocus(event);
     expect(select).toHaveBeenCalledTimes(1);
   });
 
@@ -162,7 +237,42 @@ describe('SecretFieldComponent auto-remask', () => {
     expect(internals.shownValue()).toBe('');
     expect(internals.remaining()).toBe(0);
     expect(revealedChange).toHaveBeenLastCalledWith(false);
+    vi.advanceTimersByTime(ANNOUNCE_MS);
     expect(internals.announcement()).toBe('Hidden.');
+  });
+
+  it('masks at the wall-clock deadline even when the timer was throttled', () => {
+    const { internals } = setup({ revealSeconds: 30 });
+    internals.toggle();
+    vi.advanceTimersByTime(1000);
+    expect(internals.remaining()).toBe(29);
+    vi.setSystemTime(Date.now() + 20_000);
+    vi.advanceTimersByTime(250);
+    expect(internals.remaining()).toBe(9);
+    expect(internals.revealed()).toBe(true);
+    vi.setSystemTime(Date.now() + 60_000);
+    vi.advanceTimersByTime(250);
+    expect(internals.revealed()).toBe(false);
+    expect(internals.shownValue()).toBe('');
+  });
+
+  it('says once that it is about to hide', () => {
+    const { internals } = setup({ revealSeconds: 8 });
+    internals.toggle();
+    vi.advanceTimersByTime(2900);
+    expect(internals.announcement()).toBe('Shown. Hides again in 8 seconds.');
+    vi.advanceTimersByTime(100 + ANNOUNCE_MS);
+    expect(internals.announcement()).toBe('Hides in 5 seconds.');
+    vi.advanceTimersByTime(2000);
+    expect(internals.announcement()).toBe('Hides in 5 seconds.');
+    expect(internals.remaining()).toBe(3);
+  });
+
+  it('gives no warning when the whole delay is shorter than the warning', () => {
+    const { internals } = setup({ revealSeconds: 3 });
+    internals.toggle();
+    vi.advanceTimersByTime(2500);
+    expect(internals.announcement()).toBe('Shown. Hides again in 3 seconds.');
   });
 
   it('restarts the delay on each reveal and stops it when hidden by hand', () => {
@@ -184,9 +294,102 @@ describe('SecretFieldComponent auto-remask', () => {
     const { internals } = setup({ revealSeconds: 0 });
     internals.toggle();
     expect(internals.remaining()).toBe(0);
+    vi.advanceTimersByTime(ANNOUNCE_MS);
     expect(internals.announcement()).toBe('Shown.');
     vi.advanceTimersByTime(600_000);
     expect(internals.revealed()).toBe(true);
+  });
+});
+
+describe('SecretFieldComponent while the value is being read', () => {
+  it('holds the countdown while the value has focus and restarts it when focus leaves', () => {
+    const { internals } = setup({ revealSeconds: 3 });
+    internals.toggle();
+    vi.advanceTimersByTime(2000);
+    expect(internals.remaining()).toBe(1);
+    internals.onControlFocus(focusEvent().event);
+    expect(internals.counting()).toBe(false);
+    expect(internals.remaining()).toBe(3);
+    vi.advanceTimersByTime(120_000);
+    expect(internals.revealed()).toBe(true);
+    expect(internals.shownValue()).toBe(SECRET);
+
+    internals.onControlBlur();
+    expect(internals.counting()).toBe(true);
+    vi.advanceTimersByTime(2750);
+    expect(internals.revealed()).toBe(true);
+    vi.advanceTimersByTime(250);
+    expect(internals.revealed()).toBe(false);
+  });
+
+  it('does not start counting when the value is shown while already focused', () => {
+    const { internals } = setup({ revealSeconds: 3 });
+    internals.onControlFocus(focusEvent().event);
+    internals.toggle();
+    expect(internals.counting()).toBe(false);
+    vi.advanceTimersByTime(60_000);
+    expect(internals.revealed()).toBe(true);
+  });
+
+  it('leaving a masked field starts nothing', () => {
+    const { internals, revealedChange } = setup({ revealSeconds: 3 });
+    internals.onControlFocus(focusEvent().event);
+    internals.onControlBlur();
+    expect(internals.counting()).toBe(false);
+    vi.advanceTimersByTime(60_000);
+    expect(revealedChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('SecretFieldComponent when the page is hidden', () => {
+  it('masks as soon as the tab is hidden, whatever the delay', () => {
+    for (const revealSeconds of [30, 0]) {
+      const { internals, document, revealedChange } = setup({ revealSeconds });
+      internals.toggle();
+      document.hideTab();
+      expect(internals.revealed()).toBe(false);
+      expect(internals.shownValue()).toBe('');
+      expect(revealedChange.mock.calls).toEqual([[true], [false]]);
+    }
+  });
+
+  it('masks even while the value has focus', () => {
+    const { internals, document } = setup();
+    internals.toggle();
+    internals.onControlFocus(focusEvent().event);
+    document.hideTab();
+    expect(internals.shownValue()).toBe('');
+  });
+
+  it('stays shown when the tab becomes visible or the window only loses focus', () => {
+    const { internals, document, view } = setup();
+    internals.toggle();
+    document.dispatch('visibilitychange');
+    view.dispatch('blur');
+    expect(internals.revealed()).toBe(true);
+  });
+
+  it('masks when the page is put away', () => {
+    const { internals, view } = setup({ revealSeconds: 0 });
+    internals.toggle();
+    view.dispatch('pagehide');
+    expect(internals.revealed()).toBe(false);
+  });
+
+  it('does not show a value that arrives after the tab was hidden', () => {
+    const { component, internals, document, revealedChange } = setup({ value: null });
+    internals.toggle();
+    document.hideTab();
+    internals.value.set(SECRET);
+    flushEffects(component);
+    expect(internals.shownValue()).toBe('');
+    expect(revealedChange).not.toHaveBeenCalled();
+  });
+
+  it('listens once per field', () => {
+    const { document, view } = setup();
+    expect(document.count('visibilitychange')).toBe(1);
+    expect(view.count('pagehide')).toBe(1);
   });
 });
 
@@ -198,23 +401,48 @@ describe('SecretFieldComponent copy', () => {
     expect(writeText).toHaveBeenCalledWith(SECRET);
     expect(internals.revealed()).toBe(false);
     expect(internals.justCopied()).toBe(true);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
     expect(copied).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1599);
+    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
+    expect(internals.announcement()).toBe('Copied to clipboard.');
+    await vi.advanceTimersByTimeAsync(1599 - ANNOUNCE_MS);
     expect(internals.justCopied()).toBe(true);
     await vi.advanceTimersByTimeAsync(1);
     expect(internals.justCopied()).toBe(false);
   });
 
-  it('says how to recover when the clipboard refuses', async () => {
+  it('empties the live region before each confirmation so a repeat is announced', async () => {
+    const { internals } = setup();
+    internals.copy();
+    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
+    expect(internals.announcement()).toBe('Copied to clipboard.');
+    internals.copy();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(internals.announcement()).toBe('');
+    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
+    expect(internals.announcement()).toBe('Copied to clipboard.');
+  });
+
+  it('shows the value for a manual copy when the clipboard refuses', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
-    const { internals, copied } = setup({}, { writeText });
+    const { internals, copied, revealedChange } = setup({}, { writeText });
     internals.copy();
     await vi.advanceTimersByTimeAsync(0);
     expect(internals.justCopied()).toBe(false);
     expect(copied).not.toHaveBeenCalled();
     expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
     expect(internals.describedBy()).toBe(internals.messageId);
+    expect(internals.shownValue()).toBe(SECRET);
+    expect(revealedChange.mock.calls).toEqual([[true]]);
+  });
+
+  it('drops the failure message when the value is hidden again', async () => {
+    const { internals } = setup({ revealSeconds: 3 }, null);
+    internals.copy();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(internals.revealed()).toBe(false);
+    expect(internals.message()).toBeNull();
   });
 
   it('fails the same way without a clipboard and clears the message on the next success', async () => {
@@ -243,6 +471,11 @@ describe('SecretFieldComponent value loaded on demand', () => {
     internals.toggle();
     expect(requested).toHaveBeenCalledTimes(1);
     expect(internals.loading()).toBe(true);
+    expect(internals.revealLoading()).toBe(true);
+    expect(internals.copyLoading()).toBe(false);
+    expect(internals.toggleName()).toBe('Show Webhook secret');
+    vi.advanceTimersByTime(ANNOUNCE_MS);
+    expect(internals.announcement()).toBe('Loading…');
     expect(internals.revealed()).toBe(false);
     expect(revealedChange).not.toHaveBeenCalled();
     internals.toggle();
@@ -260,6 +493,10 @@ describe('SecretFieldComponent value loaded on demand', () => {
     internals.copy();
     expect(requested).toHaveBeenCalledTimes(1);
     expect(writeText).not.toHaveBeenCalled();
+    expect(internals.copyLoading()).toBe(true);
+    expect(internals.revealLoading()).toBe(false);
+    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
+    expect(internals.announcement()).toBe('Loading…');
     internals.value.set(SECRET);
     flushEffects(component);
     await vi.advanceTimersByTimeAsync(0);
@@ -282,6 +519,19 @@ describe('SecretFieldComponent value loaded on demand', () => {
     expect(revealedChange).not.toHaveBeenCalled();
     internals.toggle();
     expect(requested).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the full delay from the moment the value arrives', () => {
+    const { component, internals } = setup({ value: null, revealSeconds: 3 });
+    internals.toggle();
+    vi.advanceTimersByTime(2000);
+    internals.value.set(SECRET);
+    flushEffects(component);
+    expect(internals.remaining()).toBe(3);
+    vi.advanceTimersByTime(2750);
+    expect(internals.revealed()).toBe(true);
+    vi.advanceTimersByTime(250);
+    expect(internals.revealed()).toBe(false);
   });
 
   it('masks again when the value is taken away while shown', () => {
