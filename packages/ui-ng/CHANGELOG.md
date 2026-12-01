@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.73.2] - 2026-12-01
+
+### Bug Fixes
+
+- fix(ui-ng): keep the secret hidden when a copy fails (#964)
+
 ## [1.73.1] - 2026-12-01
 
 ### Bug Fixes
