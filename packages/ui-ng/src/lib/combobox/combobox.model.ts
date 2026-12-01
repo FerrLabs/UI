@@ -2,6 +2,8 @@ export interface ComboboxOption {
   readonly value: string;
   readonly label: string;
   readonly hint?: string;
+  readonly disabled?: boolean;
+  readonly disabledReason?: string;
 }
 
 export type ComboboxIntent = 'next' | 'previous' | 'select' | 'close';
@@ -40,6 +42,26 @@ export function clampIndex(index: number, count: number): number {
 
 export function stepActive(active: number, count: number, intent: 'next' | 'previous'): number {
   return clampIndex(active + (intent === 'next' ? 1 : -1), count);
+}
+
+export function firstEnabledIndex(options: readonly ComboboxOption[]): number {
+  return Math.max(
+    options.findIndex((o) => !o.disabled),
+    0,
+  );
+}
+
+export function canLoadMore(hasMore: boolean, busy: boolean, alreadyRequested: boolean): boolean {
+  return hasMore && !busy && !alreadyRequested;
+}
+
+export function isNearEnd(
+  scrollTop: number,
+  clientHeight: number,
+  scrollHeight: number,
+  threshold: number,
+): boolean {
+  return scrollHeight - scrollTop - clientHeight <= threshold;
 }
 
 export function emptyState(

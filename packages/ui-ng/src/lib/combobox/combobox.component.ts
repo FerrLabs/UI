@@ -9,6 +9,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -19,16 +20,20 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { inheritedTokens, PANEL_POSITIONS } from '../multi-select/panel-tokens';
 import {
+  canLoadMore,
   clampIndex,
   type ComboboxOption,
   emptyState,
   filterOptions,
+  firstEnabledIndex,
   intentFor,
+  isNearEnd,
   labelFor,
   stepActive,
 } from './combobox.model';
 
 const SEARCH_DEBOUNCE_MS = 250;
+const LOAD_MORE_THRESHOLD_PX = 48;
 
 let nextId = 0;
 
@@ -66,10 +71,18 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly noMatchText = input<string>('No match.');
   readonly invalid = input<boolean>(false);
   readonly localFilter = input<boolean>(true);
+  readonly hasMore = input<boolean>(false);
+  readonly loadingMore = input<boolean>(false);
+  readonly loadMoreLabel = input<string>('Load more');
+  readonly loadingMoreText = input<string>('Loading more…');
+  readonly error = input<string | null>(null);
+  readonly retryLabel = input<string>('Try again');
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly triggerId = input<string | null>(null, { alias: 'id' });
 
   readonly searchChange = output<string>();
+  readonly loadMore = output<void>();
+  readonly retry = output<void>();
 
   protected readonly uid = `flr-cb-${nextId++}`;
   protected readonly query = signal('');
@@ -81,6 +94,10 @@ export class ComboboxComponent implements ControlValueAccessor {
   private readonly value = signal<string | null>(null);
   private readonly picked = signal<ComboboxOption | null>(null);
   private readonly cursor = signal(0);
+  private readonly moreRequested = linkedSignal({
+    source: () => ({ options: this.options(), loadingMore: this.loadingMore() }),
+    computation: () => false,
+  });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -115,7 +132,14 @@ export class ComboboxComponent implements ControlValueAccessor {
     emptyState(this.loading(), this.options().length, this.visible().length, this.query()),
   );
 
+  protected readonly busy = computed(() => this.loading() || this.loadingMore());
+
+  protected readonly showLoadMore = computed(
+    () => this.hasMore() && !this.busy() && this.error() === null && this.visible().length > 0,
+  );
+
   protected readonly emptyMessage = computed(() => {
+    if (this.error() !== null) return null;
     switch (this.empty()) {
       case 'loading':
         return this.loadingText();
@@ -146,7 +170,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   protected onQuery(event: Event): void {
     const query = (event.target as HTMLInputElement).value;
     this.query.set(query);
-    this.cursor.set(0);
+    this.cursor.set(firstEnabledIndex(this.visible()));
     this.cancelSearchTimer();
     this.searchTimer = setTimeout(() => this.searchChange.emit(query), SEARCH_DEBOUNCE_MS);
   }
@@ -170,6 +194,7 @@ export class ComboboxComponent implements ControlValueAccessor {
     switch (intent) {
       case 'next':
       case 'previous':
+        if (intent === 'next' && this.active() === this.visible().length - 1) this.requestMore();
         this.moveActive(stepActive(this.active(), this.visible().length, intent));
         break;
       case 'select': {
@@ -188,6 +213,23 @@ export class ComboboxComponent implements ControlValueAccessor {
     const row = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]');
     const option = this.visible()[Number(row?.dataset['index'])];
     if (option) this.select(option);
+  }
+
+  protected onListScroll(event: Event): void {
+    const list = event.target as HTMLElement;
+    if (isNearEnd(list.scrollTop, list.clientHeight, list.scrollHeight, LOAD_MORE_THRESHOLD_PX)) {
+      this.requestMore();
+    }
+  }
+
+  protected onLoadMoreClick(): void {
+    this.requestMore();
+    this.search()?.nativeElement.focus();
+  }
+
+  protected onRetryClick(): void {
+    this.retry.emit();
+    this.search()?.nativeElement.focus();
   }
 
   protected onOutsideClick(event: MouseEvent): void {
@@ -212,7 +254,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   }
 
   private select(option: ComboboxOption): void {
-    if (this.disabled()) return;
+    if (this.disabled() || option.disabled) return;
     this.picked.set(option);
     this.value.set(option.value);
     this.onChange(option.value);
@@ -221,16 +263,20 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   private openPanel(): void {
     if (this.disabled() || this.open()) return;
-    this.cursor.set(
-      Math.max(
-        this.visible().findIndex((o) => this.isSelected(o)),
-        0,
-      ),
-    );
+    const selected = this.visible().findIndex((o) => this.isSelected(o));
+    this.cursor.set(selected >= 0 ? selected : firstEnabledIndex(this.visible()));
     this.panelTokens.set(inheritedTokens(this.host.nativeElement));
     this.panelMinWidth.set(this.trigger()?.nativeElement.offsetWidth ?? 0);
     this.open.set(true);
     afterNextRender(() => this.search()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  private requestMore(): void {
+    if (!canLoadMore(this.hasMore(), this.busy() || this.error() !== null, this.moreRequested())) {
+      return;
+    }
+    this.moreRequested.set(true);
+    this.loadMore.emit();
   }
 
   private moveActive(index: number): void {
