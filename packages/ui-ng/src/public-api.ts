@@ -63,6 +63,8 @@ export { MultiSelectComponent } from './lib/multi-select/multi-select.component'
 export type { MultiSelectMode, MultiSelectOption } from './lib/multi-select/multi-select.component';
 export { ComboboxComponent } from './lib/combobox/combobox.component';
 export type { ComboboxOption } from './lib/combobox/combobox.model';
+export { SecretFieldComponent } from './lib/secret-field/secret-field.component';
+export type { SecretFieldLabels } from './lib/secret-field/secret-field.model';
 export { BarChartComponent } from './lib/bar-chart/bar-chart.component';
 export type { BarChartPoint } from './lib/bar-chart/bar-chart.component';
 export { TreeSelectComponent } from './lib/tree-select/tree-select.component';
