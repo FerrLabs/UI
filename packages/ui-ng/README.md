@@ -164,8 +164,18 @@ list in place and emits `localeChange` with the chosen code. The app applies the
 `ThemeService` (root) holds the preference as a signal (`preference()`, `resolved()`,
 `setPreference()`), stores it in `localStorage` under `flr-theme`, sets `data-theme="dark"` on
 `<html>` for dark and removes the attribute for light, and follows `prefers-color-scheme` while the
-preference is `system`. It runs once something injects it. To avoid a light flash before Angular
-starts, an app can set the attribute from the same key in an inline script in `index.html`.
+preference is `system`. It runs once something injects it, so every app must call `provideTheme()`
+in its application config. Without it the stored theme is only applied when `flr-user-menu` first
+renders, and routes outside the authenticated layout (login, callback, onboarding, public pages)
+load light and flip to dark mid-session.
+
+```ts
+import { provideTheme } from '@ferrlabs/ui-ng';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideTheme()],
+};
+```
 
 To add a row of your own to a `flr-menu`, provide `MENU_FOCUSABLE` (`focus()`, `disabled()`) on it so
 the arrow keys reach it. `flr-menu-item` takes `keepOpen` (the click does not close the menu) and

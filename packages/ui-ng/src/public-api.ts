@@ -128,6 +128,7 @@ export type { UserMenuItem, UserMenuLocale } from './lib/user-menu/user-menu.com
 export { DEFAULT_USER_MENU_LABELS } from './lib/user-menu/user-menu.labels';
 export type { UserMenuLabels } from './lib/user-menu/user-menu.labels';
 
+export { provideTheme } from './lib/theme/provide-theme';
 export { ThemeService, THEME_STORAGE_KEY } from './lib/theme/theme.service';
 export type { ResolvedTheme, ThemePreference } from './lib/theme/theme.service';
 
