@@ -1,36 +1,20 @@
 import '@angular/compiler';
-import { Injector, runInInjectionContext } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import { createComponent, flushEffects } from '../testing/component-harness';
 import { UserMenuComponent, type UserMenuItem, type UserMenuLocale } from './user-menu.component';
-
-class UserMenuProbe extends UserMenuComponent {
-  resolveIcon(markup: string | undefined): SafeHtml | null {
-    return this.trustedIcon(markup);
-  }
-}
 
 const REGISTRY_STYLE_ICONS: readonly string[] = [
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/></svg>',
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="9"/><line x1="3" y1="3" x2="10" y2="3"/><polyline points="1,1 2,2"/></svg>',
 ];
 
-const trusted = (markup: string) => ({ trusted: markup }) as unknown as SafeHtml;
-
-function createProbe(): UserMenuProbe {
-  const injector = Injector.create({
-    providers: [{ provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: trusted } }],
-  });
-  return runInInjectionContext(injector, () => new UserMenuProbe());
-}
-
 describe('UserMenuComponent icon', () => {
-  const menu = createProbe();
+  const iconOf = (markup: string | undefined) =>
+    setup({ items: [{ label: 'Item', icon: markup }] }).internals.rows()[0].icon;
 
   it('injects registry style svg unchanged', () => {
     for (const markup of REGISTRY_STYLE_ICONS) {
-      expect(menu.resolveIcon(markup)).toEqual(trusted(markup));
+      expect(iconOf(markup)).toBe(markup);
     }
   });
 
@@ -40,7 +24,7 @@ describe('UserMenuComponent icon', () => {
     ['empty string', ''],
     ['undefined', undefined],
   ])('keeps %s as text', (_name, value) => {
-    expect(menu.resolveIcon(value)).toBeNull();
+    expect(iconOf(value)).toBeNull();
   });
 
   it.each([
@@ -51,7 +35,7 @@ describe('UserMenuComponent icon', () => {
     ['svg with trailing html', '<svg><path d="M0 0"/></svg><b>x</b>'],
     ['markup embedded in text', 'icon <svg><path d="M0 0"/></svg>'],
   ])('keeps %s as text', (_name, value) => {
-    expect(menu.resolveIcon(value)).toBeNull();
+    expect(iconOf(value)).toBeNull();
   });
 });
 
@@ -70,7 +54,7 @@ interface Row {
   readonly kind: 'item' | 'theme' | 'language';
   readonly separatorAbove: boolean;
   readonly item?: UserMenuItem;
-  readonly icon?: SafeHtml | null;
+  readonly icon?: string | null;
 }
 
 interface Internals {
@@ -91,21 +75,17 @@ function setup(inputs: Record<string, unknown> = {}) {
   const menu = { syncActiveItem: vi.fn() };
   const languageRow = { focus: vi.fn() };
   const localeRows = LOCALES.map(() => ({ focus: vi.fn() }));
-  const component = createComponent(
-    UserMenuComponent,
-    {
-      name: 'Ada Lovelace',
-      items: ITEMS,
-      locales: LOCALES,
-      locale: 'en',
-      labels: {},
-      menu,
-      languageRow,
-      localeRows,
-      ...inputs,
-    },
-    { providers: [{ provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: trusted } }] },
-  );
+  const component = createComponent(UserMenuComponent, {
+    name: 'Ada Lovelace',
+    items: ITEMS,
+    locales: LOCALES,
+    locale: 'en',
+    labels: {},
+    menu,
+    languageRow,
+    localeRows,
+    ...inputs,
+  });
   const localeChange = vi.fn();
   component.localeChange.subscribe(localeChange);
   const internals = component as unknown as Internals;
@@ -160,7 +140,7 @@ describe('UserMenuComponent rows', () => {
   it('carries the shortcut hint and a trusted svg icon', () => {
     const { internals } = setup();
     const [profile, shortcuts] = internals.rows();
-    expect(profile.icon).toEqual(trusted(SVG_ICON));
+    expect(profile.icon).toBe(SVG_ICON);
     expect(shortcuts.item?.shortcut).toBe('?');
   });
 

@@ -6,8 +6,7 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
-import { isTrustedIconMarkup } from '../icon/icon-markup';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import {
   localeEntry,
   SITE_CHROME,
@@ -24,7 +23,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
 @Component({
   selector: 'flr-site-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SiteLocalePickerComponent],
+  imports: [SiteLocalePickerComponent, IconMarkupDirective],
   host: {
     '(window:scroll)': 'onScroll()',
   },
@@ -32,7 +31,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
     <header class="nav" [class.nav--scrolled]="scrolled()">
       <div class="nav__container">
         <a [href]="homeHref" class="nav__brand" translate="no">
-          <span class="nav__logo" [innerHTML]="logo"></span>
+          <span class="nav__logo" [flrIconMarkup]="logo"></span>
           <!-- prettier-ignore -->
           <span class="nav__wordmark">{{ wordmark }}@if (wordmarkAccent) {<span class="nav__wordmark-accent">{{ wordmarkAccent }}</span>}</span>
         </a>
@@ -77,7 +76,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
         <div class="nav__mobile">
           <div class="nav__container nav__mobile-bar">
             <a [href]="homeHref" class="nav__brand" translate="no">
-              <span class="nav__logo" [innerHTML]="logo"></span>
+              <span class="nav__logo" [flrIconMarkup]="logo"></span>
               <!-- prettier-ignore -->
               <span class="nav__wordmark">{{ wordmark }}@if (wordmarkAccent) {<span class="nav__wordmark-accent">{{ wordmarkAccent }}</span>}</span>
             </a>
@@ -322,11 +321,8 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
 })
 export class SiteNavbarComponent {
   private readonly chrome = inject(SITE_CHROME);
-  private readonly sanitizer = inject(DomSanitizer);
 
-  protected readonly logo: SafeHtml = this.sanitizer.bypassSecurityTrustHtml(
-    isTrustedIconMarkup(this.chrome.logoSvg) ? this.chrome.logoSvg : '',
-  );
+  protected readonly logo = this.chrome.logoSvg;
   protected readonly locale: SiteLocale = resolveSiteLocale(this.chrome, inject(LOCALE_ID));
   protected readonly wordmark = this.chrome.wordmark;
   protected readonly wordmarkAccent = this.chrome.wordmarkAccent ?? '';

@@ -7,7 +7,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { MENU_FOCUSABLE, MenuComponent, type MenuFocusable } from '../menu/menu.component';
 import { SegmentedComponent, type SegmentedOption } from '../segmented/segmented.component';
 import { ThemeService, type ThemePreference } from '../theme/theme.service';
@@ -25,7 +25,7 @@ const OWN_KEYS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'Home'
 @Component({
   selector: 'flr-user-menu-theme',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SegmentedComponent],
+  imports: [SegmentedComponent, IconMarkupDirective],
   providers: [{ provide: MENU_FOCUSABLE, useExisting: forwardRef(() => UserMenuThemeComponent) }],
   templateUrl: './user-menu-theme.component.html',
   styleUrl: './user-menu-theme.component.css',
@@ -42,7 +42,7 @@ export class UserMenuThemeComponent implements MenuFocusable {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly menu = inject(MenuComponent, { optional: true });
 
-  protected readonly moon = inject(DomSanitizer).bypassSecurityTrustHtml(USER_MENU_GLYPHS.moon);
+  protected readonly moon = USER_MENU_GLYPHS.moon;
   protected readonly options = computed<readonly SegmentedOption[]>(() => {
     const labels = this.labels();
     return PREFERENCES.map((value) => ({ value, label: labels[value], icon: GLYPHS[value] }));

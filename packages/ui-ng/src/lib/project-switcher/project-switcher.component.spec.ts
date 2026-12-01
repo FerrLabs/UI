@@ -1,6 +1,5 @@
 import '@angular/compiler';
 import { ElementRef, signal } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHELL_CONTEXT } from '../shell/shell-context';
 import { createHarness, setInput } from '../testing/component-harness';
@@ -37,8 +36,8 @@ class Probe extends ProjectSwitcherComponent {
   get letter(): string {
     return this.monogram();
   }
-  trusted(markup: string | undefined): SafeHtml | null {
-    return this.trustedIcon(markup);
+  trusted(markup: string | undefined): boolean {
+    return this.isIcon(markup);
   }
   doToggle(): void {
     this.toggle();
@@ -70,8 +69,6 @@ class Probe extends ProjectSwitcherComponent {
   }
 }
 
-const trustedHtml = (markup: string) => ({ trusted: markup }) as unknown as SafeHtml;
-
 const items: ProjectSwitcherItem[] = [
   { id: 'a', label: 'Alpha', searchTerms: 'first' },
   { id: 'b', label: 'Beta' },
@@ -84,7 +81,6 @@ function setup(options: { contains?: (t: unknown) => boolean; shellCollapsed?: b
       provide: ElementRef,
       useValue: { nativeElement: { contains: options.contains ?? (() => false) } },
     },
-    { provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: trustedHtml } },
   ];
   if (options.shellCollapsed !== undefined) {
     providers.push({
@@ -165,13 +161,13 @@ describe('ProjectSwitcherComponent', () => {
     it('trusts svg markup', () => {
       const { projects } = setup();
       const svg = '<svg viewBox="0 0 24 24"><path d="M0 0"/></svg>';
-      expect(projects.trusted(svg)).toEqual(trustedHtml(svg));
+      expect(projects.trusted(svg)).toBe(true);
     });
 
     it.each([undefined, '', '⚙', '<svg onload="x()"></svg>', '<img src=x>'])(
       'keeps %j as text',
       (markup) => {
-        expect(setup().projects.trusted(markup)).toBeNull();
+        expect(setup().projects.trusted(markup)).toBe(false);
       },
     );
   });

@@ -7,7 +7,6 @@ import {
   FakeLocation,
   siteProviders,
   SVG_LOGO,
-  trustedHtml,
 } from '../testing/site-chrome-fixture';
 import { SiteNavbarComponent } from './site-navbar.component';
 
@@ -66,13 +65,8 @@ describe('SiteNavbarComponent', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   describe('logo', () => {
-    it('trusts a valid svg logo', () => {
-      expect(setup().nav.logoHtml).toEqual(trustedHtml(SVG_LOGO));
-    });
-
-    it('drops an untrusted logo instead of injecting it', () => {
-      const { nav } = setup(chromeConfig({ logoSvg: '<svg onload="x()"></svg>' }));
-      expect(nav.logoHtml).toEqual(trustedHtml(''));
+    it('exposes the configured svg logo', () => {
+      expect(setup().nav.logoHtml).toBe(SVG_LOGO);
     });
   });
 

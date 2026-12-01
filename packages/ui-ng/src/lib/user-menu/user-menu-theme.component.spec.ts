@@ -1,6 +1,5 @@
 import '@angular/compiler';
 import { signal } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { MenuComponent } from '../menu/menu.component';
@@ -32,7 +31,6 @@ function setup(withMenu = true) {
       host: { querySelector } as unknown as Partial<HTMLElement>,
       providers: [
         { provide: ThemeService, useValue: theme },
-        { provide: DomSanitizer, useValue: { bypassSecurityTrustHtml: (value: string) => value } },
         ...(withMenu ? [{ provide: MenuComponent, useValue: menu }] : []),
       ],
     },

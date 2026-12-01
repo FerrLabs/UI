@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { SiteCardComponent } from '../site-card/site-card.component';
 import { IconPlayDirective } from '../icon/icon-play.directive';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
@@ -34,7 +34,7 @@ export interface ProjectSwitcherPlaceholder {
 @Component({
   selector: 'flr-project-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SiteCardComponent, IconPlayDirective],
+  imports: [SiteCardComponent, IconPlayDirective, IconMarkupDirective],
   host: {
     '(document:mousedown)': 'onDocumentDown($event)',
     '(document:keydown.escape)': 'close()',
@@ -52,10 +52,9 @@ export interface ProjectSwitcherPlaceholder {
         (click)="toggle()"
       >
         @if (displayedIcon()) {
-          @let icon = trustedIcon(displayedIcon());
           <span class="flr-ps__trigger-icon">
-            @if (icon) {
-              <span [innerHTML]="icon"></span>
+            @if (isIcon(displayedIcon())) {
+              <span [flrIconMarkup]="displayedIcon()"></span>
             } @else {
               {{ displayedIcon() }}
             }
@@ -74,10 +73,9 @@ export interface ProjectSwitcherPlaceholder {
     } @else {
       <flr-site-card [label]="displayedLabel()" (select)="toggle()">
         @if (displayedIcon()) {
-          @let icon = trustedIcon(displayedIcon());
           <span site-card-icon class="flr-ps__trigger-icon">
-            @if (icon) {
-              <span [innerHTML]="icon"></span>
+            @if (isIcon(displayedIcon())) {
+              <span [flrIconMarkup]="displayedIcon()"></span>
             } @else {
               {{ displayedIcon() }}
             }
@@ -120,10 +118,9 @@ export interface ProjectSwitcherPlaceholder {
                 (mouseenter)="highlight.set(idx)"
                 (click)="onSelect(item)"
               >
-                @let itemIcon = trustedIcon(item.icon);
                 <span class="flr-ps__item-icon">
-                  @if (itemIcon) {
-                    <span [innerHTML]="itemIcon"></span>
+                  @if (isIcon(item.icon)) {
+                    <span [flrIconMarkup]="item.icon"></span>
                   } @else {
                     {{ item.icon }}
                   }
@@ -474,7 +471,6 @@ export interface ProjectSwitcherPlaceholder {
 })
 export class ProjectSwitcherComponent {
   private readonly hostEl = inject(ElementRef<HTMLElement>);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
@@ -538,11 +534,7 @@ export class ProjectSwitcherComponent {
     });
   }
 
-  protected trustedIcon(markup: string | undefined): SafeHtml | null {
-    return markup && isTrustedIconMarkup(markup)
-      ? this.sanitizer.bypassSecurityTrustHtml(markup)
-      : null;
-  }
+  protected readonly isIcon = isTrustedIconMarkup;
 
   protected toggle(): void {
     this.open.set(!this.open());

@@ -23,11 +23,10 @@
       (click)="select(option)"
       (keydown)="handleKeydown($event, i)"
     >
-      @let icon = trustedIcon(option.icon);
-      @if (icon) {
-        <span class="flr-seg__icon" aria-hidden="true" [innerHTML]="icon"></span>
+      @if (isIcon(option.icon)) {
+        <span class="flr-seg__icon" aria-hidden="true" [flrIconMarkup]="option.icon"></span>
       }
-      @if (!iconOnly() || !icon) {
+      @if (!iconOnly() || !isIcon(option.icon)) {
         <span>{{ option.label }}</span>
       }
     </button>

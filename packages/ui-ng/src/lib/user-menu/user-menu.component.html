@@ -47,7 +47,7 @@
             menu-item-icon
             class="flr-um__glyph"
             aria-hidden="true"
-            [innerHTML]="glyphs.chevronLeft"
+            [flrIconMarkup]="glyphs.chevronLeft"
           ></span>
           {{ text().language }}
         </flr-menu-item>
@@ -65,7 +65,7 @@
                 menu-item-shortcut
                 class="flr-um__glyph"
                 aria-hidden="true"
-                [innerHTML]="glyphs.check"
+                [flrIconMarkup]="glyphs.check"
               ></span>
             }
           </flr-menu-item>
@@ -103,7 +103,7 @@
                   menu-item-icon
                   class="flr-um__glyph"
                   aria-hidden="true"
-                  [innerHTML]="glyphs.globe"
+                  [flrIconMarkup]="glyphs.globe"
                 ></span>
                 {{ text().language }}
                 <span menu-item-shortcut class="flr-um__current">
@@ -113,7 +113,7 @@
                   <span
                     class="flr-um__glyph"
                     aria-hidden="true"
-                    [innerHTML]="glyphs.chevronRight"
+                    [flrIconMarkup]="glyphs.chevronRight"
                   ></span>
                 </span>
               </flr-menu-item>
@@ -125,7 +125,7 @@
                 (selected)="select.emit(row.item)"
               >
                 @if (row.icon) {
-                  <span menu-item-icon aria-hidden="true" [innerHTML]="row.icon"></span>
+                  <span menu-item-icon aria-hidden="true" [flrIconMarkup]="row.icon"></span>
                 } @else if (row.item.icon) {
                   <span menu-item-icon aria-hidden="true">{{ row.item.icon }}</span>
                 }
