@@ -102,6 +102,11 @@ Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and mus
 
 Both are at least 44px tall. `.btn-primary` fills with `--accent` and derives its text colour from it: white on dark accents, black on light ones, so every product accent clears 4.5:1 (slate 14.6, orange 6.9, emerald 8.3, indigo 4.7, violet 5.0, amber 9.8, teal 8.4). Browsers without relative colour syntax keep white text.
 
+## Deprecated
+
+The `.eyebrow` class in `global.css` still works and is removed in the next major. Do not add new
+uses: drop the kicker line and let the heading carry the meaning.
+
 ## Migration from old packages
 
 The old packages (`@ferrlabs/ui-icons`, `@ferrlabs/styles`,

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { deprecatedInput } from '../deprecation/warn-deprecated';
 
 export interface BreadcrumbCrumb {
   readonly label: string;
@@ -194,7 +195,12 @@ export interface BreadcrumbCrumb {
 })
 export class PageHeaderComponent {
   readonly title = input.required<string>();
-  readonly eyebrow = input<string | null>(null);
+  readonly eyebrow = input<string | null, string | null>(null, {
+    transform: deprecatedInput(
+      'flr-page-header.eyebrow',
+      'flr-page-header: the `eyebrow` input is deprecated and goes away in the next major. Remove it, the title and breadcrumbs carry the context.',
+    ),
+  });
   readonly count = input<string | number | null>(null);
   readonly sub = input<string | null>(null);
   readonly breadcrumbs = input<readonly BreadcrumbCrumb[]>([]);

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
+import { deprecatedInput } from '../deprecation/warn-deprecated';
 import { SiteCardComponent } from '../site-card/site-card.component';
 import { IconPlayDirective } from '../icon/icon-play.directive';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
@@ -87,7 +88,7 @@ export interface ProjectSwitcherPlaceholder {
           </span>
         }
         @if (triggerEyebrow()) {
-          <span site-card-eyebrow>{{ triggerEyebrow() }}</span>
+          <span site-card-eyebrow data-flr-deprecation-reported>{{ triggerEyebrow() }}</span>
         }
         @if (displayedMeta()) {
           <span site-card-meta>{{ displayedMeta() }}</span>
@@ -506,7 +507,12 @@ export class ProjectSwitcherComponent {
   readonly viewAllLabel = input<string | null>(null);
   readonly placeholder = input<ProjectSwitcherPlaceholder | null>(null);
   readonly variant = input<'card' | 'brand'>('card');
-  readonly triggerEyebrow = input<string | null>(null);
+  readonly triggerEyebrow = input<string | null, string | null>(null, {
+    transform: deprecatedInput(
+      'flr-project-switcher.triggerEyebrow',
+      'flr-project-switcher: the `triggerEyebrow` input is deprecated and goes away in the next major. Remove it, the label and meta carry the context.',
+    ),
+  });
   readonly emptyState = input('No results');
 
   readonly selectItem = output<string>();

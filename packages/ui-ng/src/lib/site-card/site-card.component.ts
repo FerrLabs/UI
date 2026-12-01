@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  type AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { warnDeprecated } from '../deprecation/warn-deprecated';
 
 @Component({
   selector: 'flr-site-card',
@@ -14,7 +23,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     >
       <span class="flr-sc__icon"><ng-content select="[site-card-icon]" /></span>
       <div class="flr-sc__body">
-        <span class="flr-sc__eyebrow mono"><ng-content select="[site-card-eyebrow]" /></span>
+        <span #eyebrow class="flr-sc__eyebrow mono"
+          ><ng-content select="[site-card-eyebrow]"
+        /></span>
         <div class="flr-sc__label">{{ label() }}</div>
         <div class="flr-sc__meta"><ng-content select="[site-card-meta]" /></div>
       </div>
@@ -116,12 +127,24 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     }
   `,
 })
-export class SiteCardComponent {
+export class SiteCardComponent implements AfterViewInit {
+  private readonly eyebrow = viewChild<ElementRef<HTMLElement>>('eyebrow');
+
   readonly label = input.required<string>();
   readonly showChevron = input(true);
   readonly interactive = input(true);
 
   readonly select = output<void>();
+
+  ngAfterViewInit(): void {
+    const slot = this.eyebrow()?.nativeElement;
+    if (slot?.querySelector('[site-card-eyebrow]:not([data-flr-deprecation-reported])')) {
+      warnDeprecated(
+        'flr-site-card.eyebrow-slot',
+        'flr-site-card: the `[site-card-eyebrow]` slot is deprecated and goes away in the next major. Remove it, the label and meta carry the context.',
+      );
+    }
+  }
 
   protected onActivate(): void {
     if (this.interactive()) this.select.emit();
