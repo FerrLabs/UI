@@ -36,6 +36,7 @@
     [style]="panelTokens()"
     (mousedown)="$event.preventDefault()"
     (focusout)="onFocusOut($event)"
+    (keydown.escape)="close(true)"
   >
     <input
       #search
@@ -61,8 +62,9 @@
       role="listbox"
       [attr.id]="uid + '-list'"
       [attr.aria-label]="ariaLabel()"
-      [attr.aria-busy]="loading()"
+      [attr.aria-busy]="busy()"
       (click)="onListClick($event)"
+      (scroll)="onListScroll($event)"
     >
       @for (o of visible(); track o.value; let i = $index) {
         <div
@@ -70,6 +72,8 @@
           role="option"
           [attr.id]="optionId(i)"
           [attr.aria-selected]="isSelected(o)"
+          [attr.aria-disabled]="o.disabled || null"
+          [class.flr-cb__row--disabled]="o.disabled"
           [class.flr-ms__row--on]="isSelected(o)"
           [class.flr-cb__row--active]="i === active()"
           [attr.data-index]="i"
@@ -79,6 +83,9 @@
             @if (o.hint) {
               <span class="flr-ms__hint">{{ o.hint }}</span>
             }
+            @if (o.disabled && o.disabledReason) {
+              <span class="flr-cb__reason">{{ o.disabledReason }}</span>
+            }
           </span>
         </div>
       }
@@ -86,6 +93,21 @@
 
     @if (emptyMessage(); as message) {
       <p class="flr-ms__empty" role="status">{{ message }}</p>
+    }
+
+    @if (error(); as message) {
+      <div class="flr-cb__error" role="alert">
+        <p class="flr-cb__error-text">{{ message }}</p>
+        <button type="button" class="flr-cb__action" (click)="onRetryClick()">
+          {{ retryLabel() }}
+        </button>
+      </div>
+    } @else if (loadingMore()) {
+      <p class="flr-cb__more-status" role="status">{{ loadingMoreText() }}</p>
+    } @else if (showLoadMore()) {
+      <button type="button" class="flr-cb__action flr-cb__action--more" (click)="onLoadMoreClick()">
+        {{ loadMoreLabel() }}
+      </button>
     }
   </div>
 </ng-template>

@@ -192,6 +192,70 @@ To add a row of your own to a `flr-menu`, provide `MENU_FOCUSABLE` (`focus()`, `
 the arrow keys reach it. `flr-menu-item` takes `keepOpen` (the click does not close the menu) and
 `checked` (renders a `menuitemradio`).
 
+## Secret field
+
+A read-only secret, masked until the user asks for it. The value is not in the DOM while
+masked. Show reveals it and masks it again after `revealSeconds` (30 by default, `0` keeps it
+shown), Copy copies it without revealing it. Both buttons are named after `aria-label`.
+
+```html
+<flr-field label="Webhook secret">
+  <flr-secret-field aria-label="Webhook secret" [value]="secret()" [revealSeconds]="30" />
+</flr-field>
+```
+
+To fetch the secret only when it is asked for, leave `value` at `null`. The first Show or
+Copy emits `valueRequest` and the field waits until `value` is set. Set `error` when the
+fetch fails, and clear it on the next `valueRequest`. `revealedChange` emits `false` when the
+value is masked again, which is the moment to drop it:
+
+```html
+<flr-secret-field
+  aria-label="Webhook secret"
+  [value]="secret()"
+  [error]="loadError()"
+  (valueRequest)="loadSecret()"
+  (revealedChange)="$event || secret.set(null)"
+/>
+```
+
+A copy that follows a fetch runs after the click, and some browsers refuse a clipboard write
+that late. The field then says so and asks the user to show the value and copy it by hand.
+
+Every string is replaceable through `labels` (`SecretFieldLabels`).
+
+## Combobox: unavailable options and paging
+
+An option with `disabled: true` stays in the list and reachable with the arrow keys, so its
+`disabledReason` is read out, but a click or Enter does not select it:
+
+```ts
+const options: ComboboxOption[] = [
+  { value: 'api', label: 'Backend API', disabled: true, disabledReason: 'Linked to Mobile' },
+  { value: 'web', label: 'Web app' },
+];
+```
+
+For a server-searched list (`[localFilter]="false"`), set `hasMore` while pages remain.
+`loadMore` emits once per page when the list is scrolled near its end, when the down arrow
+is pressed on the last option, or on the "Load more" button. Append the new page to `options`
+and set `loadingMore` meanwhile. `error` shows a message with a `retry` action in place of
+the empty text or the "Load more" button:
+
+```html
+<flr-combobox
+  [options]="projects()"
+  [localFilter]="false"
+  [loading]="loading()"
+  [hasMore]="hasMore()"
+  [loadingMore]="loadingMore()"
+  [error]="loadError()"
+  (searchChange)="search($event)"
+  (loadMore)="nextPage()"
+  (retry)="reload()"
+/>
+```
+
 ## Versioned docs (`@ferrlabs/ui-ng/docs`)
 
 Brand-agnostic versioned-documentation layout, shared across product sites.

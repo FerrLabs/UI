@@ -17,6 +17,15 @@ interface Internals {
   activeOptionId: Signal<string | null>;
   empty: Signal<string | null>;
   emptyMessage: Signal<string | null>;
+  busy: Signal<boolean>;
+  showLoadMore: Signal<boolean>;
+  options: WritableSignal<readonly ComboboxOption[]>;
+  hasMore: WritableSignal<boolean>;
+  loadingMore: WritableSignal<boolean>;
+  error: WritableSignal<string | null>;
+  onListScroll(event: Event): void;
+  onLoadMoreClick(): void;
+  onRetryClick(): void;
   isSelected(option: ComboboxOption): boolean;
   optionId(index: number): string;
   onQuery(event: Event): void;
@@ -60,7 +69,44 @@ function setup(inputs: Record<string, unknown> = {}) {
   component.registerOnChange(change);
   component.registerOnTouched(touched);
   component.searchChange.subscribe(search);
-  return { component, internals: component as unknown as Internals, change, touched, search };
+  const loadMore = vi.fn();
+  const retry = vi.fn();
+  component.loadMore.subscribe(loadMore);
+  component.retry.subscribe(retry);
+  return {
+    component,
+    internals: component as unknown as Internals,
+    change,
+    touched,
+    search,
+    loadMore,
+    retry,
+  };
+}
+
+const LINKED: readonly ComboboxOption[] = [
+  {
+    value: 'api',
+    label: 'Backend API',
+    hint: 'ferr_api',
+    disabled: true,
+    disabledReason: 'Linked to Mobile',
+  },
+  { value: 'web', label: 'Web app', hint: 'ferr_web' },
+  { value: 'docs', label: 'Docs', disabled: true },
+];
+
+const PAGE_TWO: readonly ComboboxOption[] = [
+  { value: 'wf-3', label: 'Canary' },
+  { value: 'wf-4', label: 'Rollback' },
+];
+
+function scrolled(scrollTop: number): Event {
+  return { target: { scrollTop, clientHeight: 260, scrollHeight: 1000 } } as unknown as Event;
+}
+
+function paged(inputs: Record<string, unknown> = {}) {
+  return setup({ hasMore: true, loadingMore: false, loading: false, error: null, ...inputs });
 }
 
 beforeEach(() => {
@@ -294,5 +340,140 @@ describe('ComboboxComponent panel lifecycle', () => {
     internals.close(false);
     internals.close(false);
     expect(touched).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ComboboxComponent disabled options', () => {
+  it('a click on a disabled option selects nothing and leaves the panel open', () => {
+    const { internals, change } = setup({ options: LINKED });
+    internals.toggleOpen();
+    internals.onListClick(rowClick(0));
+    expect(change).not.toHaveBeenCalled();
+    expect(internals.open()).toBe(true);
+    expect(internals.isSelected(LINKED[0])).toBe(false);
+  });
+
+  it('opens on the first option that can be chosen', () => {
+    const { internals } = setup({ options: LINKED });
+    internals.toggleOpen();
+    expect(internals.active()).toBe(1);
+  });
+
+  it('arrows still reach a disabled option so its reason is read, and Enter does nothing there', () => {
+    const { internals, change } = setup({ options: LINKED });
+    internals.toggleOpen();
+    internals.onSearchKeydown(keyEvent('ArrowUp'));
+    expect(internals.active()).toBe(0);
+    expect(internals.activeOptionId()).toBe(internals.optionId(0));
+    internals.onSearchKeydown(keyEvent('Enter'));
+    expect(change).not.toHaveBeenCalled();
+    expect(internals.open()).toBe(true);
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    internals.onSearchKeydown(keyEvent('Enter'));
+    expect(change).toHaveBeenCalledWith('web');
+  });
+
+  it('typing moves the cursor to the first match that can be chosen', () => {
+    const { internals } = setup({ options: LINKED });
+    internals.toggleOpen();
+    internals.onQuery(typed('ferr'));
+    expect(internals.visible().map((o) => o.value)).toEqual(['api', 'web']);
+    expect(internals.active()).toBe(1);
+  });
+
+  it('still shows the label of a written value whose option is disabled', () => {
+    const { component, internals } = setup({ options: LINKED });
+    component.writeValue('api');
+    expect(internals.summary()).toBe('Backend API');
+    internals.toggleOpen();
+    expect(internals.active()).toBe(0);
+  });
+});
+
+describe('ComboboxComponent paging', () => {
+  it('asks for the next page when the list is scrolled near its end, once per page', () => {
+    const { internals, loadMore } = paged();
+    internals.onListScroll(scrolled(100));
+    expect(loadMore).not.toHaveBeenCalled();
+    internals.onListScroll(scrolled(700));
+    internals.onListScroll(scrolled(740));
+    expect(loadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('appended options keep the cursor and the earlier rows, and allow the next request', () => {
+    const { internals, loadMore } = paged();
+    internals.toggleOpen();
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    expect(internals.active()).toBe(2);
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    expect(loadMore).toHaveBeenCalledTimes(1);
+    expect(internals.active()).toBe(2);
+
+    internals.options.set([...OPTIONS, ...PAGE_TWO]);
+    expect(internals.visible().map((o) => o.value)).toEqual([
+      'wf-1',
+      'wf-2',
+      'ag-1',
+      'wf-3',
+      'wf-4',
+    ]);
+    expect(internals.active()).toBe(2);
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    expect(internals.active()).toBe(3);
+    expect(loadMore).toHaveBeenCalledTimes(1);
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    internals.onSearchKeydown(keyEvent('ArrowDown'));
+    expect(loadMore).toHaveBeenCalledTimes(2);
+  });
+
+  it('a failed page that leaves the options unchanged can be requested again', () => {
+    const { internals, loadMore } = paged();
+    internals.onLoadMoreClick();
+    internals.loadingMore.set(true);
+    internals.onLoadMoreClick();
+    expect(loadMore).toHaveBeenCalledTimes(1);
+    internals.loadingMore.set(false);
+    internals.onLoadMoreClick();
+    expect(loadMore).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not ask without more pages, while loading, or while an error is shown', () => {
+    for (const inputs of [
+      { hasMore: false },
+      { loading: true },
+      { loadingMore: true },
+      { error: 'Could not load projects.' },
+    ]) {
+      const { internals, loadMore } = paged(inputs);
+      internals.onLoadMoreClick();
+      internals.onListScroll(scrolled(740));
+      expect(loadMore).not.toHaveBeenCalled();
+    }
+  });
+
+  it('offers the load more action only when it would do something', () => {
+    expect(paged().internals.showLoadMore()).toBe(true);
+    expect(paged({ hasMore: false }).internals.showLoadMore()).toBe(false);
+    expect(paged({ loadingMore: true }).internals.showLoadMore()).toBe(false);
+    expect(paged({ error: 'Nope' }).internals.showLoadMore()).toBe(false);
+    expect(paged({ options: [] }).internals.showLoadMore()).toBe(false);
+  });
+
+  it('marks the list busy while a page loads', () => {
+    expect(paged().internals.busy()).toBe(false);
+    expect(paged({ loadingMore: true }).internals.busy()).toBe(true);
+    expect(paged({ loading: true }).internals.busy()).toBe(true);
+  });
+});
+
+describe('ComboboxComponent error', () => {
+  it('replaces the empty message with the error and emits retry', () => {
+    const { internals, retry } = paged({ options: [], error: 'Could not load projects.' });
+    expect(internals.emptyMessage()).toBeNull();
+    internals.onRetryClick();
+    expect(retry).toHaveBeenCalledTimes(1);
+    internals.error.set(null);
+    expect(internals.emptyMessage()).toBe('Nothing to choose from.');
   });
 });

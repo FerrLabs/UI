@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canLoadMore,
   clampIndex,
   type ComboboxOption,
   emptyState,
   filterOptions,
+  firstEnabledIndex,
   intentFor,
+  isNearEnd,
   labelFor,
   stepActive,
 } from './combobox.model';
@@ -131,5 +134,39 @@ describe('labelFor', () => {
 
   it('ignores a picked option that no longer matches the value', () => {
     expect(labelFor([], 'wf-9', OPTIONS[0])).toBe('wf-9');
+  });
+});
+
+describe('firstEnabledIndex', () => {
+  it('skips leading disabled options', () => {
+    const options = [
+      { value: 'a', label: 'A', disabled: true },
+      { value: 'b', label: 'B', disabled: true },
+      { value: 'c', label: 'C' },
+    ];
+    expect(firstEnabledIndex(options)).toBe(2);
+  });
+
+  it('is the first row when nothing is disabled, everything is, or the list is empty', () => {
+    expect(firstEnabledIndex(OPTIONS)).toBe(0);
+    expect(firstEnabledIndex([{ value: 'a', label: 'A', disabled: true }])).toBe(0);
+    expect(firstEnabledIndex([])).toBe(0);
+  });
+});
+
+describe('canLoadMore', () => {
+  it('needs more pages, no request in flight and none already asked', () => {
+    expect(canLoadMore(true, false, false)).toBe(true);
+    expect(canLoadMore(false, false, false)).toBe(false);
+    expect(canLoadMore(true, true, false)).toBe(false);
+    expect(canLoadMore(true, false, true)).toBe(false);
+  });
+});
+
+describe('isNearEnd', () => {
+  it('is true within the threshold of the bottom, including a list that does not scroll', () => {
+    expect(isNearEnd(152, 100, 300, 48)).toBe(true);
+    expect(isNearEnd(151, 100, 300, 48)).toBe(false);
+    expect(isNearEnd(0, 100, 100, 48)).toBe(true);
   });
 });
