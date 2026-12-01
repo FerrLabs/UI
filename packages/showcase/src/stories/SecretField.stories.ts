@@ -215,15 +215,26 @@ export const CopyFailed: Story = {
     stubClipboard(() => Promise.reject(new Error('denied')));
     await userEvent.click(canvas.getByRole('button', { name: 'Copy Webhook secret' }));
     const alert = await canvas.findByRole('alert');
-    await expect(alert).toHaveTextContent('Could not copy. The value is now shown and selected');
+    await expect(alert).toHaveTextContent(
+      'Could not copy. Show the value, then select it and copy it yourself.',
+    );
     const value = canvas.getByRole<HTMLInputElement>('textbox', { name: 'Webhook secret' });
     await expect(value).toHaveAccessibleDescription(/Could not copy/);
     await expect(canvas.getByTestId('copies')).toHaveTextContent('Copied 0 times');
-    await waitFor(() => expect(value).toHaveFocus());
-    await expect(value).toHaveValue(SECRET);
-    await expect(value.selectionStart).toBe(0);
-    await expect(value.selectionEnd).toBe(SECRET.length);
+    await expect(value).toHaveValue('');
+    await expect(canvasElement).not.toHaveTextContent(SECRET);
+    await expect(canvasElement.querySelector('.flr-secret__count')).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Copy Webhook secret' })).toHaveFocus();
 
+    await userEvent.click(canvas.getByRole('button', { name: 'Show Webhook secret' }));
+    await expect(value).toHaveValue(SECRET);
+    await expect(canvas.queryByRole('alert')).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Hide Webhook secret' })).toHaveFocus();
+    await expect(canvasElement.querySelector('.flr-secret__count')).toHaveTextContent('30 s');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Copy Webhook secret' }));
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('Could not copy.');
+    await expect(value).not.toHaveFocus();
     await userEvent.click(canvas.getByRole('button', { name: 'Hide Webhook secret' }));
     await expect(value).toHaveValue('');
     await expect(canvas.queryByRole('alert')).toBeNull();

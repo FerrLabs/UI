@@ -9,7 +9,6 @@ import {
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   output,
   signal,
@@ -22,9 +21,9 @@ import { mergeDescribedBy } from '../field/field-aria';
 import { SpinnerComponent } from '../spinner/spinner.component';
 import {
   actionName,
-  DEFAULT_SECRET_FIELD_LABELS,
   MASK_DOTS,
   remaskSeconds,
+  resolveSecretFieldLabels,
   type SecretFieldLabels,
   secondsUntil,
 } from './secret-field.model';
@@ -71,7 +70,6 @@ export class SecretFieldComponent {
   private readonly wantsCopy = signal(false);
 
   private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   private lastRevealed = false;
   private focused = false;
@@ -81,10 +79,7 @@ export class SecretFieldComponent {
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
   private announceTimer: ReturnType<typeof setTimeout> | null = null;
 
-  protected readonly text = computed<Required<SecretFieldLabels>>(() => ({
-    ...DEFAULT_SECRET_FIELD_LABELS,
-    ...this.labels(),
-  }));
+  protected readonly text = computed(() => resolveSecretFieldLabels(this.labels()));
 
   protected readonly revealed = computed(() => this.wantsReveal() && this.value() !== null);
 
@@ -206,6 +201,7 @@ export class SecretFieldComponent {
 
   private reveal(): void {
     this.wantsReveal.set(true);
+    this.copyFailed.set(false);
     this.startCountdown();
     if (this.value() === null) {
       this.announce(this.text().loading);
@@ -286,18 +282,10 @@ export class SecretFieldComponent {
     this.justCopied.set(ok);
     this.copyFailed.set(!ok);
     this.stopCopiedTimer();
-    if (!ok) {
-      this.revealForManualCopy();
-      return;
-    }
+    if (!ok) return;
     this.announce(this.text().copied);
     this.copied.emit();
     this.copiedTimer = setTimeout(() => this.justCopied.set(false), COPIED_RESET_MS);
-  }
-
-  private revealForManualCopy(): void {
-    if (!this.revealed()) this.reveal();
-    afterNextRender(() => this.control()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private announce(message: string): void {
