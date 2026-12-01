@@ -247,13 +247,16 @@ value is masked again, which is the moment to drop it:
 />
 ```
 
-A copy that follows a fetch runs after the click, and some browsers refuse a clipboard write
-that late. The field then shows the value, selects it and says to copy it with the keyboard.
-The message goes away when the value is hidden again.
+Copy never puts the value on screen, even when it fails. A copy fails when the browser has
+no clipboard (an insecure context), when the permission is refused, or when the write comes
+too late: a copy that follows a fetch runs after the click, and some browsers refuse it. The
+field then stays masked and asks the user to show the value, select it and copy it by hand.
+The message goes away when the value is shown or hidden.
 
 The field is as tall as `--control-height`, and 44px on a coarse pointer.
 
-Every string is replaceable through `labels` (`SecretFieldLabels`).
+Every string is replaceable through `labels` (`SecretFieldLabels`). A label left out or set
+to `undefined` keeps its default.
 
 ## Combobox: unavailable options and paging
 

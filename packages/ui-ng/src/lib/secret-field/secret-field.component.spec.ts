@@ -9,6 +9,7 @@ import {
   DEFAULT_SECRET_FIELD_LABELS,
   MASK_DOTS,
   remaskSeconds,
+  resolveSecretFieldLabels,
   secondsUntil,
 } from './secret-field.model';
 
@@ -152,6 +153,25 @@ describe('secret field model', () => {
     expect(secondsUntil(30_000, 95_000)).toBe(0);
   });
 
+  it('keeps the default of a label passed as undefined', () => {
+    const labels = resolveSecretFieldLabels({
+      show: 'Afficher',
+      copyFailed: undefined,
+      hidesSoon: undefined,
+      keptShown: undefined,
+    });
+    expect(labels.show).toBe('Afficher');
+    expect(labels.copyFailed).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
+    expect(labels.hidesSoon(4)).toBe('Hides in 4 seconds.');
+    expect(labels.keptShown).toBe(DEFAULT_SECRET_FIELD_LABELS.keptShown);
+  });
+
+  it('tells the user to show the value after a failed copy, without claiming it is shown', () => {
+    expect(DEFAULT_SECRET_FIELD_LABELS.copyFailed).toBe(
+      'Could not copy. Show the value, then select it and copy it yourself.',
+    );
+  });
+
   it('draws the mask with text so it survives forced colours', () => {
     expect(MASK_DOTS).toHaveLength(12);
     expect(MASK_DOTS.trim()).not.toBe('');
@@ -266,6 +286,14 @@ describe('SecretFieldComponent auto-remask', () => {
     vi.advanceTimersByTime(2000);
     expect(internals.announcement()).toBe('Hides in 5 seconds.');
     expect(internals.remaining()).toBe(3);
+  });
+
+  it('still warns with the default text when the warning label is passed as undefined', () => {
+    const { internals } = setup({ revealSeconds: 8, labels: { hidesSoon: undefined } });
+    internals.toggle();
+    expect(() => vi.advanceTimersByTime(3000 + ANNOUNCE_MS)).not.toThrow();
+    expect(internals.announcement()).toBe('Hides in 5 seconds.');
+    expect(internals.revealed()).toBe(true);
   });
 
   it('gives no warning when the whole delay is shorter than the warning', () => {
@@ -422,7 +450,7 @@ describe('SecretFieldComponent copy', () => {
     expect(internals.announcement()).toBe('Copied to clipboard.');
   });
 
-  it('shows the value for a manual copy when the clipboard refuses', async () => {
+  it('keeps the value hidden when the clipboard refuses and says how to copy it by hand', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     const { internals, copied, revealedChange } = setup({}, { writeText });
     internals.copy();
@@ -431,16 +459,36 @@ describe('SecretFieldComponent copy', () => {
     expect(copied).not.toHaveBeenCalled();
     expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
     expect(internals.describedBy()).toBe(internals.messageId);
-    expect(internals.shownValue()).toBe(SECRET);
-    expect(revealedChange.mock.calls).toEqual([[true]]);
+    expect(internals.revealed()).toBe(false);
+    expect(internals.shownValue()).toBe('');
+    expect(internals.counting()).toBe(false);
+    expect(revealedChange).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(internals.shownValue()).toBe('');
+    expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
   });
 
-  it('drops the failure message when the value is hidden again', async () => {
-    const { internals } = setup({ revealSeconds: 3 }, null);
+  it('drops the failure message once the value is shown', async () => {
+    const { internals } = setup({}, null);
     internals.copy();
     await vi.advanceTimersByTimeAsync(0);
     expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
-    await vi.advanceTimersByTimeAsync(3000);
+    internals.toggle();
+    expect(internals.shownValue()).toBe(SECRET);
+    expect(internals.message()).toBeNull();
+    expect(internals.describedBy()).toBe(internals.keptId);
+  });
+
+  it('keeps counting down after a copy fails on a shown value, then drops the message with it', async () => {
+    const { internals } = setup({ revealSeconds: 3 }, null);
+    internals.toggle();
+    await vi.advanceTimersByTimeAsync(1000);
+    internals.copy();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
+    expect(internals.counting()).toBe(true);
+    expect(internals.remaining()).toBe(2);
+    await vi.advanceTimersByTimeAsync(2000);
     expect(internals.revealed()).toBe(false);
     expect(internals.message()).toBeNull();
   });
@@ -504,6 +552,21 @@ describe('SecretFieldComponent value loaded on demand', () => {
     expect(writeText).toHaveBeenCalledWith(SECRET);
     expect(internals.revealed()).toBe(false);
     expect(internals.loading()).toBe(false);
+  });
+
+  it('stays masked when the copy of a fetched value is refused', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('too late'));
+    const { component, internals, revealedChange, copied } = setup({ value: null }, { writeText });
+    internals.copy();
+    internals.value.set(SECRET);
+    flushEffects(component);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledWith(SECRET);
+    expect(internals.shownValue()).toBe('');
+    expect(revealedChange).not.toHaveBeenCalled();
+    expect(copied).not.toHaveBeenCalled();
+    expect(internals.loading()).toBe(false);
+    expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
   });
 
   it('stops waiting on an error, shows it, and asks again on the next try', () => {

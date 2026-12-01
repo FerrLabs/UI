@@ -20,12 +20,20 @@ export const DEFAULT_SECRET_FIELD_LABELS: Required<SecretFieldLabels> = {
   loading: 'Loading…',
   hidden: 'Hidden.',
   copied: 'Copied to clipboard.',
-  copyFailed:
-    'Could not copy. The value is now shown and selected: press Ctrl+C, or Cmd+C on a Mac.',
+  copyFailed: 'Could not copy. Show the value, then select it and copy it yourself.',
   shown: (seconds) => (seconds > 0 ? `Shown. Hides again in ${seconds} seconds.` : 'Shown.'),
   hidesSoon: (seconds) => `Hides in ${seconds} seconds.`,
   keptShown: 'Stays shown while this field has focus.',
 };
+
+export function resolveSecretFieldLabels(
+  overrides: Partial<SecretFieldLabels>,
+): Required<SecretFieldLabels> {
+  const provided = Object.fromEntries(
+    Object.entries(overrides).filter(([, label]) => label !== undefined),
+  );
+  return { ...DEFAULT_SECRET_FIELD_LABELS, ...provided };
+}
 
 export const MASK_DOTS = '•'.repeat(12);
 
