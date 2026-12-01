@@ -1,12 +1,16 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { computed, DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
-export type ResolvedTheme = 'light' | 'dark';
+import {
+  parseThemePreference,
+  resolveTheme,
+  THEME_DARK_QUERY,
+  THEME_STORAGE_KEY,
+  type ResolvedTheme,
+  type ThemePreference,
+} from './theme-resolution';
 
-export const THEME_STORAGE_KEY = 'flr-theme';
-
-const PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
+export { THEME_STORAGE_KEY, type ResolvedTheme, type ThemePreference };
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -18,14 +22,10 @@ export class ThemeService {
   private readonly stored = signal<ThemePreference>(this.read());
 
   readonly preference = this.stored.asReadonly();
-  readonly resolved = computed<ResolvedTheme>(() => {
-    const preference = this.stored();
-    if (preference !== 'system') return preference;
-    return this.systemDark() ? 'dark' : 'light';
-  });
+  readonly resolved = computed<ResolvedTheme>(() => resolveTheme(this.stored(), this.systemDark()));
 
   constructor() {
-    const query = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
+    const query = this.window?.matchMedia?.(THEME_DARK_QUERY);
     if (query) {
       this.systemDark.set(query.matches);
       const follow = (event: MediaQueryListEvent) => {
@@ -50,8 +50,7 @@ export class ThemeService {
 
   private read(): ThemePreference {
     try {
-      const value = this.window?.localStorage.getItem(THEME_STORAGE_KEY);
-      return PREFERENCES.find((preference) => preference === value) ?? 'system';
+      return parseThemePreference(this.window?.localStorage.getItem(THEME_STORAGE_KEY));
     } catch {
       return 'system';
     }
