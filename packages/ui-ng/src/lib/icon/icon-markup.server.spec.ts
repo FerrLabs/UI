@@ -1,15 +1,9 @@
 import '@angular/compiler';
-import { Component, Input, type Type } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { describe, expect, it } from 'vitest';
 import { IconMarkupDirective } from './icon-markup.directive';
-
-const signalInput = Input as (options: object) => PropertyDecorator;
-signalInput({ isSignal: true, alias: 'flrIconMarkup', required: false, transform: undefined })(
-  IconMarkupDirective.prototype,
-  'flrIconMarkup',
-);
 
 const SVG = '<svg viewBox="0 0 24 24"><path d="M0 0"/></svg>';
 
