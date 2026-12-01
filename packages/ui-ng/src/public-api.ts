@@ -131,6 +131,7 @@ export type { UserMenuLabels } from './lib/user-menu/user-menu.labels';
 export { provideTheme } from './lib/theme/provide-theme';
 export { ThemeService, THEME_STORAGE_KEY } from './lib/theme/theme.service';
 export type { ResolvedTheme, ThemePreference } from './lib/theme/theme.service';
+export { THEME_PREPAINT_SCRIPT } from './lib/theme/theme-resolution';
 
 export {
   BrandDropdownComponent,
