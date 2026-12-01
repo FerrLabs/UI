@@ -4,6 +4,12 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.15.0] - 2026-12-01
+
+### Features
+
+- feat(foundation): move the dark theme to neutral graphite (#902)
+
 ## [5.14.1] - 2026-11-29
 
 ### Bug Fixes

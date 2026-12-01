@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.71.0] - 2026-12-01
+
+### Features
+
+- feat(foundation): move the dark theme to neutral graphite (#902)
+
 ## [1.70.0] - 2026-12-01
 
 ### Features
