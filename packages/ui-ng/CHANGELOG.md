@@ -4,6 +4,13 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.73.1] - 2026-12-01
+
+### Bug Fixes
+
+- fix(deps): update dependency @ferrlabs/ui-foundation to ^5.16.0 (#956)
+- fix(ui-ng): render flrIconMarkup on the server (#955)
+
 ## [1.73.0] - 2026-12-01
 
 ### Features
