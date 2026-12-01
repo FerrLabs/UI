@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.68.5] - 2026-12-01
+
+### Bug Fixes
+
+- fix(ui-ng): render icon svg without bypassing Angular sanitization (#889)
+
 ## [1.68.4] - 2026-11-29
 
 ### Bug Fixes
