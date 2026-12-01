@@ -31,7 +31,8 @@ export function createComponent<T extends object>(
     [{ provide: ɵINJECTOR_SCOPE, useValue: 'root' }, provideZonelessChangeDetection()],
     Injector.NULL as never,
   );
-  const host = { contains: () => false, ...options.host } as unknown as HTMLElement;
+  const host = (options.host ?? {}) as HTMLElement;
+  host.contains ??= () => false;
   const injector = Injector.create({
     providers: [
       { provide: ElementRef, useValue: new ElementRef(host) },
