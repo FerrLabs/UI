@@ -30,10 +30,38 @@ const meta: Meta<SegmentedComponent> = {
 export default meta;
 type Story = StoryObj<SegmentedComponent>;
 
+const edges = (element: Element | null) => {
+  const { top, bottom, left, right } = element!.getBoundingClientRect();
+  return { top, bottom, left, right };
+};
+
 export const Labels: Story = {
   render: () => ({
     props: { scopes, scope: 'all' },
     template: `<flr-segmented aria-label="Scope" [options]="scopes" [(value)]="scope" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = () => edges(canvasElement.querySelector('.flr-seg'));
+    const thumb = () => edges(canvasElement.querySelector('.flr-seg__thumb'));
+    const boundary = () => edges(canvas.getByRole('radio', { name: 'All' })).right;
+
+    await waitFor(() => expect(thumb()).toEqual({ ...track(), right: boundary() }));
+    await userEvent.click(canvas.getByRole('radio', { name: 'Needs attention' }));
+    await waitFor(() => expect(thumb()).toEqual({ ...track(), left: boundary() }));
+  },
+};
+
+export const Inset: Story = {
+  render: () => ({
+    props: { scopes, scope: 'all' },
+    template: `
+      <flr-segmented
+        aria-label="Scope"
+        style="--flr-seg-pad:4px;--flr-seg-size:32px"
+        [options]="scopes"
+        [(value)]="scope"
+      />`,
   }),
 };
 
