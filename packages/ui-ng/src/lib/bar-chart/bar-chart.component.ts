@@ -107,6 +107,8 @@ function niceCeil(raw: number): number {
   styles: `
     :host {
       display: block;
+      --flr-bc-sans: var(--flr-font-sans, var(--font-sans, 'Fraunces', Georgia, ui-serif, serif));
+      --flr-bc-mono: var(--flr-font-mono, var(--font-mono, 'DM Mono', ui-monospace, monospace));
     }
     .flr-bc {
       margin: 0;
@@ -119,11 +121,11 @@ function niceCeil(raw: number): number {
       margin-bottom: 10px;
     }
     .flr-bc__title {
-      font: 500 12px/1.2 var(--flr-font-sans, system-ui);
+      font: 500 12px/1.2 var(--flr-bc-sans);
       opacity: 0.75;
     }
     .flr-bc__summary {
-      font: 400 11.5px/1.2 var(--flr-font-mono, ui-monospace, monospace);
+      font: 400 11.5px/1.2 var(--flr-bc-mono);
       color: var(--color-ink-3, #5d6b80);
     }
     .flr-bc__grid {
@@ -141,7 +143,7 @@ function niceCeil(raw: number): number {
     }
     .flr-bc__scale-sizer {
       visibility: hidden;
-      font: 400 10px/1 var(--flr-font-mono, ui-monospace, monospace);
+      font: 400 10px/1 var(--flr-bc-mono);
       white-space: nowrap;
     }
     .flr-bc__scale-tick {
@@ -149,7 +151,7 @@ function niceCeil(raw: number): number {
       right: 0;
       transform: translateY(50%);
       white-space: nowrap;
-      font: 400 10px/1 var(--flr-font-mono, ui-monospace, monospace);
+      font: 400 10px/1 var(--flr-bc-mono);
       color: var(--color-ink-3, #5d6b80);
     }
     .flr-bc__plot {
@@ -229,14 +231,14 @@ function niceCeil(raw: number): number {
       transform: translateX(-100%);
     }
     .flr-bc__tip-label {
-      font: 400 10px/1.3 var(--flr-font-mono, ui-monospace, monospace);
+      font: 400 10px/1.3 var(--flr-bc-mono);
       opacity: 0.7;
     }
     .flr-bc__tip-value {
-      font: 500 12px/1.3 var(--flr-font-sans, system-ui);
+      font: 500 12px/1.3 var(--flr-bc-sans);
     }
     .flr-bc__tip-danger {
-      font: 400 10px/1.3 var(--flr-font-mono, ui-monospace, monospace);
+      font: 400 10px/1.3 var(--flr-bc-mono);
       color: #fca5a5;
     }
     .flr-bc__axis {
@@ -248,7 +250,7 @@ function niceCeil(raw: number): number {
       flex: 1;
       min-width: 0;
       text-align: center;
-      font: 400 10px/1 var(--flr-font-mono, ui-monospace, monospace);
+      font: 400 10px/1 var(--flr-bc-mono);
       color: var(--color-ink-3, #5d6b80);
       white-space: nowrap;
       overflow: hidden;
@@ -256,7 +258,7 @@ function niceCeil(raw: number): number {
     .flr-bc__empty {
       margin: 0;
       padding: 18px 0;
-      font: 400 12px/1.4 var(--flr-font-sans, system-ui);
+      font: 400 12px/1.4 var(--flr-bc-sans);
       color: var(--color-ink-3, #5d6b80);
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -270,7 +272,9 @@ export class BarChartComponent {
   readonly points = input.required<readonly BarChartPoint[]>();
   readonly title = input<string>('');
   readonly summary = input<string>('');
-  readonly color = input<string>('var(--flr-accent, #f59e0b)');
+  readonly color = input<string>(
+    'var(--flr-accent, var(--color-accent, var(--color-ink, #1e293b)))',
+  );
   readonly height = input<number>(96);
   readonly labelEvery = input<number>(7);
   readonly emptyText = input<string>('No data yet.');

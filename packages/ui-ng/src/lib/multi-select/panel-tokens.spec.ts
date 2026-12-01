@@ -23,6 +23,14 @@ describe('inheritedTokens', () => {
     expect(inheritedTokens({} as HTMLElement)).toEqual({ color: 'red', '--flr-bg': '#101010' });
   });
 
+  it('carries the foundation rule colour the panel borders fall back to', () => {
+    stubStyle({ '--color-rule': 'rgba(244, 244, 245, 0.14)' });
+    expect(inheritedTokens({} as HTMLElement)).toEqual({
+      color: 'red',
+      '--color-rule': 'rgba(244, 244, 245, 0.14)',
+    });
+  });
+
   it('ignores custom properties outside the allowlist', () => {
     stubStyle({ '--something-else': '1', '--color-accent': 'blue' });
     expect(inheritedTokens({} as HTMLElement)).toEqual({ color: 'red', '--color-accent': 'blue' });

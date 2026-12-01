@@ -11,6 +11,7 @@ const INHERITED_TOKENS = [
   '--color-ink',
   '--color-ink-3',
   '--color-accent',
+  '--color-rule',
   '--color-on-accent',
   '--color-rule-strong',
 ] as const;
