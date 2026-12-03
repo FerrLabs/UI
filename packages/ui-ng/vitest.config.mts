@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { angularJit } from './vitest.angular-jit.mts';
 
 export default defineConfig({
+  plugins: [angularJit()],
   oxc: {
     decorator: { legacy: true },
   },
