@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'markdown/**/*.spec.ts', 'docs/**/*.spec.ts'],
     environment: 'node',
-    css: { include: [/tokens\.css/, /global\.css/] },
+    css: { include: [/tokens\.css/, /global\.css/, /status-bars\.component\.css/] },
     coverage: {
       provider: 'v8',
       reporter: ['lcov'],
