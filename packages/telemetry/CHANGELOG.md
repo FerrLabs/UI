@@ -4,6 +4,12 @@ All notable changes to `telemetry` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.6.4] - 2026-12-04
+
+### Bug Fixes
+
+- fix(deps): update dependency @grafana/faro-web-sdk to ~2.16.0 (#987)
+
 ## [0.6.3] - 2026-11-28
 
 ### Bug Fixes
