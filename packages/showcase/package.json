@@ -9,9 +9,9 @@
     "styles": "node scripts/fonts.mjs && tailwindcss -i .storybook/preview.src.css -o .storybook/preview.css",
     "storybook": "pnpm styles && ng run showcase:storybook",
     "build": "pnpm styles && ng run showcase:build-storybook",
-    "typecheck": "tsc --noEmit",
-    "test": "test-storybook",
-    "test:ci": "test-storybook --maxWorkers=2"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "test": "node scripts/test-stories.ts",
+    "test:ci": "node scripts/test-stories.ts --workers=2"
   },
   "dependencies": {
     "@angular/common": "^22.0.0",
@@ -39,8 +39,8 @@
     "@storybook/addon-docs": "^11.0.0",
     "@storybook/addon-themes": "^11.0.0",
     "@storybook/angular": "^11.0.0",
-    "@storybook/test-runner": "^0.26.0",
     "@tailwindcss/cli": "^4.1.13",
+    "@types/node": "^26.6.11",
     "axe-playwright": "^2.2.2",
     "concurrently": "^10.0.5",
     "http-server": "^14.1.1",
