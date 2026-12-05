@@ -24,7 +24,7 @@ const SIZE: Record<SpinnerSize, { box: string; border: string }> = {
       display: inline-block;
       border-radius: var(--radius-full, 999px);
       border-style: solid;
-      animation: flr-spinner-rotate 0.8s linear infinite;
+      animation: flr-spinner-rotate 1s linear infinite;
     }
     @keyframes flr-spinner-rotate {
       to {

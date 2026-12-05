@@ -118,7 +118,7 @@ const DANGER = 'var(--color-danger, #dc2626)';
       border-right-color: transparent;
       border-radius: 50%;
       display: inline-block;
-      animation: flr-btn-spin 700ms linear infinite;
+      animation: flr-btn-spin 1s linear infinite;
     }
     @keyframes flr-btn-spin {
       to {
