@@ -5,6 +5,9 @@
   "description": "Storybook showcase for @ferrlabs/ui-ng. Brand selector across FerrLabs / FerrFlow / FerrVault / FerrTrack / FerrGrowth / FerrFleet / FerrLens, with a light/dark toggle.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "styles": "node scripts/fonts.mjs && tailwindcss -i .storybook/preview.src.css -o .storybook/preview.css",
     "storybook": "pnpm styles && ng run showcase:storybook",
