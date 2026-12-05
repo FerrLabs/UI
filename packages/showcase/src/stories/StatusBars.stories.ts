@@ -43,3 +43,13 @@ export const NinetyDays: Story = {};
 export const ThirtyDays: Story = { args: { slots: 30, buckets: BUCKETS.slice(-30) } };
 
 export const NoData: Story = { args: { buckets: [] } };
+
+export const NarrowCard: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="width:320px;max-width:100%;box-sizing:border-box;padding:24px;border:1px solid var(--color-rule);border-radius:var(--radius-card);background:var(--color-card)">
+        <flr-status-bars [buckets]="buckets" [slots]="slots" [label]="label" />
+      </div>`,
+  }),
+};

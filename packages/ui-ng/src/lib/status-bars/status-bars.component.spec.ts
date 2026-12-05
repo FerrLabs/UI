@@ -3,6 +3,7 @@ import { Injector, runInInjectionContext, type InputSignal } from '@angular/core
 import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
 import { describe, expect, it } from 'vitest';
 import { StatusBarsComponent, type StatusBucket, type StatusLevel } from './status-bars.component';
+import css from './status-bars.component.css?raw';
 
 class StatusBarsProbe extends StatusBarsComponent {
   readonly rendered = () => this.bars();
@@ -119,5 +120,18 @@ describe('StatusBarsComponent summary', () => {
     const bars = createBars([bucket('up')]);
     setInput(bars.label, 'API');
     expect(bars.text()).toBe('API: 100.00% operational over the last 1 intervals');
+  });
+});
+
+describe('StatusBarsComponent styles', () => {
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    return css.slice(start, css.indexOf('}', start));
+  };
+
+  it('lets the bars shrink below their content size so 90 of them fit a narrow card', () => {
+    const bar = rule('.flr-status-bars__bar');
+    expect(bar).toMatch(/^\s*flex:\s*1 1 0;/m);
+    expect(/^\s*min-width:\s*([^;]+);/m.exec(bar)?.[1]).toBe('0');
   });
 });
