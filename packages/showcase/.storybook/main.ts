@@ -8,6 +8,9 @@ const config: StorybookConfig = {
     options: {},
   },
   docs: {},
+  storySorts: [
+    { order: ['Foundation', 'Primitives', 'Forms', 'Overlays', 'App chrome', 'Site chrome'] },
+  ],
 };
 
 export default config;

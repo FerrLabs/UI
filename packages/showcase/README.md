@@ -43,3 +43,25 @@ the fonts where the CSS expects them is what makes both agree.
 `browserTarget` to `showcase:build-storybook`: the framework preset rejects an
 undefined `browserTarget`, and pointing it at the other Storybook target avoids
 carrying a phantom application build target that nothing ever runs.
+
+## Story tests
+
+`pnpm test` runs `scripts/test-stories.ts` against a running Storybook (default
+`http://127.0.0.1:6006`, override with `--url`). It renders every story tagged
+`test` in Playwright Chromium, fails on render or play function errors, and runs
+axe on `#storybook-root`.
+
+Per-story parameters it honours:
+
+- `globals.viewport`: sizes the page to the matching `parameters.viewport.options` entry (1280x720 otherwise).
+- `parameters.emulate`: `reducedMotion`, `touch` and `forcedColors` media emulation.
+- `parameters.a11y.disable` and `parameters.a11y.config.rules`.
+
+```bash
+pnpm --filter @ferrlabs/ui-showcase build
+npx http-server packages/showcase/dist -p 6006 &
+pnpm --filter @ferrlabs/ui-showcase test --workers=2
+```
+
+`@storybook/test-runner` does not support Storybook 11, and `@storybook/addon-vitest`
+needs a Vite framework (`@storybook/angular-vite`), so this script replaces it.
