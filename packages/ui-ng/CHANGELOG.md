@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.73.3] - 2026-12-05
+
+### Bug Fixes
+
+- fix(ui-ng): let status bars shrink to fit narrow cards (#981)
+
 ## [1.73.2] - 2026-12-01
 
 ### Bug Fixes
