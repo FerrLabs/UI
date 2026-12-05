@@ -71,11 +71,6 @@ const preview: Preview = {
         },
       },
     },
-    options: {
-      storySort: {
-        order: ['Foundation', 'Primitives', 'Forms', 'Overlays', 'App chrome', 'Site chrome'],
-      },
-    },
   },
 };
 
