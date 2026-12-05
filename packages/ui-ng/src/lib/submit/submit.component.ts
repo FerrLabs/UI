@@ -69,7 +69,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       border-right-color: transparent;
       border-radius: 50%;
       display: inline-block;
-      animation: flr-submit-spin 700ms linear infinite;
+      animation: flr-submit-spin 1s linear infinite;
     }
     @keyframes flr-submit-spin {
       to {

@@ -17,7 +17,7 @@ svg .fi-ring {
 
 .fi-play {
   svg [class*='fi-'] {
-    animation-duration: 0.7s;
+    animation-duration: 0.9s;
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     animation-fill-mode: both;
   }
