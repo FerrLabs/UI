@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.74.0] - 2026-12-08
+
+### Features
+
+- feat(ui-ng): let app rail items show accounts, badges and status (#1006)
+
 ## [1.73.5] - 2026-12-06
 
 ### Bug Fixes

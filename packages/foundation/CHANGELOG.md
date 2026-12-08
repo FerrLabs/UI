@@ -4,6 +4,12 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.17.0] - 2026-12-08
+
+### Features
+
+- feat(ui-ng): let app rail items show accounts, badges and status (#1006)
+
 ## [5.16.1] - 2026-12-05
 
 ### Bug Fixes
