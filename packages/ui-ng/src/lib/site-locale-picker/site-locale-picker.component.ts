@@ -144,7 +144,7 @@ let nextPanelId = 0;
       box-sizing: border-box;
       min-height: 44px;
       padding: 6px 10px 6px 12px;
-      border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
+      border: 0;
       border-radius: var(--radius-control, 8px);
       corner-shape: var(--corner-shape, round);
       background: transparent;
