@@ -341,8 +341,8 @@ export class SidebarSectionComponent {
       opacity: 0.45;
     }
     .flr-sb-item__icon {
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
@@ -354,8 +354,8 @@ export class SidebarSectionComponent {
         color 160ms ease;
     }
     .flr-sb-item__icon ::ng-deep svg:not([width]) {
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       display: block;
     }
     .flr-sb-item--active .flr-sb-item__icon {
@@ -365,7 +365,7 @@ export class SidebarSectionComponent {
       );
     }
     .flr-sb-item--collapsed .flr-sb-item__icon {
-      transform: translateX(4px);
+      transform: translateX(2px);
     }
     .flr-sb-item__label {
       flex: 1;
