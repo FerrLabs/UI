@@ -296,6 +296,34 @@ be picked.
 />
 ```
 
+## Multi-select: server search, paging and unavailable options
+
+`flr-multi-select` takes the same contract as the combobox, in both `list` and `dropdown` mode.
+With `[localFilter]="false"` the typed query is not filtered locally: `searchChange` emits it
+(debounced), and `hasMore`, `loadingMore`, `loadMore`, `error` and `retry` behave as described
+above. An option with `disabled: true` cannot be toggled and shows its `disabledReason`.
+
+The value is a list of ids and does not depend on the options on screen: a search that replaces
+`options` keeps what was ticked, and the trigger keeps the label of a selected option it has
+already shown. "Clear" empties the whole selection, including ids that are not listed.
+
+```html
+<flr-multi-select
+  mode="dropdown"
+  label="SonarQube projects"
+  [options]="projects()"
+  [localFilter]="false"
+  [loading]="loading()"
+  [hasMore]="hasMore()"
+  [loadingMore]="loadingMore()"
+  [error]="loadError()"
+  [(ngModel)]="picked"
+  (searchChange)="search($event)"
+  (loadMore)="nextPage()"
+  (retry)="reload()"
+/>
+```
+
 ## Versioned docs (`@ferrlabs/ui-ng/docs`)
 
 Brand-agnostic versioned-documentation layout, shared across product sites.

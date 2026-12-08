@@ -259,3 +259,7 @@ flr-multi-select {
     transition: none;
   }
 }
+
+.flr-cb__row--disabled .flr-ms__check {
+  opacity: 0.5;
+}
