@@ -48,7 +48,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: FerrLabs/.github/.github/workflows/reusable-sonarqube-scan.yml@e19d361f8128b509aecc9a318d36772e3e8242a7 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-sonarqube-scan.yml@949fd6f33b1e34ca9626d4f5a51b4bc93399cd68 # main
     with:
       project-key: UI
       exclusions: '**/node_modules/**,**/dist/**,**/build/**,**/target/**,**/coverage/**,**/.next/**,**/out/**,**/vendor/**,**/*.min.js,**/*.min.css,**/*.spec.ts'
