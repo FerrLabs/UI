@@ -258,6 +258,25 @@ The field is as tall as `--control-height`, and 44px on a coarse pointer.
 Every string is replaceable through `labels` (`SecretFieldLabels`). A label left out or set
 to `undefined` keeps its default.
 
+## Copy field
+
+A read-only value that is not a secret (a URL, an identifier, a command), in the same box as
+`flr-secret-field`, with a Copy button named after `aria-label`. The value is selected on
+focus and fades at the edge when it does not fit. `copied` emits after each successful copy.
+
+```html
+<flr-field label="Webhook URL">
+  <flr-copy-field aria-label="Webhook URL" [value]="url()" />
+</flr-field>
+```
+
+When the copy fails (no clipboard in an insecure context, or permission refused), the field
+asks the user to select the value and copy it by hand; the message goes away on the next
+successful copy. Copy is disabled while `value` is empty.
+
+Every string is replaceable through `labels` (`CopyFieldLabels`). A label left out or set to
+`undefined` keeps its default.
+
 ## Combobox: unavailable options and paging
 
 An option with `disabled: true` stays in the list and reachable with the arrow keys, so its

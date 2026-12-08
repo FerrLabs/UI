@@ -1,0 +1,30 @@
+<div class="flr-value-box">
+  <input
+    #control
+    class="flr-value-box__input flr-value-box__input--mono"
+    [class.flr-value-box__input--clipped]="clipped()"
+    type="text"
+    readonly
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    [attr.id]="inputId()"
+    [attr.aria-label]="ariaLabel()"
+    [value]="value()"
+    (focus)="selectAll($event)"
+    (scroll)="measure()"
+  />
+  <button
+    type="button"
+    class="flr-value-box__btn flr-value-box__btn--copy flr-copy-field__btn"
+    [attr.aria-label]="copyName()"
+    [attr.aria-disabled]="empty() || null"
+    (click)="copy()"
+  >
+    <flr-copy-icon [copied]="justCopied()" />
+  </button>
+</div>
+@if (message(); as note) {
+  <p class="flr-value-box__message" role="alert" [id]="messageId">{{ note }}</p>
+}
+<span class="flr-value-box__sr" role="status">{{ announcement() }}</span>
