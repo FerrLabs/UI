@@ -3,22 +3,64 @@
 
   <ul class="flr-rail__list">
     @for (item of items(); track item.id) {
-      <li class="flr-rail__row" [style.--flr-rail-accent]="item.accent">
+      <li class="flr-rail__row" [style.--flr-rail-accent]="accent(item)">
         <a
           class="flr-rail__tile"
           [class.flr-rail__tile--current]="item.id === current()"
           [class.flr-rail__tile--locked]="item.locked ?? false"
+          [class.flr-rail__tile--avatar]="visual(item) === 'avatar'"
+          [class.flr-rail__tile--icon]="visual(item) === 'icon'"
+          [class.flr-rail__tile--warning]="item.status === 'warning'"
           [href]="item.href"
-          [style.--flr-rail-accent]="item.accent"
+          [style.--flr-rail-accent]="accent(item)"
+          [style.color]="ink(item)"
           [attr.aria-current]="item.id === current() ? 'page' : null"
-          [attr.aria-label]="itemLabel(item)"
+          [attr.aria-label]="hasVisibleText(item) ? null : itemLabel(item)"
           [attr.target]="item.newTab ? '_blank' : null"
           [attr.rel]="item.newTab ? 'noreferrer noopener' : null"
           (click)="onSelect(item)"
         >
-          <flr-logo-mark [product]="glyph(item)" [accent]="markColor(item)" [size]="26" />
+          @if (hasVisibleText(item)) {
+            <span class="flr-rail__sr">{{ itemLabel(item) }}</span>
+          }
+          @switch (visual(item)) {
+            @case ('avatar') {
+              <span class="flr-rail__initials" aria-hidden="true">{{ item.avatar?.initials }}</span>
+            }
+            @case ('icon') {
+              <span class="flr-rail__icon" [flrIconMarkup]="icon(item.icon ?? '')"></span>
+            }
+            @default {
+              <flr-logo-mark [product]="glyph(item)" [accent]="markColor(item)" [size]="26" />
+            }
+          }
+          @if (badge(item); as count) {
+            <span class="flr-rail__badge" aria-hidden="true">{{ count }}</span>
+          }
+          @if (item.status === 'warning') {
+            <span class="flr-rail__status" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v9" />
+                <path d="M12 19h.01" />
+              </svg>
+            </span>
+          }
         </a>
-        <span class="flr-rail__tip" aria-hidden="true">{{ item.label }}</span>
+        <span class="flr-rail__tip" aria-hidden="true"
+          >{{ item.label }}
+          @if (tipCaption(item); as caption) {
+            <small class="flr-rail__tip-caption">{{ caption }}</small>
+          }
+        </span>
       </li>
     }
   </ul>
@@ -26,6 +68,23 @@
   <div class="flr-rail__spacer"></div>
 
   <div class="flr-rail__utility">
+    @if (actions().length) {
+      <ul class="flr-rail__list flr-rail__buttons">
+        @for (action of actions(); track action.id) {
+          <li class="flr-rail__row">
+            <button
+              type="button"
+              class="flr-rail__tile flr-rail__tile--ghost"
+              [attr.aria-label]="action.label"
+              (click)="onAction(action)"
+            >
+              <span class="flr-rail__icon" [flrIconMarkup]="icon(action.icon)"></span>
+            </button>
+            <span class="flr-rail__tip" aria-hidden="true">{{ action.label }}</span>
+          </li>
+        }
+      </ul>
+    }
     <div class="flr-rail__divider" aria-hidden="true"></div>
     <div class="flr-rail__actions"><ng-content select="[rail-utility]" /></div>
     <div class="flr-rail__user"><ng-content select="[rail-user]" /></div>

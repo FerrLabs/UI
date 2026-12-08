@@ -106,7 +106,13 @@ export { AvatarComponent } from './lib/avatar/avatar.component';
 export type { AvatarSize, AvatarShape } from './lib/avatar/avatar.component';
 
 export { AppRailComponent } from './lib/app-rail/app-rail.component';
-export type { AppRailItem } from './lib/app-rail/app-rail.component';
+export type {
+  AppRailAction,
+  AppRailAvatar,
+  AppRailItem,
+  AppRailStatus,
+} from './lib/app-rail/app-rail.component';
+export { AppRailSheetComponent } from './lib/app-rail/app-rail-sheet.component';
 export { AppSwitcherComponent } from './lib/app-switcher/app-switcher.component';
 export { entitledApps } from './lib/app-switcher/entitled-apps';
 export type { ProductSubscription } from './lib/app-switcher/entitled-apps';

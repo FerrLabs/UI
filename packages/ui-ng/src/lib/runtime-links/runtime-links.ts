@@ -19,6 +19,7 @@ const PRODUCTS: readonly Omit<BrandDropdownApp, 'href'>[] = [
   { id: 'ferrtrack', label: 'FerrTrack', accent: '#6366f1' },
   { id: 'ferrvault', label: 'FerrVault', accent: '#10b981' },
   { id: 'ferrlens', label: 'FerrLens', accent: '#0ea5e9' },
+  { id: 'ferrmail', label: 'FerrMail', accent: '#0ea5e9' },
 ];
 
 const TOOLS: readonly Omit<BrandDropdownApp, 'href'>[] = [

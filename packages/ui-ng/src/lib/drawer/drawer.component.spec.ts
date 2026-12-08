@@ -77,6 +77,10 @@ function createHarness() {
       edges.push(`left:${value}`);
       return position;
     },
+    bottom: (value: string) => {
+      edges.push(`bottom:${value}`);
+      return position;
+    },
   };
   const overlay = {
     position: () => ({ global: () => position }),
@@ -151,6 +155,15 @@ describe('DrawerComponent open', () => {
     setInput(h.drawer.open, true);
     h.runEffect();
     expect(h.edges).toEqual(['top:0', 'left:0']);
+  });
+
+  it('pins a bottom sheet to the bottom edge at full width', () => {
+    setInput(h.drawer.side, 'bottom');
+    setInput(h.drawer.open, true);
+    h.runEffect();
+    expect(h.edges).toEqual(['bottom:0', 'left:0']);
+    expect(h.overlay.create).toHaveBeenCalledWith(expect.objectContaining({ width: '100%' }));
+    expect(h.drawer.panelWidth()).toBeNull();
   });
 
   it('reuses the overlay when the effect reruns while open', () => {

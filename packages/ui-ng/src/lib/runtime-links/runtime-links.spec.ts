@@ -69,6 +69,23 @@ describe('brandApps', () => {
     ]);
   });
 
+  it('lists FerrMail only where the deployment configures its url', () => {
+    const ids = (apps: Record<string, string>) => brandApps({ env: { apps } }).map((a) => a.id);
+    expect(ids({ ferrlabs: 'https://labs.test', ferrtrack: 'https://track.test' })).toEqual([
+      'ferrlabs',
+      'ferrtrack',
+    ]);
+    expect(ids({ ferrlabs: 'https://labs.test', ferrmail: '  ' })).toEqual(['ferrlabs']);
+    expect(
+      brandApps({
+        env: { apps: { ferrmail: 'https://mail.test/', storybook: 'https://sb.test' } },
+      }),
+    ).toEqual([
+      { id: 'ferrmail', label: 'FerrMail', accent: '#0ea5e9', href: 'https://mail.test' },
+      expect.objectContaining({ id: 'storybook' }),
+    ]);
+  });
+
   it('marks tools with a section and new tab', () => {
     const [storybook] = brandApps({ env: { apps: { storybook: 'https://sb.test' } } });
     expect(storybook).toMatchObject({ section: 'Tools', newTab: true });

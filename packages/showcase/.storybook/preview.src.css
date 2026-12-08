@@ -42,6 +42,9 @@
 [data-accent='teal'] {
   --color-accent: var(--color-ferrlens-teal);
 }
+[data-accent='sky'] {
+  --color-accent: var(--color-ferrmail-sky);
+}
 
 body {
   background: var(--color-paper);

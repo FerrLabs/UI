@@ -16,7 +16,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 
-export type DrawerSide = 'left' | 'right';
+export type DrawerSide = 'left' | 'right' | 'bottom';
 export type DrawerSize = 'sm' | 'md' | 'lg';
 
 const WIDTH: Record<DrawerSize, number> = {
@@ -46,7 +46,7 @@ export class DrawerComponent implements OnDestroy {
   readonly closed = output<void>();
 
   protected readonly titleId = `flr-drawer-${++drawerCounter}-title`;
-  protected readonly width = computed(() => WIDTH[this.size()]);
+  protected readonly width = computed(() => (this.side() === 'bottom' ? null : WIDTH[this.size()]));
 
   private readonly overlay = inject(Overlay);
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -70,12 +70,15 @@ export class DrawerComponent implements OnDestroy {
     const tpl = this.panelTpl();
     if (this.overlayRef || !tpl) return;
 
-    const position = this.overlay.position().global().top('0');
-    if (this.side() === 'right') position.right('0');
-    else position.left('0');
+    const position = this.overlay.position().global();
+    const side = this.side();
+    if (side === 'bottom') position.bottom('0').left('0');
+    else if (side === 'right') position.top('0').right('0');
+    else position.top('0').left('0');
 
     const overlayRef = this.overlay.create({
       positionStrategy: position,
+      width: side === 'bottom' ? '100%' : undefined,
       hasBackdrop: true,
       backdropClass: 'flr-drawer-backdrop',
       scrollStrategy: this.overlay.scrollStrategies.block(),
