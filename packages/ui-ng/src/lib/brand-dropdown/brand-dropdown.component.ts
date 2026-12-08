@@ -21,6 +21,7 @@ export type BrandDropdownAppId =
   | 'ferrgrowth'
   | 'ferrfleet'
   | 'ferrlens'
+  | 'ferrmail'
   | 'ferrlabs'
   | 'storybook';
 

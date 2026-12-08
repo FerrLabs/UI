@@ -20,7 +20,7 @@ pnpm -r --workspace-concurrency=1 build
 ## Toolbar
 
 Three globals drive the preview: a product accent (FerrLabs / FerrFlow / FerrVault /
-FerrTrack / FerrGrowth / FerrFleet / FerrLens), a light/dark toggle and a style
+FerrTrack / FerrGrowth / FerrFleet / FerrLens / FerrMail), a light/dark toggle and a style
 preset (Editorial / Precision / Soft). They are applied as `data-accent`,
 `data-theme` and `data-style` on `<html>`, the same hooks the real apps use, so a
 story renders exactly as it would in-product. Editorial removes `data-style`.

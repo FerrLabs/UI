@@ -10,6 +10,7 @@ const ACCENTS = [
   { value: 'violet', title: 'FerrGrowth' },
   { value: 'amber', title: 'FerrFleet' },
   { value: 'teal', title: 'FerrLens' },
+  { value: 'sky', title: 'FerrMail' },
 ];
 
 const preview: Preview = {
