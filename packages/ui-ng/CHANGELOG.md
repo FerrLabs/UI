@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.74.1] - 2026-12-08
+
+### Bug Fixes
+
+- fix(ui-ng): drop locale picker trigger border (#1008)
+
 ## [1.74.0] - 2026-12-08
 
 ### Features
