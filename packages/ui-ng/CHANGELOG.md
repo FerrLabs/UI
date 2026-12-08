@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.74.3] - 2026-12-08
+
+### Bug Fixes
+
+- fix(ui-ng): render sidebar icons at 20px (#1010)
+
 ## [1.74.2] - 2026-12-08
 
 ### Bug Fixes
