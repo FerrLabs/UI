@@ -19,6 +19,9 @@ import {
 import { CopyIconComponent } from '../copy-icon/copy-icon.component';
 import { mergeDescribedBy } from '../field/field-aria';
 import { SpinnerComponent } from '../spinner/spinner.component';
+import { Announcer } from '../value-box/announcer';
+import { writeClipboard } from '../value-box/clipboard';
+import { isClipped } from '../value-box/clipped';
 import {
   actionName,
   MASK_DOTS,
@@ -30,7 +33,6 @@ import {
 
 const COPIED_RESET_MS = 1600;
 const TICK_MS = 250;
-const ANNOUNCE_DELAY_MS = 100;
 const WARNING_SECONDS = 5;
 
 let nextId = 0;
@@ -44,7 +46,7 @@ let nextId = 0;
     '[attr.aria-label]': 'null',
   },
   templateUrl: './secret-field.component.html',
-  styleUrl: './secret-field.component.css',
+  styleUrls: ['../value-box/value-box.css', './secret-field.component.css'],
 })
 export class SecretFieldComponent {
   readonly value = input<string | null>(null);
@@ -65,11 +67,12 @@ export class SecretFieldComponent {
   protected readonly clipped = signal(false);
   protected readonly justCopied = signal(false);
   protected readonly copyFailed = signal(false);
-  protected readonly announcement = signal('');
   private readonly wantsReveal = signal(false);
   private readonly wantsCopy = signal(false);
 
   private readonly document = inject(DOCUMENT);
+  private readonly announcer = new Announcer();
+  protected readonly announcement = this.announcer.message;
   private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   private lastRevealed = false;
   private focused = false;
@@ -77,7 +80,6 @@ export class SecretFieldComponent {
   private deadline: number | null = null;
   private remaskTimer: ReturnType<typeof setInterval> | null = null;
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
-  private announceTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly text = computed(() => resolveSecretFieldLabels(this.labels()));
 
@@ -159,7 +161,7 @@ export class SecretFieldComponent {
       view?.removeEventListener('pagehide', onPageHide);
       this.stopRemaskTimer();
       this.stopCopiedTimer();
-      this.stopAnnounceTimer();
+      this.announcer.stop();
     });
   }
 
@@ -196,7 +198,7 @@ export class SecretFieldComponent {
   protected measure(): void {
     const control = this.control()?.nativeElement;
     if (!control) return;
-    this.clipped.set(control.scrollLeft + control.clientWidth < control.scrollWidth - 1);
+    this.clipped.set(isClipped(control));
   }
 
   private reveal(): void {
@@ -269,16 +271,7 @@ export class SecretFieldComponent {
   }
 
   private async write(value: string): Promise<void> {
-    const clipboard = this.document.defaultView?.navigator.clipboard;
-    let ok = false;
-    if (clipboard) {
-      try {
-        await clipboard.writeText(value);
-        ok = true;
-      } catch {
-        ok = false;
-      }
-    }
+    const ok = await writeClipboard(this.document, value);
     this.justCopied.set(ok);
     this.copyFailed.set(!ok);
     this.stopCopiedTimer();
@@ -289,9 +282,7 @@ export class SecretFieldComponent {
   }
 
   private announce(message: string): void {
-    this.stopAnnounceTimer();
-    this.announcement.set('');
-    this.announceTimer = setTimeout(() => this.announcement.set(message), ANNOUNCE_DELAY_MS);
+    this.announcer.announce(message);
   }
 
   private stopRemaskTimer(): void {
@@ -306,11 +297,5 @@ export class SecretFieldComponent {
     if (this.copiedTimer === null) return;
     clearTimeout(this.copiedTimer);
     this.copiedTimer = null;
-  }
-
-  private stopAnnounceTimer(): void {
-    if (this.announceTimer === null) return;
-    clearTimeout(this.announceTimer);
-    this.announceTimer = null;
   }
 }
