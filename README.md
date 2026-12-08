@@ -87,6 +87,10 @@ One product, one accent, never mixed:
 | FerrGrowth | violet `#8b5cf6`  |
 | FerrFleet  | amber `#f59e0b`   |
 | FerrLens   | teal `#14b8a6`    |
+| FerrMail   | sky `#0ea5e9`     |
+
+FerrMail is an internal tool: `brandApps()` lists it only where the deployment sets
+`window.__ENV.apps.ferrmail`, like every other entry of the app switcher.
 
 Components read `--color-accent`, so a product gets its hue by setting one token rather than by
 theming each component.

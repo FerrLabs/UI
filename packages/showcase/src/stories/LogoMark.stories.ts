@@ -10,6 +10,7 @@ const PRODUCTS = [
   'ferrgrowth',
   'ferrfleet',
   'ferrlens',
+  'ferrmail',
 ] as const;
 
 const meta: Meta<LogoMarkComponent> = {
@@ -41,6 +42,23 @@ export const EveryProduct: Story = {
           <div style="display:grid; gap:6px; justify-items:center">
             <flr-logo-mark [product]="p" [size]="40" accent="currentColor" />
             <span class="mono" style="font-size:10px; color:var(--color-fg-3)">{{ p }}</span>
+          </div>
+        }
+      </div>`,
+  }),
+};
+
+export const SmallSizes: Story = {
+  render: () => ({
+    props: { products: PRODUCTS, sizes: [16, 20, 24] },
+    template: `
+      <div style="display:grid; gap:16px">
+        @for (size of sizes; track size) {
+          <div style="display:flex; gap:24px; align-items:center">
+            <span class="mono" style="width:40px; font-size:10px; color:var(--color-fg-3)">{{ size }} px</span>
+            @for (p of products; track p) {
+              <flr-logo-mark [product]="p" [size]="size" accent="currentColor" />
+            }
           </div>
         }
       </div>`,
