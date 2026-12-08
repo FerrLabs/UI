@@ -48,6 +48,14 @@ describe('foundation theme tokens', () => {
     expect(declaration(darkBlock, token)).toBeDefined();
   });
 
+  it('keeps the light rail dark enough for its white marks and badges', () => {
+    const rail = declaration(themeBlock, '--color-app-rail') as string;
+    const hover = declaration(themeBlock, '--color-app-rail-hover') as string;
+    expect(contrast('#ffffff', rail)).toBeGreaterThanOrEqual(15);
+    expect(contrast('#ffffff', hover)).toBeGreaterThanOrEqual(12);
+    expect(luminance(hover)).toBeGreaterThan(luminance(rail));
+  });
+
   it('aliases fg and bg onto the ink and paper tokens in dark', () => {
     expect(declaration(darkBlock, '--color-fg')).toBe('var(--color-ink)');
     expect(declaration(darkBlock, '--color-fg-2')).toBe('var(--color-ink-2)');

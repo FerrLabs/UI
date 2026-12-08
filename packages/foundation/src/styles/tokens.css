@@ -69,6 +69,8 @@
   --color-app-rule-strong: rgba(30, 41, 59, 0.24);
   --color-app-nav-active: rgba(30, 41, 59, 0.06);
   --color-app-nav-hover: rgba(30, 41, 59, 0.03);
+  --color-app-rail: #101012;
+  --color-app-rail-hover: #26272c;
 
   /* Status colours. `--color-<status>` is the solid fill (a banner bar, a
    * toast background, a progress track) and keeps its value in both themes

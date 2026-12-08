@@ -1,0 +1,115 @@
+<button
+  type="button"
+  class="flr-rail-sheet__trigger"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="triggerLabel()"
+  (click)="open.set(true)"
+>
+  @if (currentItem(); as item) {
+    <ng-container *ngTemplateOutlet="visualTpl; context: { $implicit: item, size: 28 }" />
+    <span class="flr-rail-sheet__trigger-label">{{ item.label }}</span>
+    @if (badge(item); as count) {
+      <span class="flr-rail-sheet__count">{{ count }}</span>
+    }
+  } @else {
+    <span class="flr-rail-sheet__trigger-label">{{ title() }}</span>
+  }
+  <span
+    class="flr-rail-sheet__chevron"
+    aria-hidden="true"
+    [flrIconMarkup]="glyphs.chevronDown"
+  ></span>
+</button>
+
+<flr-drawer
+  side="bottom"
+  [open]="open()"
+  [title]="title()"
+  [closeLabel]="closeLabel()"
+  (closed)="open.set(false)"
+>
+  <ul class="flr-rail-sheet__list">
+    @for (item of items(); track item.id) {
+      <li>
+        <a
+          class="flr-rail-sheet__item"
+          [class.flr-rail-sheet__item--current]="item.id === current()"
+          [class.flr-rail-sheet__item--locked]="item.locked ?? false"
+          [href]="item.href"
+          [attr.aria-current]="item.id === current() ? 'page' : null"
+          [attr.target]="item.newTab ? '_blank' : null"
+          [attr.rel]="item.newTab ? 'noreferrer noopener' : null"
+          (click)="onSelect(item)"
+        >
+          <ng-container *ngTemplateOutlet="visualTpl; context: { $implicit: item, size: 36 }" />
+          <span class="flr-rail-sheet__text">
+            <span class="flr-rail-sheet__name">{{ item.label }}</span>
+            @if (item.caption) {
+              <span class="flr-rail-sheet__caption">{{ item.caption }}</span>
+            }
+            @if (item.statusLabel) {
+              <span
+                class="flr-rail-sheet__status"
+                [class.flr-rail-sheet__status--warning]="item.status === 'warning'"
+              >
+                @if (item.status === 'warning') {
+                  <span aria-hidden="true" [flrIconMarkup]="glyphs.incidents"></span>
+                }
+                {{ item.statusLabel }}
+              </span>
+            }
+            @if (item.locked) {
+              <span class="flr-rail-sheet__caption">No active subscription</span>
+            }
+          </span>
+          @if (badge(item); as count) {
+            <span class="flr-rail-sheet__badge"
+              >{{ count }}
+              @if (badgeSuffix(item); as suffix) {
+                <span class="flr-rail-sheet__sr">{{ suffix }}</span>
+              }
+            </span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+  @if (actions().length) {
+    <div class="flr-rail-sheet__actions">
+      @for (action of actions(); track action.id) {
+        <flr-button variant="ghost" size="lg" [fullWidth]="true" (pressed)="onAction(action)">
+          <span
+            class="flr-rail-sheet__action-icon"
+            aria-hidden="true"
+            [flrIconMarkup]="icon(action.icon)"
+          ></span>
+          {{ action.label }}
+        </flr-button>
+      }
+    </div>
+  }
+</flr-drawer>
+
+<ng-template #visualTpl let-item let-size="size">
+  <span
+    class="flr-rail-sheet__visual"
+    [class.flr-rail-sheet__visual--avatar]="visual(item) === 'avatar'"
+    [class.flr-rail-sheet__visual--small]="size === 28"
+    [style.background]="item.avatar?.color ?? null"
+    [style.color]="ink(item)"
+    aria-hidden="true"
+  >
+    @switch (visual(item)) {
+      @case ('avatar') {
+        {{ item.avatar?.initials }}
+      }
+      @case ('icon') {
+        <span class="flr-rail-sheet__icon" [flrIconMarkup]="icon(item.icon ?? '')"></span>
+      }
+      @default {
+        <flr-logo-mark [product]="glyph(item)" [accent]="item.accent" [size]="20" />
+      }
+    }
+  </span>
+</ng-template>

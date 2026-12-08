@@ -69,7 +69,7 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
     '(window:keydown)': 'onKeydown($event)',
   },
   template: `
-    <div class="flr-shell">
+    <div class="flr-shell" [class.flr-shell--rail-hidden-narrow]="hideRailOnNarrow()">
       <div class="flr-shell__rail" [attr.inert]="navOpen() ? '' : null">
         <ng-content select="[shell-rail]" />
       </div>
@@ -209,7 +209,8 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
       min-width: 0;
       background: var(--color-app-bg, #f8fafc);
     }
-    .flr-shell:has(.flr-shell__rail:not(:empty)) .flr-shell__surface {
+    .flr-shell:has(.flr-shell__rail:not(:empty)):not(:has(.flr-shell__switcher:not(:empty)))
+      .flr-shell__surface {
       --flr-sidebar-height: calc(100dvh - var(--flr-shell-inset, 10px));
       margin-top: var(--flr-shell-inset, 10px);
       border-top-left-radius: var(--flr-shell-radius, var(--radius-modal, 24px));
@@ -321,6 +322,20 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
       .flr-shell__nav-toggle {
         display: inline-flex;
       }
+      .flr-shell--rail-hidden-narrow .flr-shell__rail {
+        display: none;
+      }
+      .flr-shell--rail-hidden-narrow:not(:has(.flr-shell__switcher:not(:empty))) {
+        background: var(--color-app-bg, #f8fafc);
+      }
+      .flr-shell--rail-hidden-narrow:has(.flr-shell__rail):not(
+          :has(.flr-shell__switcher:not(:empty))
+        )
+        .flr-shell__surface {
+        --flr-sidebar-height: 100dvh;
+        margin-top: 0;
+        border-top-left-radius: 0;
+      }
     }
     .flr-shell__crumbs {
       font-size: 12px;
@@ -423,6 +438,7 @@ export class ShellComponent implements ShellContext {
   readonly navLabel = input('Navigation');
   readonly navOpenLabel = input('Open navigation');
   readonly navCloseLabel = input('Close navigation');
+  readonly hideRailOnNarrow = input(false);
 
   readonly collapsed = model(false);
 
