@@ -1,4 +1,5 @@
-import { DOCUMENT } from '@angular/common';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Clipboard } from '@angular/cdk/clipboard';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -16,9 +17,7 @@ import {
 
 import { CopyIconComponent } from '../copy-icon/copy-icon.component';
 import { mergeDescribedBy } from '../field/field-aria';
-import { actionName } from '../secret-field/secret-field.model';
-import { Announcer } from '../value-box/announcer';
-import { writeClipboard } from '../value-box/clipboard';
+import { actionName } from '../value-box/action-name';
 import { isClipped } from '../value-box/clipped';
 import { type CopyFieldLabels, resolveCopyFieldLabels } from './copy-field.model';
 
@@ -40,7 +39,7 @@ let nextId = 0;
 export class CopyFieldComponent {
   readonly value = input.required<string>();
   readonly ariaLabel = input.required<string>({ alias: 'aria-label' });
-  readonly inputId = input<string | null>(null, { alias: 'id' });
+  readonly id = input<string | null>(null);
   readonly labels = input<Partial<CopyFieldLabels>>({});
 
   readonly copied = output<void>();
@@ -50,9 +49,8 @@ export class CopyFieldComponent {
   protected readonly justCopied = signal(false);
   protected readonly copyFailed = signal(false);
 
-  private readonly document = inject(DOCUMENT);
-  private readonly announcer = new Announcer();
-  protected readonly announcement = this.announcer.message;
+  private readonly liveAnnouncer = inject(LiveAnnouncer);
+  private readonly clipboard = inject(Clipboard);
   private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -94,20 +92,17 @@ export class CopyFieldComponent {
       observer.observe(control);
       destroyRef.onDestroy(() => observer.disconnect());
     });
-    destroyRef.onDestroy(() => {
-      this.stopCopiedTimer();
-      this.announcer.stop();
-    });
+    destroyRef.onDestroy(() => this.stopCopiedTimer());
   }
 
-  protected async copy(): Promise<void> {
+  protected copy(): void {
     if (this.empty()) return;
-    const ok = await writeClipboard(this.document, this.value());
+    const ok = this.clipboard.copy(this.value());
     this.justCopied.set(ok);
     this.copyFailed.set(!ok);
     this.stopCopiedTimer();
     if (!ok) return;
-    this.announcer.announce(this.text().copied);
+    void this.liveAnnouncer.announce(this.text().copied, 'polite');
     this.copied.emit();
     this.copiedTimer = setTimeout(() => this.justCopied.set(false), COPIED_RESET_MS);
   }

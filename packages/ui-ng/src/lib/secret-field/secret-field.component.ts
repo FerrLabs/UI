@@ -1,3 +1,5 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
@@ -19,11 +21,9 @@ import {
 import { CopyIconComponent } from '../copy-icon/copy-icon.component';
 import { mergeDescribedBy } from '../field/field-aria';
 import { SpinnerComponent } from '../spinner/spinner.component';
-import { Announcer } from '../value-box/announcer';
-import { writeClipboard } from '../value-box/clipboard';
+import { actionName } from '../value-box/action-name';
 import { isClipped } from '../value-box/clipped';
 import {
-  actionName,
   MASK_DOTS,
   remaskSeconds,
   resolveSecretFieldLabels,
@@ -71,8 +71,8 @@ export class SecretFieldComponent {
   private readonly wantsCopy = signal(false);
 
   private readonly document = inject(DOCUMENT);
-  private readonly announcer = new Announcer();
-  protected readonly announcement = this.announcer.message;
+  private readonly liveAnnouncer = inject(LiveAnnouncer);
+  private readonly clipboard = inject(Clipboard);
   private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   private lastRevealed = false;
   private focused = false;
@@ -161,7 +161,6 @@ export class SecretFieldComponent {
       view?.removeEventListener('pagehide', onPageHide);
       this.stopRemaskTimer();
       this.stopCopiedTimer();
-      this.announcer.stop();
     });
   }
 
@@ -175,7 +174,7 @@ export class SecretFieldComponent {
     if (this.loading()) return;
     const value = this.value();
     if (value !== null) {
-      void this.write(value);
+      this.write(value);
       return;
     }
     this.wantsCopy.set(true);
@@ -256,7 +255,7 @@ export class SecretFieldComponent {
     if (value === null && (failed || this.lastRevealed)) this.hide();
     if (value !== null && this.wantsCopy()) {
       this.wantsCopy.set(false);
-      void this.write(value);
+      this.write(value);
     }
     this.syncRevealed();
   }
@@ -270,8 +269,8 @@ export class SecretFieldComponent {
     this.revealedChange.emit(revealed);
   }
 
-  private async write(value: string): Promise<void> {
-    const ok = await writeClipboard(this.document, value);
+  private write(value: string): void {
+    const ok = this.clipboard.copy(value);
     this.justCopied.set(ok);
     this.copyFailed.set(!ok);
     this.stopCopiedTimer();
@@ -282,7 +281,7 @@ export class SecretFieldComponent {
   }
 
   private announce(message: string): void {
-    this.announcer.announce(message);
+    void this.liveAnnouncer.announce(message, 'polite');
   }
 
   private stopRemaskTimer(): void {

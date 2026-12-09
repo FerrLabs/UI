@@ -1,5 +1,6 @@
 import '@angular/compiler';
-import { DOCUMENT } from '@angular/common';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Clipboard } from '@angular/cdk/clipboard';
 import type { Signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createComponent } from '../testing/component-harness';
@@ -13,29 +14,32 @@ interface Internals {
   copyName: Signal<string>;
   message: Signal<string | null>;
   describedBy: Signal<string | null>;
-  announcement: Signal<string>;
   messageId: string;
-  copy(): Promise<void>;
+  copy(): void;
   selectAll(event: Event): void;
 }
 
-const ANNOUNCE_MS = 100;
 const COPIED_RESET_MS = 1600;
 const URL = 'https://api.example.test/webhooks/sonarqube/4f9a1c77d2';
 
-function setup(inputs: Record<string, unknown> = {}, clipboard: unknown = undefined) {
-  const writeText = vi.fn().mockResolvedValue(undefined);
-  const document = {
-    defaultView: { navigator: { clipboard: clipboard === undefined ? { writeText } : clipboard } },
-  };
+function setup(
+  inputs: Record<string, unknown> = {},
+  clipboardCopy = vi.fn().mockReturnValue(true),
+) {
+  const announce = vi.fn();
   const component = createComponent(
     CopyFieldComponent,
     { value: URL, ariaLabel: 'Webhook URL', labels: {}, ...inputs },
-    { providers: [{ provide: DOCUMENT, useValue: document }] },
+    {
+      providers: [
+        { provide: LiveAnnouncer, useValue: { announce } },
+        { provide: Clipboard, useValue: { copy: clipboardCopy } },
+      ],
+    },
   );
   const copied = vi.fn();
   component.copied.subscribe(copied);
-  return { internals: component as unknown as Internals, writeText, copied };
+  return { internals: component as unknown as Internals, clipboardCopy, announce, copied };
 }
 
 beforeEach(() => {
@@ -85,107 +89,90 @@ describe('CopyFieldComponent naming', () => {
 });
 
 describe('CopyFieldComponent copy', () => {
-  it('copies the value, reports it once and confirms for a moment', async () => {
-    const { internals, writeText, copied } = setup();
-    await internals.copy();
-    expect(writeText).toHaveBeenCalledWith(URL);
+  it('copies the value, reports it once and confirms for a moment', () => {
+    const { internals, clipboardCopy, announce, copied } = setup();
+    internals.copy();
+    expect(clipboardCopy).toHaveBeenCalledWith(URL);
     expect(internals.justCopied()).toBe(true);
     expect(copied).toHaveBeenCalledTimes(1);
-    expect(internals.announcement()).toBe('');
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
-    vi.advanceTimersByTime(COPIED_RESET_MS - ANNOUNCE_MS - 1);
+    expect(announce.mock.calls).toEqual([['Copied to clipboard.', 'polite']]);
+    vi.advanceTimersByTime(COPIED_RESET_MS - 1);
     expect(internals.justCopied()).toBe(true);
     vi.advanceTimersByTime(1);
     expect(internals.justCopied()).toBe(false);
   });
 
-  it('restarts the confirmation when copied again before it ends', async () => {
-    const { internals, copied } = setup();
-    await internals.copy();
+  it('restarts the confirmation when copied again before it ends', () => {
+    const { internals, announce, copied } = setup();
+    internals.copy();
     vi.advanceTimersByTime(1000);
-    await internals.copy();
+    internals.copy();
     vi.advanceTimersByTime(COPIED_RESET_MS - 1);
     expect(internals.justCopied()).toBe(true);
     vi.advanceTimersByTime(1);
     expect(internals.justCopied()).toBe(false);
     expect(copied).toHaveBeenCalledTimes(2);
+    expect(announce).toHaveBeenCalledTimes(2);
   });
 
-  it('empties the live region before each confirmation so a repeat is announced', async () => {
-    const { internals } = setup();
-    await internals.copy();
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
-    await internals.copy();
-    expect(internals.announcement()).toBe('');
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
+  it('announces the translated confirmation', () => {
+    const { internals, announce } = setup({ labels: { copied: 'Copié.' } });
+    internals.copy();
+    expect(announce).toHaveBeenLastCalledWith('Copié.', 'polite');
   });
 
-  it('announces the translated confirmation', async () => {
-    const { internals } = setup({ labels: { copied: 'Copié.' } });
-    await internals.copy();
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copié.');
-  });
-
-  it('copies nothing and confirms nothing while the value is empty', async () => {
-    const { internals, writeText, copied } = setup({ value: '' });
+  it('copies nothing and confirms nothing while the value is empty', () => {
+    const { internals, clipboardCopy, announce, copied } = setup({ value: '' });
     expect(internals.empty()).toBe(true);
-    await internals.copy();
-    expect(writeText).not.toHaveBeenCalled();
+    internals.copy();
+    expect(clipboardCopy).not.toHaveBeenCalled();
     expect(copied).not.toHaveBeenCalled();
+    expect(announce).not.toHaveBeenCalled();
     expect(internals.justCopied()).toBe(false);
     expect(internals.message()).toBeNull();
   });
 });
 
 describe('CopyFieldComponent copy failure', () => {
-  it('says how to copy by hand when the clipboard refuses, and confirms nothing', async () => {
-    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
-    const { internals, copied } = setup({}, { writeText });
-    await internals.copy();
+  it('says how to copy by hand when the copy is refused, and confirms nothing', () => {
+    const { internals, announce, copied } = setup({}, vi.fn().mockReturnValue(false));
+    internals.copy();
     expect(internals.justCopied()).toBe(false);
     expect(copied).not.toHaveBeenCalled();
+    expect(announce).not.toHaveBeenCalled();
     expect(internals.message()).toBe(DEFAULT_COPY_FIELD_LABELS.copyFailed);
     expect(internals.describedBy()).toBe(internals.messageId);
     vi.advanceTimersByTime(60_000);
-    expect(internals.announcement()).toBe('');
     expect(internals.message()).toBe(DEFAULT_COPY_FIELD_LABELS.copyFailed);
   });
 
-  it('fails the same way without a clipboard', async () => {
-    const { internals, copied } = setup({ labels: { copyFailed: 'Copie impossible.' } }, null);
-    await internals.copy();
-    expect(copied).not.toHaveBeenCalled();
+  it('uses the translated failure message', () => {
+    const { internals } = setup(
+      { labels: { copyFailed: 'Copie impossible.' } },
+      vi.fn().mockReturnValue(false),
+    );
+    internals.copy();
     expect(internals.message()).toBe('Copie impossible.');
   });
 
-  it('drops the message on the next success', async () => {
-    const writeText = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('denied'))
-      .mockResolvedValue(undefined);
-    const { internals, copied } = setup({}, { writeText });
-    await internals.copy();
+  it('drops the message on the next success', () => {
+    const clipboardCopy = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const { internals, copied } = setup({}, clipboardCopy);
+    internals.copy();
     expect(internals.message()).not.toBeNull();
-    await internals.copy();
+    internals.copy();
     expect(internals.message()).toBeNull();
     expect(internals.describedBy()).toBeNull();
     expect(internals.justCopied()).toBe(true);
     expect(copied).toHaveBeenCalledTimes(1);
   });
 
-  it('withdraws a running confirmation when the next copy fails', async () => {
-    const writeText = vi
-      .fn()
-      .mockResolvedValueOnce(undefined)
-      .mockRejectedValue(new Error('denied'));
-    const { internals } = setup({}, { writeText });
-    await internals.copy();
+  it('withdraws a running confirmation when the next copy fails', () => {
+    const clipboardCopy = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+    const { internals } = setup({}, clipboardCopy);
+    internals.copy();
     expect(internals.justCopied()).toBe(true);
-    await internals.copy();
+    internals.copy();
     expect(internals.justCopied()).toBe(false);
     expect(internals.message()).toBe(DEFAULT_COPY_FIELD_LABELS.copyFailed);
   });

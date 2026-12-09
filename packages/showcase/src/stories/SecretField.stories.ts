@@ -14,8 +14,11 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-function stubClipboard(writeText: (text: string) => Promise<void>): void {
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+function stubCopy(copy: (text: string) => boolean): void {
+  Object.defineProperty(document, 'execCommand', {
+    value: () => copy((document.activeElement as HTMLTextAreaElement).value),
+    configurable: true,
+  });
 }
 
 const FIELD = `
@@ -32,7 +35,7 @@ const FIELD = `
   </div>`;
 
 function status(canvasElement: HTMLElement): HTMLElement {
-  return within(canvasElement).getByRole('status');
+  return canvasElement.ownerDocument.querySelector('.cdk-live-announcer-element') as HTMLElement;
 }
 
 function visibleFace(button: HTMLElement): string {
@@ -60,7 +63,7 @@ export const Masked: Story = {
     await expect(canvas.getByRole('button', { name: 'Copy Webhook secret' })).toBeVisible();
     const mask = canvasElement.querySelector<HTMLElement>('.flr-secret__mask');
     await expect(mask?.textContent?.trim()).not.toBe('');
-    const box = canvasElement.querySelector<HTMLElement>('.flr-secret__box');
+    const box = canvasElement.querySelector<HTMLElement>('.flr-value-box');
     const controlHeight = Number.parseFloat(
       getComputedStyle(canvasElement).getPropertyValue('--control-height'),
     );
@@ -186,8 +189,9 @@ export const CopyFeedback: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const written: string[] = [];
-    stubClipboard(async (text) => {
+    stubCopy((text) => {
       written.push(text);
+      return true;
     });
     const copy = canvas.getByRole('button', { name: 'Copy Webhook secret' });
     const region = status(canvasElement);
@@ -212,7 +216,7 @@ export const CopyFailed: Story = {
   render: () => ({ props: props(), template: FIELD }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    stubClipboard(() => Promise.reject(new Error('denied')));
+    stubCopy(() => false);
     await userEvent.click(canvas.getByRole('button', { name: 'Copy Webhook secret' }));
     const alert = await canvas.findByRole('alert');
     await expect(alert).toHaveTextContent(
@@ -310,8 +314,9 @@ export const CopyOnDemand: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const written: string[] = [];
-    stubClipboard(async (text) => {
+    stubCopy((text) => {
       written.push(text);
+      return true;
     });
     const toggle = canvas.getByRole('button', { name: 'Show Webhook secret' });
     const copy = canvas.getByRole('button', { name: 'Copy Webhook secret' });
@@ -337,7 +342,7 @@ export const Narrow: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Show Webhook secret' }));
     const value = canvas.getByRole<HTMLInputElement>('textbox', { name: 'Webhook secret' });
     await expect(value.scrollWidth).toBeGreaterThan(value.clientWidth);
-    await waitFor(() => expect(value).toHaveClass('flr-secret__input--clipped'));
+    await waitFor(() => expect(value).toHaveClass('flr-value-box__input--clipped'));
     await expect(getComputedStyle(value).maskImage).toContain('linear-gradient');
     const page = canvasElement.ownerDocument.documentElement;
     await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);

@@ -17,8 +17,11 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-function stubClipboard(writeText: (text: string) => Promise<void>): void {
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+function stubCopy(copy: (text: string) => boolean): void {
+  Object.defineProperty(document, 'execCommand', {
+    value: () => copy((document.activeElement as HTMLTextAreaElement).value),
+    configurable: true,
+  });
 }
 
 const FIELD = `
@@ -57,11 +60,12 @@ export const CopyFeedback: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const written: string[] = [];
-    stubClipboard(async (text) => {
+    stubCopy((text) => {
       written.push(text);
+      return true;
     });
     const copy = canvas.getByRole('button', { name: 'Copy Webhook URL' });
-    const region = canvas.getByRole('status');
+    const region = canvasElement.ownerDocument.querySelector('.cdk-live-announcer-element');
     await userEvent.click(copy);
     await waitFor(() => expect(region).toHaveTextContent('Copied to clipboard.'));
     await expect(written).toEqual([URL]);
@@ -79,7 +83,7 @@ export const CopyFailed: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     let refuse = true;
-    stubClipboard(() => (refuse ? Promise.reject(new Error('denied')) : Promise.resolve()));
+    stubCopy(() => !refuse);
     const copy = canvas.getByRole('button', { name: 'Copy Webhook URL' });
     await userEvent.click(copy);
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
@@ -104,8 +108,9 @@ export const Empty: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const written: string[] = [];
-    stubClipboard(async (text) => {
+    stubCopy((text) => {
       written.push(text);
+      return true;
     });
     const copy = canvas.getByRole('button', { name: 'Copy Webhook URL' });
     await expect(copy).toHaveAttribute('aria-disabled', 'true');
