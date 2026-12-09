@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.75.0] - 2026-12-09
+
+### Features
+
+- feat(ui-ng): add server search, paging and unavailable options to multi-select (#1015)
+
 ## [1.74.3] - 2026-12-08
 
 ### Bug Fixes
