@@ -18,6 +18,8 @@ export type { DividerOrientation } from './lib/divider/divider.component';
 export { ContainerComponent } from './lib/container/container.component';
 export type { ContainerSize, ContainerPadding } from './lib/container/container.component';
 
+export { CopyFieldComponent } from './lib/copy-field/copy-field.component';
+export type { CopyFieldLabels } from './lib/copy-field/copy-field.model';
 export { CopyIconComponent } from './lib/copy-icon/copy-icon.component';
 export { SpinnerComponent } from './lib/spinner/spinner.component';
 export type { SpinnerSize, SpinnerColor } from './lib/spinner/spinner.component';

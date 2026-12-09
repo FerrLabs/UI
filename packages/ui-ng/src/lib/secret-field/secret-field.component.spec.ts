@@ -1,11 +1,13 @@
 import '@angular/compiler';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { DOCUMENT } from '@angular/common';
 import type { Signal, WritableSignal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createComponent, flushEffects } from '../testing/component-harness';
 import { SecretFieldComponent } from './secret-field.component';
+import { actionName } from '../value-box/action-name';
 import {
-  actionName,
   DEFAULT_SECRET_FIELD_LABELS,
   MASK_DOTS,
   remaskSeconds,
@@ -30,7 +32,6 @@ interface Internals {
   copyName: Signal<string>;
   message: Signal<string | null>;
   describedBy: Signal<string | null>;
-  announcement: Signal<string>;
   maskedId: string;
   keptId: string;
   messageId: string;
@@ -64,11 +65,7 @@ class FakeTarget {
   }
 }
 
-class FakeWindow extends FakeTarget {
-  constructor(readonly navigator: { clipboard: unknown }) {
-    super();
-  }
-}
+class FakeWindow extends FakeTarget {}
 
 class FakeDocument extends FakeTarget {
   visibilityState: 'visible' | 'hidden' = 'visible';
@@ -83,8 +80,6 @@ class FakeDocument extends FakeTarget {
   }
 }
 
-const ANNOUNCE_MS = 100;
-
 function focusEvent() {
   const select = vi.fn();
   return { event: { target: { select } } as unknown as Event, select };
@@ -92,14 +87,23 @@ function focusEvent() {
 
 const SECRET = 'whsec_4f9a1c77d2';
 
-function setup(inputs: Record<string, unknown> = {}, clipboard: unknown = undefined) {
-  const writeText = vi.fn().mockResolvedValue(undefined);
-  const view = new FakeWindow({ clipboard: clipboard === undefined ? { writeText } : clipboard });
+function setup(
+  inputs: Record<string, unknown> = {},
+  clipboardCopy = vi.fn().mockReturnValue(true),
+) {
+  const announce = vi.fn();
+  const view = new FakeWindow();
   const document = new FakeDocument(view);
   const component = createComponent(
     SecretFieldComponent,
     { value: SECRET, error: null, ariaLabel: 'Webhook secret', ...inputs },
-    { providers: [{ provide: DOCUMENT, useValue: document }] },
+    {
+      providers: [
+        { provide: DOCUMENT, useValue: document },
+        { provide: LiveAnnouncer, useValue: { announce } },
+        { provide: Clipboard, useValue: { copy: clipboardCopy } },
+      ],
+    },
   );
   const requested = vi.fn();
   const revealedChange = vi.fn();
@@ -112,7 +116,8 @@ function setup(inputs: Record<string, unknown> = {}, clipboard: unknown = undefi
     internals: component as unknown as Internals,
     document,
     view,
-    writeText,
+    clipboardCopy,
+    announce,
     requested,
     revealedChange,
     copied,
@@ -213,15 +218,13 @@ describe('SecretFieldComponent masking', () => {
   });
 
   it('reports each change once and announces it', () => {
-    const { internals, revealedChange } = setup();
+    const { internals, revealedChange, announce } = setup();
     internals.toggle();
     expect(revealedChange.mock.calls).toEqual([[true]]);
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Shown. Hides again in 30 seconds.');
+    expect(announce).toHaveBeenLastCalledWith('Shown. Hides again in 30 seconds.', 'polite');
     internals.toggle();
     expect(revealedChange.mock.calls).toEqual([[true], [false]]);
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Hidden.');
+    expect(announce).toHaveBeenLastCalledWith('Hidden.', 'polite');
   });
 
   it('selects the whole value on focus only while shown', () => {
@@ -246,7 +249,7 @@ describe('SecretFieldComponent masking', () => {
 
 describe('SecretFieldComponent auto-remask', () => {
   it('counts down and masks again when the delay runs out', () => {
-    const { internals, revealedChange } = setup({ revealSeconds: 3 });
+    const { internals, revealedChange, announce } = setup({ revealSeconds: 3 });
     internals.toggle();
     expect(internals.remaining()).toBe(3);
     vi.advanceTimersByTime(2000);
@@ -257,8 +260,7 @@ describe('SecretFieldComponent auto-remask', () => {
     expect(internals.shownValue()).toBe('');
     expect(internals.remaining()).toBe(0);
     expect(revealedChange).toHaveBeenLastCalledWith(false);
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Hidden.');
+    expect(announce).toHaveBeenLastCalledWith('Hidden.', 'polite');
   });
 
   it('masks at the wall-clock deadline even when the timer was throttled', () => {
@@ -277,30 +279,30 @@ describe('SecretFieldComponent auto-remask', () => {
   });
 
   it('says once that it is about to hide', () => {
-    const { internals } = setup({ revealSeconds: 8 });
+    const { internals, announce } = setup({ revealSeconds: 8 });
     internals.toggle();
     vi.advanceTimersByTime(2900);
-    expect(internals.announcement()).toBe('Shown. Hides again in 8 seconds.');
-    vi.advanceTimersByTime(100 + ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Hides in 5 seconds.');
+    expect(announce).toHaveBeenLastCalledWith('Shown. Hides again in 8 seconds.', 'polite');
+    vi.advanceTimersByTime(100);
+    expect(announce).toHaveBeenLastCalledWith('Hides in 5 seconds.', 'polite');
     vi.advanceTimersByTime(2000);
-    expect(internals.announcement()).toBe('Hides in 5 seconds.');
+    expect(announce).toHaveBeenLastCalledWith('Hides in 5 seconds.', 'polite');
     expect(internals.remaining()).toBe(3);
   });
 
   it('still warns with the default text when the warning label is passed as undefined', () => {
-    const { internals } = setup({ revealSeconds: 8, labels: { hidesSoon: undefined } });
+    const { internals, announce } = setup({ revealSeconds: 8, labels: { hidesSoon: undefined } });
     internals.toggle();
-    expect(() => vi.advanceTimersByTime(3000 + ANNOUNCE_MS)).not.toThrow();
-    expect(internals.announcement()).toBe('Hides in 5 seconds.');
+    expect(() => vi.advanceTimersByTime(3000)).not.toThrow();
+    expect(announce).toHaveBeenLastCalledWith('Hides in 5 seconds.', 'polite');
     expect(internals.revealed()).toBe(true);
   });
 
   it('gives no warning when the whole delay is shorter than the warning', () => {
-    const { internals } = setup({ revealSeconds: 3 });
+    const { internals, announce } = setup({ revealSeconds: 3 });
     internals.toggle();
     vi.advanceTimersByTime(2500);
-    expect(internals.announcement()).toBe('Shown. Hides again in 3 seconds.');
+    expect(announce).toHaveBeenLastCalledWith('Shown. Hides again in 3 seconds.', 'polite');
   });
 
   it('restarts the delay on each reveal and stops it when hidden by hand', () => {
@@ -319,11 +321,10 @@ describe('SecretFieldComponent auto-remask', () => {
   });
 
   it('stays shown when the delay is zero', () => {
-    const { internals } = setup({ revealSeconds: 0 });
+    const { internals, announce } = setup({ revealSeconds: 0 });
     internals.toggle();
     expect(internals.remaining()).toBe(0);
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Shown.');
+    expect(announce).toHaveBeenLastCalledWith('Shown.', 'polite');
     vi.advanceTimersByTime(600_000);
     expect(internals.revealed()).toBe(true);
   });
@@ -423,36 +424,33 @@ describe('SecretFieldComponent when the page is hidden', () => {
 
 describe('SecretFieldComponent copy', () => {
   it('copies the real value without showing it and confirms for a moment', async () => {
-    const { internals, writeText, copied } = setup();
+    const { internals, clipboardCopy, copied, announce } = setup();
     internals.copy();
     await vi.advanceTimersByTimeAsync(0);
-    expect(writeText).toHaveBeenCalledWith(SECRET);
+    expect(clipboardCopy).toHaveBeenCalledWith(SECRET);
     expect(internals.revealed()).toBe(false);
     expect(internals.justCopied()).toBe(true);
     expect(copied).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
-    await vi.advanceTimersByTimeAsync(1599 - ANNOUNCE_MS);
+    expect(announce).toHaveBeenLastCalledWith('Copied to clipboard.', 'polite');
+    await vi.advanceTimersByTimeAsync(1599);
     expect(internals.justCopied()).toBe(true);
     await vi.advanceTimersByTimeAsync(1);
     expect(internals.justCopied()).toBe(false);
   });
 
-  it('empties the live region before each confirmation so a repeat is announced', async () => {
-    const { internals } = setup();
+  it('announces every copy so a repeat is read out again', () => {
+    const { internals, announce } = setup();
     internals.copy();
-    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
     internals.copy();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(internals.announcement()).toBe('');
-    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Copied to clipboard.');
+    expect(announce.mock.calls).toEqual([
+      ['Copied to clipboard.', 'polite'],
+      ['Copied to clipboard.', 'polite'],
+    ]);
   });
 
   it('keeps the value hidden when the clipboard refuses and says how to copy it by hand', async () => {
-    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
-    const { internals, copied, revealedChange } = setup({}, { writeText });
+    const clipboardCopy = vi.fn().mockReturnValue(false);
+    const { internals, copied, revealedChange } = setup({}, clipboardCopy);
     internals.copy();
     await vi.advanceTimersByTimeAsync(0);
     expect(internals.justCopied()).toBe(false);
@@ -469,7 +467,7 @@ describe('SecretFieldComponent copy', () => {
   });
 
   it('drops the failure message once the value is shown', async () => {
-    const { internals } = setup({}, null);
+    const { internals } = setup({}, vi.fn().mockReturnValue(false));
     internals.copy();
     await vi.advanceTimersByTimeAsync(0);
     expect(internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
@@ -480,7 +478,7 @@ describe('SecretFieldComponent copy', () => {
   });
 
   it('keeps counting down after a copy fails on a shown value, then drops the message with it', async () => {
-    const { internals } = setup({ revealSeconds: 3 }, null);
+    const { internals } = setup({ revealSeconds: 3 }, vi.fn().mockReturnValue(false));
     internals.toggle();
     await vi.advanceTimersByTimeAsync(1000);
     internals.copy();
@@ -494,16 +492,13 @@ describe('SecretFieldComponent copy', () => {
   });
 
   it('fails the same way without a clipboard and clears the message on the next success', async () => {
-    const missing = setup({}, null);
+    const missing = setup({}, vi.fn().mockReturnValue(false));
     missing.internals.copy();
     await vi.advanceTimersByTimeAsync(0);
     expect(missing.internals.message()).toBe(DEFAULT_SECRET_FIELD_LABELS.copyFailed);
 
-    const writeText = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('denied'))
-      .mockResolvedValue(undefined);
-    const { internals } = setup({}, { writeText });
+    const clipboardCopy = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const { internals } = setup({}, clipboardCopy);
     internals.copy();
     await vi.advanceTimersByTimeAsync(0);
     internals.copy();
@@ -515,15 +510,14 @@ describe('SecretFieldComponent copy', () => {
 
 describe('SecretFieldComponent value loaded on demand', () => {
   it('asks for the value on Show, waits, then shows it', () => {
-    const { component, internals, requested, revealedChange } = setup({ value: null });
+    const { component, internals, requested, revealedChange, announce } = setup({ value: null });
     internals.toggle();
     expect(requested).toHaveBeenCalledTimes(1);
     expect(internals.loading()).toBe(true);
     expect(internals.revealLoading()).toBe(true);
     expect(internals.copyLoading()).toBe(false);
     expect(internals.toggleName()).toBe('Show Webhook secret');
-    vi.advanceTimersByTime(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Loading…');
+    expect(announce).toHaveBeenLastCalledWith('Loading…', 'polite');
     expect(internals.revealed()).toBe(false);
     expect(revealedChange).not.toHaveBeenCalled();
     internals.toggle();
@@ -537,31 +531,30 @@ describe('SecretFieldComponent value loaded on demand', () => {
   });
 
   it('asks for the value on Copy and copies it when it arrives, still masked', async () => {
-    const { component, internals, requested, writeText } = setup({ value: null });
+    const { component, internals, requested, clipboardCopy, announce } = setup({ value: null });
     internals.copy();
     expect(requested).toHaveBeenCalledTimes(1);
-    expect(writeText).not.toHaveBeenCalled();
+    expect(clipboardCopy).not.toHaveBeenCalled();
     expect(internals.copyLoading()).toBe(true);
     expect(internals.revealLoading()).toBe(false);
-    await vi.advanceTimersByTimeAsync(ANNOUNCE_MS);
-    expect(internals.announcement()).toBe('Loading…');
+    expect(announce).toHaveBeenLastCalledWith('Loading…', 'polite');
     internals.value.set(SECRET);
     flushEffects(component);
     await vi.advanceTimersByTimeAsync(0);
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText).toHaveBeenCalledWith(SECRET);
+    expect(clipboardCopy).toHaveBeenCalledTimes(1);
+    expect(clipboardCopy).toHaveBeenCalledWith(SECRET);
     expect(internals.revealed()).toBe(false);
     expect(internals.loading()).toBe(false);
   });
 
   it('stays masked when the copy of a fetched value is refused', async () => {
-    const writeText = vi.fn().mockRejectedValue(new Error('too late'));
-    const { component, internals, revealedChange, copied } = setup({ value: null }, { writeText });
+    const clipboardCopy = vi.fn().mockReturnValue(false);
+    const { component, internals, revealedChange, copied } = setup({ value: null }, clipboardCopy);
     internals.copy();
     internals.value.set(SECRET);
     flushEffects(component);
     await vi.advanceTimersByTimeAsync(0);
-    expect(writeText).toHaveBeenCalledWith(SECRET);
+    expect(clipboardCopy).toHaveBeenCalledWith(SECRET);
     expect(internals.shownValue()).toBe('');
     expect(revealedChange).not.toHaveBeenCalled();
     expect(copied).not.toHaveBeenCalled();

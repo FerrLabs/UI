@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.flr-copy-field__btn[aria-disabled='true'] {
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
