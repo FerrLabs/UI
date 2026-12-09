@@ -10,7 +10,9 @@ import {
   signal,
   viewChild,
   viewChildren,
+  ViewEncapsulation,
 } from '@angular/core';
+import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { deprecatedInput } from '../deprecation/warn-deprecated';
@@ -18,6 +20,10 @@ import { SiteCardComponent } from '../site-card/site-card.component';
 import { IconPlayDirective } from '../icon/icon-play.directive';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { SHELL_CONTEXT } from '../shell/shell-context';
+import { enterPanelOnTab, leavePanelOnTab } from '../overlay/panel-tab';
+
+const COMPACT_PANEL_WIDTH = 280;
+const CARD_INSET = 12;
 
 export interface ProjectSwitcherItem {
   readonly id: string;
@@ -37,12 +43,13 @@ export interface ProjectSwitcherPlaceholder {
 @Component({
   selector: 'flr-project-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SiteCardComponent, IconPlayDirective, IconMarkupDirective],
+  encapsulation: ViewEncapsulation.None,
+  styleUrls: ['../overlay/cdk-overlay.css'],
+  imports: [SiteCardComponent, IconPlayDirective, IconMarkupDirective, OverlayModule],
   host: {
     '(document:mousedown)': 'onDocumentDown($event)',
     '(document:keydown.escape)': 'close()',
     '(focusout)': 'onFocusOut($event)',
-    '(window:resize)': 'measure()',
     '[attr.title]': 'null',
     '[class.flr-ps--brand]': "variant() === 'brand'",
     '[class.flr-ps--compact]': 'compact()',
@@ -56,6 +63,7 @@ export interface ProjectSwitcherPlaceholder {
         [attr.aria-expanded]="open()"
         [attr.aria-label]="compact() ? displayedLabel() : null"
         (click)="toggle()"
+        (keydown)="onTriggerKeydown($event)"
       >
         @if (displayedIcon()) {
           <span class="flr-ps__trigger-icon">
@@ -81,7 +89,11 @@ export interface ProjectSwitcherPlaceholder {
         ></span>
       </button>
     } @else {
-      <flr-site-card [label]="displayedLabel()" (select)="toggle()">
+      <flr-site-card
+        [label]="displayedLabel()"
+        (select)="toggle()"
+        (keydown)="onTriggerKeydown($event)"
+      >
         @if (displayedIcon()) {
           <span site-card-icon class="flr-ps__trigger-icon">
             @if (isIcon(displayedIcon())) {
@@ -100,14 +112,27 @@ export interface ProjectSwitcherPlaceholder {
       </flr-site-card>
     }
 
-    @if (open()) {
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="origin"
+      [cdkConnectedOverlayOpen]="open()"
+      [cdkConnectedOverlayPositions]="positions()"
+      [cdkConnectedOverlayFlexibleDimensions]="true"
+      [cdkConnectedOverlayViewportMargin]="8"
+      [cdkConnectedOverlayDisableClose]="true"
+      (detach)="close()"
+    >
       <div
         #panel
         class="flr-ps__panel"
         role="group"
         animate.leave="flr-ps__panel--leaving"
+        [class.flr-ps__panel--brand]="variant() === 'brand'"
+        [class.flr-ps__panel--compact]="compact()"
+        [style.width.px]="panelWidth()"
         [attr.aria-label]="title()"
-        [style.--flr-ps-avail]="avail()"
+        (keydown)="onPanelKeydown($event)"
+        (focusout)="onFocusOut($event)"
       >
         @if (items().length > 0) {
           <div class="flr-ps__search-wrap">
@@ -193,14 +218,14 @@ export interface ProjectSwitcherPlaceholder {
           }
         }
       </div>
-    }
+    </ng-template>
   `,
   styles: `
-    :host {
+    flr-project-switcher {
       display: block;
       position: relative;
     }
-    :host(.flr-ps--brand) {
+    flr-project-switcher.flr-ps--brand {
       display: flex;
       flex: 1;
       min-width: 0;
@@ -272,43 +297,38 @@ export interface ProjectSwitcherPlaceholder {
       opacity: 0.7;
       color: var(--color-ink-3, #64748b);
     }
-    :host(.flr-ps--brand) .flr-ps__panel {
-      left: 0;
-      right: 0;
-      top: 100%;
+    .flr-ps__panel.flr-ps__panel--brand {
+      margin-top: 0;
       border-radius: 0 0 var(--radius-card, 16px) var(--radius-card, 16px);
       corner-shape: var(--corner-shape, round);
     }
-    :host(.flr-ps--compact) .flr-ps__brand {
+    flr-project-switcher.flr-ps--compact .flr-ps__brand {
       gap: 0;
       padding: 8px;
     }
-    :host(.flr-ps--compact) .flr-ps__brand-text {
+    flr-project-switcher.flr-ps--compact .flr-ps__brand-text {
       flex-grow: 0;
       opacity: 0;
     }
-    :host(.flr-ps--compact) .flr-ps__brand-chev {
+    flr-project-switcher.flr-ps--compact .flr-ps__brand-chev {
       max-width: 0;
       opacity: 0;
     }
-    :host(.flr-ps--compact) .flr-ps__brand:hover {
+    flr-project-switcher.flr-ps--compact .flr-ps__brand:hover {
       background: transparent;
     }
-    :host(.flr-ps--compact) .flr-ps__monogram {
+    flr-project-switcher.flr-ps--compact .flr-ps__monogram {
       width: var(--flr-ps-compact-size, 48px);
       margin-right: 0;
       border-radius: var(--radius-modal, 24px);
       corner-shape: var(--corner-shape, round);
       opacity: 1;
     }
-    :host(.flr-ps--compact) .flr-ps__brand:hover .flr-ps__monogram {
+    flr-project-switcher.flr-ps--compact .flr-ps__brand:hover .flr-ps__monogram {
       background: var(--color-app-nav-active, rgba(30, 41, 59, 0.06));
     }
-    :host(.flr-ps--compact) .flr-ps__panel {
-      left: calc(100% + 10px);
-      right: auto;
-      top: 8px;
-      width: 280px;
+    .flr-ps__panel.flr-ps__panel--compact {
+      margin: 8px 0 0 10px;
       border-radius: var(--radius-modal, 24px);
       corner-shape: var(--corner-shape, round);
     }
@@ -345,17 +365,17 @@ export interface ProjectSwitcherPlaceholder {
     .flr-ps__brand .flr-ps__trigger-icon {
       margin-inline: auto;
     }
-    .flr-ps__trigger-icon ::ng-deep svg:not([width]),
-    .flr-ps__item-icon ::ng-deep svg:not([width]) {
+    .flr-ps__trigger-icon svg:not([width]),
+    .flr-ps__item-icon svg:not([width]) {
       width: 18px;
       height: 18px;
       display: block;
     }
     .flr-ps__panel {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 12px;
-      right: 12px;
+      flex: none;
+      box-sizing: border-box;
+      max-width: 100%;
+      margin-top: 4px;
       background: var(--color-card, #fff);
       border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
       border-radius: var(--radius-modal, 24px);
@@ -365,11 +385,10 @@ export interface ProjectSwitcherPlaceholder {
         0 8px 24px color-mix(in srgb, var(--color-shadow, #0f172a) 14%, transparent)
       );
       padding: 6px;
-      z-index: 60;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      max-height: min(var(--flr-ps-avail, 360px), 480px);
+      max-height: 480px;
       animation: flr-ps-in 140ms ease-out;
     }
     .flr-ps__panel--leaving {
@@ -396,6 +415,7 @@ export interface ProjectSwitcherPlaceholder {
       }
     }
     .flr-ps__search-wrap {
+      flex: none;
       padding: 0 6px 6px;
     }
     .flr-ps__search {
@@ -490,11 +510,13 @@ export interface ProjectSwitcherPlaceholder {
       color: var(--color-ink-3, #64748b);
     }
     .flr-ps__sep {
+      flex: none;
       height: 1px;
       background: var(--color-rule, rgba(30, 41, 59, 0.1));
       margin: 4px -6px;
     }
     .flr-ps__footer-btn {
+      flex: none;
       width: 100%;
       padding: 8px 10px;
       display: flex;
@@ -533,11 +555,13 @@ export interface ProjectSwitcherPlaceholder {
   `,
 })
 export class ProjectSwitcherComponent {
-  private readonly hostEl = inject(ElementRef<HTMLElement>);
+  private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly origin = this.hostEl;
   protected readonly glyphs = GLYPHS_16;
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly originWidth = signal(0);
   private readonly rows = viewChildren<ElementRef<HTMLButtonElement>>('row');
 
   readonly current = input<ProjectSwitcherItem | null>(null);
@@ -564,7 +588,6 @@ export class ProjectSwitcherComponent {
   protected readonly open = signal(false);
   protected readonly query = signal('');
   protected readonly highlight = signal(0);
-  protected readonly avail = signal<string | null>(null);
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -588,6 +611,22 @@ export class ProjectSwitcherComponent {
     () => this.variant() === 'brand' && (this.shell?.collapsed() ?? false),
   );
 
+  protected readonly panelWidth = computed(() => {
+    if (this.compact()) return COMPACT_PANEL_WIDTH;
+    const width = this.originWidth();
+    return this.variant() === 'brand' ? width : Math.max(width - 2 * CARD_INSET, 0);
+  });
+
+  protected readonly positions = computed<ConnectedPosition[]>(() => {
+    if (this.compact()) {
+      return [{ originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' }];
+    }
+    const inset = this.variant() === 'brand' ? 0 : CARD_INSET;
+    return [
+      { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetX: inset },
+    ];
+  });
+
   protected readonly monogram = computed(
     () => Array.from(this.displayedLabel().trim())[0]?.toLocaleUpperCase() ?? '',
   );
@@ -606,7 +645,6 @@ export class ProjectSwitcherComponent {
       if (!this.open()) return;
       const el = this.searchInput()?.nativeElement;
       setTimeout(() => {
-        this.measure();
         if (el && !this.coarsePointer()) el.focus();
       }, 0);
     });
@@ -617,18 +655,27 @@ export class ProjectSwitcherComponent {
     return win?.matchMedia?.('(pointer: coarse)').matches ?? false;
   }
 
-  protected measure(): void {
-    const panel = this.panel()?.nativeElement;
-    const win = panel?.ownerDocument.defaultView;
-    if (!panel || !win) return;
-    const room = win.innerHeight - panel.getBoundingClientRect().top - 8;
-    this.avail.set(`${Math.max(Math.floor(room), 120)}px`);
-  }
-
   protected onFocusOut(event: FocusEvent): void {
     if (!this.open()) return;
     const next = event.relatedTarget;
-    if (next instanceof Node && !this.hostEl.nativeElement.contains(next)) this.close();
+    if (next instanceof Node && !this.owns(next)) this.close();
+  }
+
+  private owns(node: Node): boolean {
+    return (
+      this.hostEl.nativeElement.contains(node) ||
+      (this.panelRef()?.nativeElement.contains(node) ?? false)
+    );
+  }
+
+  protected onTriggerKeydown(event: KeyboardEvent): void {
+    if (this.open()) enterPanelOnTab(event, this.panelRef()?.nativeElement);
+  }
+
+  protected onPanelKeydown(event: KeyboardEvent): void {
+    const panel = this.panelRef()?.nativeElement;
+    const trigger = this.hostEl.nativeElement.querySelector<HTMLElement>('button');
+    if (panel && trigger && leavePanelOnTab(event, panel, trigger)) this.close();
   }
 
   private scrollToHighlight(): void {
@@ -638,6 +685,7 @@ export class ProjectSwitcherComponent {
   protected readonly isIcon = isTrustedIconMarkup;
 
   protected toggle(): void {
+    this.originWidth.set(this.hostEl.nativeElement.offsetWidth || 0);
     this.open.set(!this.open());
   }
 
@@ -684,6 +732,6 @@ export class ProjectSwitcherComponent {
 
   protected onDocumentDown(event: MouseEvent): void {
     if (!this.open()) return;
-    if (!this.hostEl.nativeElement.contains(event.target as Node)) this.close();
+    if (!this.owns(event.target as Node)) this.close();
   }
 }

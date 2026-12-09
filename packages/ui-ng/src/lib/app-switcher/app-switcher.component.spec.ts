@@ -86,6 +86,20 @@ class Probe extends AppSwitcherComponent {
   slug(item: AppRailItem): string {
     return this.glyph(item);
   }
+  usePanel(contains: (node: unknown) => boolean): void {
+    (this as unknown as Record<string, unknown>)['panelRef'] = () => ({
+      nativeElement: { contains },
+    });
+  }
+  get panelPositions() {
+    return this.positions();
+  }
+  get panelWidthPx(): number {
+    return this.panelWidth();
+  }
+  toggleOpen(): void {
+    this.toggle();
+  }
   replaceTrigger(focus: () => void): void {
     (this as unknown as Record<string, unknown>)['trigger'] = () => ({ nativeElement: { focus } });
   }
@@ -113,6 +127,7 @@ interface HostOptions {
   contains?: (node: unknown) => boolean;
   activeElement?: unknown;
   shellCollapsed?: boolean;
+  width?: number;
 }
 
 function setup(options: HostOptions = {}) {
@@ -122,6 +137,7 @@ function setup(options: HostOptions = {}) {
       useValue: {
         nativeElement: {
           contains: options.contains ?? (() => false),
+          offsetWidth: options.width,
           ownerDocument: { activeElement: options.activeElement ?? null },
         },
       },
@@ -358,6 +374,53 @@ describe('AppSwitcherComponent', () => {
       switcher.isOpen = true;
       switcher.documentClick(target);
       expect(switcher.isOpen).toBe(true);
+    });
+  });
+
+  describe('overlay panel', () => {
+    it('stays open when focus moves into the panel', () => {
+      const switcher = setup({ contains: () => false });
+      switcher.usePanel(() => true);
+      switcher.isOpen = true;
+      switcher.focusOut(new FakeNode());
+      expect(switcher.isOpen).toBe(true);
+    });
+
+    it('stays open for a click inside the panel', () => {
+      const switcher = setup({ contains: () => false });
+      switcher.usePanel(() => true);
+      switcher.isOpen = true;
+      switcher.documentClick(new FakeNode());
+      expect(switcher.isOpen).toBe(true);
+    });
+
+    it('closes for a click outside both the host and the panel', () => {
+      const switcher = setup({ contains: () => false });
+      switcher.usePanel(() => false);
+      switcher.isOpen = true;
+      switcher.documentClick(new FakeNode());
+      expect(switcher.isOpen).toBe(false);
+    });
+
+    it('opens below the trigger, as wide as the trigger but never under 244px', () => {
+      const wide = setup({ width: 300 });
+      wide.toggleOpen();
+      expect(wide.panelWidthPx).toBe(300);
+      expect(wide.panelPositions).toEqual([
+        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+      ]);
+      const narrow = setup({ width: 200 });
+      narrow.toggleOpen();
+      expect(narrow.panelWidthPx).toBe(244);
+    });
+
+    it('opens beside the rail when compact', () => {
+      const switcher = setup({ shellCollapsed: true, width: 56 });
+      switcher.toggleOpen();
+      expect(switcher.panelWidthPx).toBe(244);
+      expect(switcher.panelPositions).toEqual([
+        { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
+      ]);
     });
   });
 

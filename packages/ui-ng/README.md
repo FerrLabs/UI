@@ -67,18 +67,19 @@ trigger and the `inert` handling are then yours.
 
 ## Sidebar switchers
 
-`flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The sidebar
-stacks above the page content (`z-index: 10`), so the panels stay visible when the rail is
-collapsed and they open beside it.
+`flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The panels
+render in a CDK overlay attached to the body, so they sit above any page content whatever its
+`z-index`, and they open beside the rail when it is collapsed.
 
 - Keyboard: in the app switcher, Up, Down, Home, End and typing the first letters of a name
   move focus through the apps. In the project switcher the arrow keys move the highlight from
   the search field and keep it in view, Home and End jump to the first and last item while
   the search is empty, Enter picks the highlighted item. Tab or Shift+Tab out of a switcher
-  closes its panel.
-- The project switcher panel stops above the bottom of the viewport: the list scrolls and
-  the footer actions (`viewAllLabel`, `createLabel`) stay visible, on short screens and at
-  200% zoom.
+  closes its panel. The overlay is outside the sidebar in the DOM, so Tab on the trigger moves
+  into the open panel and Tab past its last control returns to the trigger.
+- Both panels stay inside the viewport (8px margin): the list of apps or items scrolls and
+  the footer (`switcher-footer` link, `viewAllLabel`, `createLabel`) stays visible, on short
+  screens and at 200% zoom.
 - `title` names the panel and the search field for assistive technology. It is not displayed.
 - `emptyState` shows when there are no items, `noResultsState` when the search matches
   nothing. Search looks in `label`, `meta` and `searchTerms`.

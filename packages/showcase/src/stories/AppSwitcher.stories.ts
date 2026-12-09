@@ -44,7 +44,7 @@ export const Open: Story = {
   play: async ({ canvasElement }) => {
     canvasElement.querySelector<HTMLButtonElement>('.flr-as__trigger')?.click();
     await waitFor(() => {
-      const rows = [...canvasElement.querySelectorAll('.flr-as__item')].map((row) =>
+      const rows = [...document.querySelectorAll('.flr-as__item')].map((row) =>
         [row.querySelector('.flr-as__name'), row.querySelector('.flr-as__meta')].map(
           (el) => el?.textContent?.trim() ?? null,
         ),
@@ -79,14 +79,14 @@ async function openPanel(canvasElement: HTMLElement): Promise<void> {
   const trigger = canvasElement.querySelector<HTMLButtonElement>('.flr-as__trigger');
   if (!trigger) throw new Error('app switcher trigger not found');
   trigger.click();
-  await waitFor(() => expect(canvasElement.querySelector('.flr-as__panel')).not.toBeNull());
+  await waitFor(() => expect(document.querySelector('.flr-as__panel')).not.toBeNull());
 }
 
 export const HiddenApp: Story = {
   args: { hidden: ['ferrgrowth', 'ferrlabs', 'ferrvault'] },
   play: async ({ canvasElement }) => {
     await openPanel(canvasElement);
-    const names = [...canvasElement.querySelectorAll('.flr-as__item .flr-as__name')].map((el) =>
+    const names = [...document.querySelectorAll('.flr-as__item .flr-as__name')].map((el) =>
       el.textContent?.trim(),
     );
     expect(names).toEqual(['FerrLabs', 'FerrFleet', 'FerrTrack', 'FerrVault']);
@@ -96,7 +96,7 @@ export const HiddenApp: Story = {
 export const Customize: Story = {
   play: async ({ canvasElement }) => {
     await openPanel(canvasElement);
-    const gear = canvasElement.querySelector<HTMLButtonElement>('.flr-as__customize');
+    const gear = document.querySelector<HTMLButtonElement>('.flr-as__customize');
     if (!gear) throw new Error('customize button not found');
     gear.click();
     await waitFor(() =>
@@ -143,7 +143,7 @@ export const FromApi: Story = {
     expect(FROM_API_STATE.hidden).toEqual(['ferrtrack']);
     expect(FROM_API_STATE.hubHref).toBe('https://app.ferrlabs.com');
     await openPanel(canvasElement);
-    const rows = [...canvasElement.querySelectorAll('.flr-as__item')].map((row) =>
+    const rows = [...document.querySelectorAll('.flr-as__item')].map((row) =>
       [row.querySelector('.flr-as__name'), row.querySelector('.flr-as__meta')].map(
         (el) => el?.textContent?.trim() ?? null,
       ),

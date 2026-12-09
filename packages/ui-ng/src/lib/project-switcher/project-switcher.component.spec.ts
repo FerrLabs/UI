@@ -62,22 +62,19 @@ class Probe extends ProjectSwitcherComponent {
   focusOut(next: unknown): void {
     this.onFocusOut({ relatedTarget: next } as unknown as FocusEvent);
   }
-  get availableHeight(): string | null {
-    return this.avail();
-  }
-  doMeasure(): void {
-    this.measure();
-  }
   documentDown(target: unknown): void {
     this.onDocumentDown({ target } as unknown as MouseEvent);
   }
-  usePanel(top: number, innerHeight: number): void {
-    (this as unknown as Record<string, unknown>)['panel'] = () => ({
-      nativeElement: {
-        getBoundingClientRect: () => ({ top }),
-        ownerDocument: { defaultView: { innerHeight } },
-      },
+  usePanel(contains: (node: unknown) => boolean): void {
+    (this as unknown as Record<string, unknown>)['panelRef'] = () => ({
+      nativeElement: { contains },
     });
+  }
+  get panelPositions() {
+    return this.positions();
+  }
+  get panelWidthPx(): number {
+    return this.panelWidth();
   }
   useRows(count: number): { scrollIntoView: ReturnType<typeof vi.fn> }[] {
     const rows = Array.from({ length: count }, () => ({ scrollIntoView: vi.fn() }));
@@ -98,11 +95,15 @@ const items: ProjectSwitcherItem[] = [
   { id: 'c', label: 'Gamma', searchTerms: 'ALPHA-ish' },
 ];
 
-function setup(options: { contains?: (t: unknown) => boolean; shellCollapsed?: boolean } = {}) {
+function setup(
+  options: { contains?: (t: unknown) => boolean; shellCollapsed?: boolean; width?: number } = {},
+) {
   const providers: { provide: unknown; useValue: unknown }[] = [
     {
       provide: ElementRef,
-      useValue: { nativeElement: { contains: options.contains ?? (() => false) } },
+      useValue: {
+        nativeElement: { contains: options.contains ?? (() => false), offsetWidth: options.width },
+      },
     },
   ];
   if (options.shellCollapsed !== undefined) {
@@ -211,25 +212,56 @@ describe('ProjectSwitcherComponent', () => {
     });
   });
 
-  describe('panel height', () => {
-    it('is capped to the room left below the trigger', () => {
+  describe('overlay panel', () => {
+    it('keeps the panel open when focus moves into it', () => {
       const { projects } = setup();
-      projects.usePanel(200, 400);
-      projects.doMeasure();
-      expect(projects.availableHeight).toBe('192px');
+      projects.usePanel(() => true);
+      projects.doToggle();
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(true);
     });
 
-    it('does not measure while closed', () => {
+    it('closes when focus moves outside both the host and the panel', () => {
       const { projects } = setup();
-      projects.doMeasure();
-      expect(projects.availableHeight).toBeNull();
+      projects.usePanel(() => false);
+      projects.doToggle();
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(false);
     });
 
-    it('never shrinks below a usable minimum', () => {
+    it('ignores a press inside the panel', () => {
       const { projects } = setup();
-      projects.usePanel(390, 400);
-      projects.doMeasure();
-      expect(projects.availableHeight).toBe('120px');
+      projects.usePanel(() => true);
+      projects.doToggle();
+      projects.documentDown(new FakeNode());
+      expect(projects.isOpen).toBe(true);
+    });
+
+    it('opens below the trigger as wide as the brand cell', () => {
+      const { projects } = setup({ width: 256 });
+      setInput(projects.variant, 'brand');
+      projects.doToggle();
+      expect(projects.panelWidthPx).toBe(256);
+      expect(projects.panelPositions).toEqual([
+        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetX: 0 },
+      ]);
+    });
+
+    it('insets the card panel by 12px on each side', () => {
+      const { projects } = setup({ width: 300 });
+      projects.doToggle();
+      expect(projects.panelWidthPx).toBe(276);
+      expect(projects.panelPositions[0].offsetX).toBe(12);
+    });
+
+    it('opens beside the rail when compact', () => {
+      const { projects } = setup({ shellCollapsed: true, width: 64 });
+      setInput(projects.variant, 'brand');
+      projects.doToggle();
+      expect(projects.panelWidthPx).toBe(280);
+      expect(projects.panelPositions).toEqual([
+        { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
+      ]);
     });
   });
 
