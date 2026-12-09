@@ -9,6 +9,7 @@ import {
   output,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
@@ -101,6 +102,7 @@ export interface ProjectSwitcherPlaceholder {
 
     @if (open()) {
       <div
+        #panel
         class="flr-ps__panel"
         role="group"
         animate.leave="flr-ps__panel--leaving"
@@ -129,6 +131,7 @@ export interface ProjectSwitcherPlaceholder {
           } @else {
             @for (item of filtered(); track item.id; let idx = $index) {
               <button
+                #row
                 type="button"
                 class="flr-ps__item"
                 flrIconPlay
@@ -534,6 +537,8 @@ export class ProjectSwitcherComponent {
   protected readonly glyphs = GLYPHS_16;
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly rows = viewChildren<ElementRef<HTMLButtonElement>>('row');
 
   readonly current = input<ProjectSwitcherItem | null>(null);
   readonly items = input<readonly ProjectSwitcherItem[]>([]);
@@ -613,10 +618,8 @@ export class ProjectSwitcherComponent {
   }
 
   protected measure(): void {
-    if (!this.open()) return;
-    const host = this.hostEl.nativeElement as HTMLElement;
-    const panel = host.querySelector?.('.flr-ps__panel');
-    const win = host.ownerDocument?.defaultView;
+    const panel = this.panel()?.nativeElement;
+    const win = panel?.ownerDocument.defaultView;
     if (!panel || !win) return;
     const room = win.innerHeight - panel.getBoundingClientRect().top - 8;
     this.avail.set(`${Math.max(Math.floor(room), 120)}px`);
@@ -629,9 +632,7 @@ export class ProjectSwitcherComponent {
   }
 
   private scrollToHighlight(): void {
-    const host = this.hostEl.nativeElement as HTMLElement;
-    const rows = host.querySelectorAll?.('.flr-ps__item');
-    (rows?.[this.highlight()] as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' });
+    this.rows()[this.highlight()]?.nativeElement.scrollIntoView({ block: 'nearest' });
   }
 
   protected readonly isIcon = isTrustedIconMarkup;
@@ -670,7 +671,7 @@ export class ProjectSwitcherComponent {
       event.preventDefault();
       this.highlight.set(Math.max(this.highlight() - 1, 0));
       this.scrollToHighlight();
-    } else if ((event.key === 'Home' || event.key === 'End') && !this.query()) {
+    } else if ((event.key === 'Home' || event.key === 'End') && !this.query().trim()) {
       event.preventDefault();
       this.highlight.set(event.key === 'Home' ? 0 : Math.max(items.length - 1, 0));
       this.scrollToHighlight();

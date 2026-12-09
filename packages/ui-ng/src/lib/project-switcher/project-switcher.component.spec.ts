@@ -71,6 +71,20 @@ class Probe extends ProjectSwitcherComponent {
   documentDown(target: unknown): void {
     this.onDocumentDown({ target } as unknown as MouseEvent);
   }
+  usePanel(top: number, innerHeight: number): void {
+    (this as unknown as Record<string, unknown>)['panel'] = () => ({
+      nativeElement: {
+        getBoundingClientRect: () => ({ top }),
+        ownerDocument: { defaultView: { innerHeight } },
+      },
+    });
+  }
+  useRows(count: number): { scrollIntoView: ReturnType<typeof vi.fn> }[] {
+    const rows = Array.from({ length: count }, () => ({ scrollIntoView: vi.fn() }));
+    (this as unknown as Record<string, unknown>)['rows'] = () =>
+      rows.map((nativeElement) => ({ nativeElement }));
+    return rows;
+  }
   replaceSearchInput(focus: () => void): void {
     (this as unknown as Record<string, unknown>)['searchInput'] = () => ({
       nativeElement: { focus },
@@ -156,11 +170,7 @@ describe('ProjectSwitcherComponent', () => {
   describe('keeping the highlight visible', () => {
     function withRows(count: number) {
       const { projects } = setup();
-      const rows = Array.from({ length: count }, () => ({ scrollIntoView: vi.fn() }));
-      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
-        .hostEl.nativeElement;
-      host['querySelectorAll'] = () => rows;
-      return { projects, rows };
+      return { projects, rows: projects.useRows(count) };
     }
 
     it('scrolls the highlighted row into view on arrow keys', () => {
@@ -186,16 +196,25 @@ describe('ProjectSwitcherComponent', () => {
       const event = projects.key('End');
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
+
+    it('still jumps when the query is only spaces, since the whole list is shown', () => {
+      const { projects, rows } = withRows(3);
+      projects.queryValue = '  ';
+      const event = projects.key('End');
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(rows[2].scrollIntoView).toHaveBeenCalled();
+    });
+
+    it('does nothing when the list has no rows', () => {
+      const { projects } = withRows(0);
+      expect(() => projects.key('ArrowDown')).not.toThrow();
+    });
   });
 
   describe('panel height', () => {
     it('is capped to the room left below the trigger', () => {
       const { projects } = setup();
-      projects.doToggle();
-      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
-        .hostEl.nativeElement;
-      host['querySelector'] = () => ({ getBoundingClientRect: () => ({ top: 200 }) });
-      host['ownerDocument'] = { defaultView: { innerHeight: 400 } };
+      projects.usePanel(200, 400);
       projects.doMeasure();
       expect(projects.availableHeight).toBe('192px');
     });
@@ -208,13 +227,15 @@ describe('ProjectSwitcherComponent', () => {
 
     it('never shrinks below a usable minimum', () => {
       const { projects } = setup();
-      projects.doToggle();
-      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
-        .hostEl.nativeElement;
-      host['querySelector'] = () => ({ getBoundingClientRect: () => ({ top: 390 }) });
-      host['ownerDocument'] = { defaultView: { innerHeight: 400 } };
+      projects.usePanel(390, 400);
       projects.doMeasure();
       expect(projects.availableHeight).toBe('120px');
+    });
+
+    it('keeps the last value while the panel is closed', () => {
+      const { projects } = setup();
+      projects.doMeasure();
+      expect(projects.availableHeight).toBeNull();
     });
   });
 
