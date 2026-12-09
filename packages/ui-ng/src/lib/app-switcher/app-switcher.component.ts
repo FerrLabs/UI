@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  ViewEncapsulation,
   Injector,
   computed,
   inject,
@@ -13,6 +14,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
+import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
@@ -22,6 +24,9 @@ import type { AppRailItem } from '../app-rail/app-rail.component';
 import { markColorOnDark } from '../app-rail/mark-color';
 import { ORG_HUB } from './entitled-apps';
 import { SHELL_CONTEXT } from '../shell/shell-context';
+import { enterPanelOnTab, leavePanelOnTab } from '../overlay/panel-tab';
+
+const PANEL_MIN_WIDTH = 244;
 
 let panelCount = 0;
 
@@ -45,9 +50,17 @@ const PRODUCT_SLUGS: ReadonlySet<string> = new Set<ProductSlug>([
 @Component({
   selector: 'flr-app-switcher',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LogoMarkComponent, ModalComponent, SwitchComponent, ButtonComponent, FormsModule],
+  encapsulation: ViewEncapsulation.None,
+  imports: [
+    LogoMarkComponent,
+    ModalComponent,
+    SwitchComponent,
+    ButtonComponent,
+    FormsModule,
+    OverlayModule,
+  ],
   templateUrl: './app-switcher.component.html',
-  styleUrl: './app-switcher.component.css',
+  styleUrls: ['../overlay/cdk-overlay.css', './app-switcher.component.css'],
   host: {
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'close()',
@@ -76,6 +89,7 @@ export class AppSwitcherComponent {
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
   private readonly injector = inject(Injector);
   private readonly rows = viewChildren<ElementRef<HTMLAnchorElement>>('row');
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
 
   protected readonly compact = computed(
     () => this.collapsed() || (this.shell?.collapsed() ?? false),
@@ -84,6 +98,17 @@ export class AppSwitcherComponent {
   protected readonly panelId = `flr-as-list-${nextPanelId()}`;
   protected readonly open = signal(false);
   protected readonly customizing = signal(false);
+  private readonly originWidth = signal(0);
+
+  protected readonly panelWidth = computed(() =>
+    this.compact() ? PANEL_MIN_WIDTH : Math.max(this.originWidth(), PANEL_MIN_WIDTH),
+  );
+
+  protected readonly positions = computed<ConnectedPosition[]>(() =>
+    this.compact()
+      ? [{ originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' }]
+      : [{ originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' }],
+  );
 
   protected readonly visibleItems = computed(() => {
     const hidden = new Set(this.hidden());
@@ -126,14 +151,22 @@ export class AppSwitcherComponent {
 
   protected toggle(): void {
     this.keyManager.updateActiveItem(-1);
+    this.originWidth.set(this.host.nativeElement.offsetWidth || 0);
     this.open.update((open) => !open);
+  }
+
+  private owns(node: Node): boolean {
+    return (
+      this.host.nativeElement.contains(node) ||
+      (this.panelRef()?.nativeElement.contains(node) ?? false)
+    );
   }
 
   protected close(): void {
     if (!this.open()) return;
     const doc = this.host.nativeElement.ownerDocument;
     const active = doc.activeElement;
-    const heldFocus = active instanceof Node && this.host.nativeElement.contains(active);
+    const heldFocus = active instanceof Node && this.owns(active);
     this.open.set(false);
     if (heldFocus) this.trigger().nativeElement.focus();
   }
@@ -141,7 +174,20 @@ export class AppSwitcherComponent {
   protected onFocusOut(event: FocusEvent): void {
     if (!this.open()) return;
     const next = event.relatedTarget;
-    if (next instanceof Node && !this.host.nativeElement.contains(next)) this.open.set(false);
+    if (next instanceof Node && !this.owns(next)) this.open.set(false);
+  }
+
+  protected onTriggerKeydown(event: KeyboardEvent): void {
+    if (this.open()) enterPanelOnTab(event, this.panelRef()?.nativeElement);
+  }
+
+  protected onPanelKeydown(event: KeyboardEvent): void {
+    const panel = this.panelRef()?.nativeElement;
+    if (panel && leavePanelOnTab(event, panel, this.trigger().nativeElement)) {
+      this.open.set(false);
+      return;
+    }
+    this.onKeydown(event);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -178,7 +224,7 @@ export class AppSwitcherComponent {
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.open()) return;
     const target = event.target;
-    const inside = target instanceof Node && this.host.nativeElement.contains(target);
+    const inside = target instanceof Node && this.owns(target);
     const followedFooterLink = target instanceof Element && !!target.closest('.flr-as__footer a');
     if (!inside || followedFooterLink) this.close();
   }

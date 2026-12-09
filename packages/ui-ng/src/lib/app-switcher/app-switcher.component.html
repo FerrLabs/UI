@@ -1,4 +1,9 @@
-<div class="flr-as" [class.flr-as--collapsed]="compact()">
+<div
+  class="flr-as"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  [class.flr-as--collapsed]="compact()"
+>
   <button
     type="button"
     #trigger
@@ -8,6 +13,7 @@
     [attr.aria-controls]="panelId"
     [style.--flr-as-accent]="currentItem()?.accent ?? null"
     (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
   >
     @if (currentItem(); as item) {
       <span class="flr-as__mark" aria-hidden="true">
@@ -25,33 +31,54 @@
       </svg>
     </span>
   </button>
+</div>
 
-  @if (open()) {
-    <div class="flr-as__panel" animate.leave="flr-as__panel--leaving" [id]="panelId">
-      <div class="flr-as__panel-head">
-        <p class="mono flr-as__panel-title">{{ listLabel() }}</p>
-        <button
-          type="button"
-          class="flr-as__customize"
-          [attr.aria-label]="customizeLabel()"
-          [title]="customizeLabel()"
-          (click)="openCustomize()"
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayFlexibleDimensions]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayDisableClose]="true"
+  (detach)="open.set(false)"
+>
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <div
+    #panel
+    class="flr-as__panel"
+    animate.leave="flr-as__panel--leaving"
+    [class.flr-as__panel--side]="compact()"
+    [style.width.px]="panelWidth()"
+    [id]="panelId"
+    (keydown)="onPanelKeydown($event)"
+    (focusout)="onFocusOut($event)"
+  >
+    <div class="flr-as__panel-head">
+      <p class="mono flr-as__panel-title">{{ listLabel() }}</p>
+      <button
+        type="button"
+        class="flr-as__customize"
+        [attr.aria-label]="customizeLabel()"
+        [title]="customizeLabel()"
+        (click)="openCustomize()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          aria-hidden="true"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            aria-hidden="true"
-          >
-            <path
-              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
-            />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
-      </div>
+          <path
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    </div>
 
+    <div class="flr-as__list">
       @for (item of visibleItems(); track item.id) {
         <a
           #row
@@ -83,11 +110,11 @@
           }
         </a>
       }
-
-      <div class="flr-as__footer"><ng-content select="[switcher-footer]" /></div>
     </div>
-  }
-</div>
+
+    <div class="flr-as__footer"><ng-content select="[switcher-footer]" /></div>
+  </div>
+</ng-template>
 
 <flr-modal
   [open]="customizing()"

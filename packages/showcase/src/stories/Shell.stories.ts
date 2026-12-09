@@ -380,7 +380,7 @@ export const CollapsedRailOrgSwitcherOpensBesideTheRail: Story = {
     if (!org || !rail) throw new Error('org switcher or rail not found');
     org.click();
     await waitFor(() => {
-      const panel = canvasElement.querySelector<HTMLElement>('.flr-ps__panel');
+      const panel = document.querySelector<HTMLElement>('.flr-ps__panel');
       if (!panel) throw new Error('org panel not open');
       const box = panel.getBoundingClientRect();
       expect(box.left).toBeGreaterThanOrEqual(rail.getBoundingClientRect().right);

@@ -113,14 +113,14 @@ function settled(panel: HTMLElement): Promise<void> {
 
 async function openAccounts(canvasElement: HTMLElement): Promise<HTMLElement> {
   await userEvent.click(find(canvasElement, '.flr-ps__brand'));
-  const panel = await waitFor(() => find<HTMLElement>(canvasElement, '.flr-ps__panel'));
+  const panel = await waitFor(() => find<HTMLElement>(document.body, '.flr-ps__panel'));
   await settled(panel);
   return panel;
 }
 
 async function openApps(canvasElement: HTMLElement): Promise<HTMLElement> {
   await userEvent.click(find(canvasElement, '.flr-as__trigger'));
-  const panel = await waitFor(() => find<HTMLElement>(canvasElement, '.flr-as__panel'));
+  const panel = await waitFor(() => find<HTMLElement>(document.body, '.flr-as__panel'));
   await settled(panel);
   return panel;
 }
@@ -160,6 +160,15 @@ async function expectAddAccountReachable(canvasElement: HTMLElement): Promise<vo
   await expect(add.contains(hit)).toBe(true);
 }
 
+async function expectManageSubscriptionsReachable(canvasElement: HTMLElement): Promise<void> {
+  const panel = await openApps(canvasElement);
+  const link = within(panel).getByRole('link', { name: 'Manage subscriptions' });
+  await waitFor(() => expectInside(link, new DOMRect(0, 0, window.innerWidth, window.innerHeight)));
+  const box = link.getBoundingClientRect();
+  const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  await expect(link.contains(hit)).toBe(true);
+}
+
 export const Default: Story = {};
 
 export const CollapsedRailPanelsOpenAboveTheContent: Story = {
@@ -196,6 +205,60 @@ export const ShortViewportKeepsAddAccountReachable: Story = {
 export const ShortViewportCollapsedKeepsAddAccountReachable: Story = {
   ...ShortViewportKeepsAddAccountReachable,
   args: { collapsed: true },
+};
+
+export const ShortViewportKeepsManageSubscriptionsReachable: Story = {
+  globals: { viewport: { value: 'shortDesktop', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await expectManageSubscriptionsReachable(canvasElement);
+    const panel = find<HTMLElement>(document.body, '.flr-as__panel');
+    const list = find<HTMLElement>(panel, '.flr-as__list');
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+  },
+};
+
+export const ShortViewportCollapsedKeepsManageSubscriptionsReachable: Story = {
+  ...ShortViewportKeepsManageSubscriptionsReachable,
+  args: { collapsed: true },
+};
+
+export const ZoomedViewportKeepsManageSubscriptionsReachable: Story = {
+  globals: { viewport: { value: 'zoomedDesktop', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await openDrawer(canvasElement);
+    await expectManageSubscriptionsReachable(canvasElement);
+  },
+};
+
+export const ShortPhoneKeepsManageSubscriptionsReachable: Story = {
+  ...ZoomedViewportKeepsManageSubscriptionsReachable,
+  globals: { viewport: { value: 'shortPhone', isRotated: false } },
+};
+
+export const PanelsOpenAboveContentWithItsOwnZIndex: Story = {
+  render: (args) => ({
+    props: { ...args, apps: DEFAULT_APPS, accounts: ACCOUNTS, currentAccount: ACCOUNTS[0] },
+    template: `
+      <flr-shell productName="FerrFleet" [sections]="sections" [currentPath]="currentPath">
+        <flr-app-switcher shell-switcher [items]="apps" current="ferrfleet">
+          <a switcher-footer href="/products">Manage subscriptions</a>
+        </flr-app-switcher>
+        <flr-project-switcher
+          shell-brand variant="brand" title="Switch account" createLabel="Add account"
+          [current]="currentAccount" [items]="accounts"
+        />
+        <div style="position:relative; z-index:100000; min-height:100vh; background:#fde68a">
+          Content with its own stacking order
+        </div>
+      </flr-shell>`,
+  }),
+  play: async ({ canvasElement }) => {
+    expectOnTop(await openAccounts(canvasElement));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('.flr-ps__panel')).toBeNull());
+    expectOnTop(await openApps(canvasElement));
+  },
 };
 
 export const ZoomedViewportKeepsAddAccountReachable: Story = {
@@ -349,24 +412,24 @@ export const ReducedMotionOpensAndClosesWithoutAnimation: Story = {
   parameters: { emulate: { reducedMotion: true } },
   play: async ({ canvasElement }) => {
     await userEvent.click(find(canvasElement, '.flr-ps__brand'));
-    const accounts = find<HTMLElement>(canvasElement, '.flr-ps__panel');
+    const accounts = find<HTMLElement>(document.body, '.flr-ps__panel');
     await expect(getComputedStyle(accounts).animationName).toBe('none');
     await expect(accounts.getAnimations()).toHaveLength(0);
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(canvasElement.querySelector('.flr-ps__panel')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.flr-ps__panel')).toBeNull());
     await userEvent.click(find(canvasElement, '.flr-as__trigger'));
-    const apps = find<HTMLElement>(canvasElement, '.flr-as__panel');
+    const apps = find<HTMLElement>(document.body, '.flr-as__panel');
     await expect(getComputedStyle(apps).animationName).toBe('none');
     await expect(apps.getAnimations()).toHaveLength(0);
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(canvasElement.querySelector('.flr-as__panel')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.flr-as__panel')).toBeNull());
   },
 };
 
 export const MotionAnimatesOnlyOpacityAndTransform: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(find(canvasElement, '.flr-ps__brand'));
-    const panel = find<HTMLElement>(canvasElement, '.flr-ps__panel');
+    const panel = find<HTMLElement>(document.body, '.flr-ps__panel');
     const animated = (element: HTMLElement) =>
       element.getAnimations().flatMap((animation) => {
         const frames = (animation.effect as KeyframeEffect).getKeyframes();
@@ -380,7 +443,7 @@ export const MotionAnimatesOnlyOpacityAndTransform: Story = {
     await settled(panel);
     await userEvent.keyboard('{Escape}');
     await expect(new Set(animated(panel))).toEqual(new Set(['opacity', 'transform']));
-    await waitFor(() => expect(canvasElement.querySelector('.flr-ps__panel')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.flr-ps__panel')).toBeNull());
   },
 };
 

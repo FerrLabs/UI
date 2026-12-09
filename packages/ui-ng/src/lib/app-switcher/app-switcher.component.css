@@ -1,4 +1,4 @@
-:host {
+flr-app-switcher {
   display: block;
   width: 100%;
 }
@@ -194,11 +194,11 @@
 }
 
 .flr-as__panel {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 8px);
-  left: 0;
-  width: max(100%, 244px);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  max-width: 100%;
+  margin-top: 8px;
   box-sizing: border-box;
   padding: 8px;
   border-radius: var(--radius-modal, 24px);
@@ -209,11 +209,19 @@
   animation: flr-as-in 140ms ease-out;
 }
 
-.flr-as--collapsed .flr-as__panel {
+.flr-as__panel--side {
   --flr-as-shift-x: -4px;
   --flr-as-shift-y: 0px;
-  left: calc(100% + 10px);
-  top: 0;
+  margin-top: 0;
+  margin-left: 10px;
+}
+
+.flr-as__list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .flr-as__panel--leaving {
@@ -244,6 +252,7 @@
 
 .flr-as__panel-head {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -305,6 +314,7 @@
 
 .flr-as__item {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
   padding: 8px 10px;
@@ -331,12 +341,13 @@
 }
 
 .flr-as__footer:not(:empty) {
+  flex: none;
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--color-app-rail-rule, rgba(255, 255, 255, 0.1));
 }
 
-.flr-as__footer ::ng-deep a {
+.flr-as__footer a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -349,12 +360,12 @@
   transition: background 130ms ease;
 }
 
-.flr-as__footer ::ng-deep a:hover {
+.flr-as__footer a:hover {
   background: var(--color-app-rail-hover, #26272c);
   color: #ffffff;
 }
 
-.flr-as__footer ::ng-deep a:focus-visible {
+.flr-as__footer a:focus-visible {
   outline: 2px solid var(--color-app-rail-focus, #ffffff);
   outline-offset: 2px;
 }
@@ -367,7 +378,7 @@
   .flr-as__chevron,
   .flr-as__item,
   .flr-as__customize,
-  .flr-as__footer ::ng-deep a {
+  .flr-as__footer a {
     transition: none;
   }
 
