@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.76.1] - 2026-12-09
+
+### Bug Fixes
+
+- fix(ui-ng): keep sidebar switchers above content, scrollable and closed on focus loss (#1017)
+
 ## [1.76.0] - 2026-12-09
 
 ### Features
