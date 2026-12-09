@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.76.3] - 2026-12-09
+
+### Bug Fixes
+
+- fix(ui-ng): drop the nested main landmark from the docs layout (#1023)
+
 ## [1.76.2] - 2026-12-09
 
 ### Bug Fixes
