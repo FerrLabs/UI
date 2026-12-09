@@ -409,6 +409,9 @@ export class DocsPage {
 }
 ```
 
+The layout renders no `<main>` landmark of its own: wrap it in `flr-site-shell`,
+or in your page's `<main>`.
+
 Import the markdown-content stylesheet once (it styles `.ferr-prose`,
 `.ferr-aside`, `.ferr-card`, `.ferr-tabs` — all CSS-var driven):
 

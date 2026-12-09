@@ -81,7 +81,7 @@ interface SiblingLink {
         </nav>
       </aside>
 
-      <main class="docs__main">
+      <div class="docs__main">
         <article #content class="ferr-prose docs__prose">
           <ng-content />
         </article>
@@ -102,7 +102,7 @@ interface SiblingLink {
             </a>
           }
         </nav>
-      </main>
+      </div>
 
       <aside class="docs__toc" [attr.aria-label]="tocLabel()">
         @if (toc().length) {
