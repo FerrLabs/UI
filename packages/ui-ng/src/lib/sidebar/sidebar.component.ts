@@ -308,6 +308,8 @@ export class SidebarSectionComponent {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-height: 44px;
+      box-sizing: border-box;
       padding: 10px 12px;
       margin: 1px 0;
       border-radius: var(--radius-card, 16px);
@@ -383,7 +385,7 @@ export class SidebarSectionComponent {
     }
     .flr-sb-item__badge {
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
-      font-size: 10px;
+      font-size: 11px;
       padding: 1px 7px;
       border-radius: var(--radius-full, 999px);
       background: var(--color-rule, rgba(30, 41, 59, 0.14));

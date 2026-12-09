@@ -149,14 +149,13 @@
 .flr-as__meta {
   display: block;
   margin-top: 1px;
-  font-size: 10px;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.56);
 }
 
 .flr-as__caption {
   font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -298,8 +297,7 @@
   margin: 0;
   padding: 6px 10px 6px;
   font-size: var(--label-size, 11px);
-  letter-spacing: var(--label-tracking, 0.14em);
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.56);
 }
 
