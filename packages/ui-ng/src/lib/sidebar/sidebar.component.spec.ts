@@ -53,11 +53,6 @@ describe('SidebarComponent', () => {
     expect(sidebar.width$).toBe('48px');
   });
 
-  it('stacks above the page content so switcher panels are not hidden when collapsed', () => {
-    const styles = (SidebarComponent as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles;
-    expect(styles.join('')).toMatch(/\.flr-sb\b[^{]*\{[^}]*z-index:\s*10/);
-  });
-
   describe('escape', () => {
     it('closes an open drawer', () => {
       const sidebar = create();

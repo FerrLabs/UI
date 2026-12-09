@@ -369,6 +369,21 @@ describe('ProjectSwitcherComponent', () => {
       vi.runAllTimers();
       expect(focus).toHaveBeenCalledOnce();
     });
+
+    it('leaves the search input alone on a touch device, so no keyboard opens', () => {
+      const { projects, harness } = setup();
+      const focus = vi.fn();
+      projects.replaceSearchInput(focus);
+      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
+        .hostEl.nativeElement;
+      const matchMedia = vi.fn(() => ({ matches: true }));
+      host['ownerDocument'] = { defaultView: { matchMedia } };
+      projects.doToggle();
+      harness.flush();
+      vi.runAllTimers();
+      expect(matchMedia).toHaveBeenCalledWith('(pointer: coarse)');
+      expect(focus).not.toHaveBeenCalled();
+    });
   });
 
   describe('keyboard', () => {
