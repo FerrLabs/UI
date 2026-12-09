@@ -38,7 +38,7 @@ export function leavePanelOnTab(
     trigger.focus();
     return false;
   }
-  if (active !== controls[controls.length - 1]) return false;
+  if (active !== controls.at(-1)) return false;
   trigger.focus();
   return true;
 }

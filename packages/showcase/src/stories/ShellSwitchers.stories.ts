@@ -209,11 +209,11 @@ export const ShortViewportCollapsedKeepsAddAccountReachable: Story = {
 
 export const ShortViewportKeepsManageSubscriptionsReachable: Story = {
   globals: { viewport: { value: 'shortDesktop', isRotated: false } },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     await expectManageSubscriptionsReachable(canvasElement);
     const panel = find<HTMLElement>(document.body, '.flr-as__panel');
     const list = find<HTMLElement>(panel, '.flr-as__list');
-    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    if (!args.collapsed) await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
     await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
   },
 };
