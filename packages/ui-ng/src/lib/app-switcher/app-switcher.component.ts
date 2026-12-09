@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   computed,
   inject,
   input,
@@ -9,7 +10,9 @@ import {
   output,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
+import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
@@ -48,7 +51,7 @@ const PRODUCT_SLUGS: ReadonlySet<string> = new Set<ProductSlug>([
   host: {
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'close()',
-    '(keydown)': 'onPanelKey($event)',
+    '(keydown)': 'onKeydown($event)',
     '(focusout)': 'onFocusOut($event)',
   },
 })
@@ -71,6 +74,8 @@ export class AppSwitcherComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
+  private readonly injector = inject(Injector);
+  private readonly rows = viewChildren<ElementRef<HTMLAnchorElement>>('row');
 
   protected readonly compact = computed(
     () => this.collapsed() || (this.shell?.collapsed() ?? false),
@@ -101,7 +106,26 @@ export class AppSwitcherComponent {
     return item ? `${this.caption()}, ${item.label}` : this.caption();
   });
 
+  private readonly optionsByRow = new WeakMap<ElementRef<HTMLAnchorElement>, FocusableOption>();
+
+  private readonly options = computed<FocusableOption[]>(() =>
+    this.rows().map((row) => {
+      const option = this.optionsByRow.get(row) ?? {
+        focus: () => row.nativeElement.focus(),
+        getLabel: () => this.visibleItems()[this.rows().indexOf(row)]?.label ?? '',
+      };
+      this.optionsByRow.set(row, option);
+      return option;
+    }),
+  );
+
+  private readonly keyManager = new FocusKeyManager(this.options, this.injector)
+    .withWrap()
+    .withHomeAndEnd()
+    .withTypeAhead();
+
   protected toggle(): void {
+    this.keyManager.updateActiveItem(-1);
     this.open.update((open) => !open);
   }
 
@@ -117,24 +141,15 @@ export class AppSwitcherComponent {
   protected onFocusOut(event: FocusEvent): void {
     if (!this.open()) return;
     const next = event.relatedTarget;
-    if (next instanceof Node && !this.host.nativeElement.contains(next)) this.close();
+    if (next instanceof Node && !this.host.nativeElement.contains(next)) this.open.set(false);
   }
 
-  protected onPanelKey(event: KeyboardEvent): void {
-    if (!this.open()) return;
-    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
-    if (!keys.includes(event.key)) return;
-    const root = this.host.nativeElement as HTMLElement;
-    const rows = Array.from(root.querySelectorAll<HTMLElement>('.flr-as__item'));
-    if (rows.length === 0) return;
-    event.preventDefault();
-    const at = rows.indexOf(root.ownerDocument.activeElement as HTMLElement);
-    let next: number;
-    if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = rows.length - 1;
-    else if (event.key === 'ArrowDown') next = at < 0 ? 0 : Math.min(at + 1, rows.length - 1);
-    else next = at < 0 ? rows.length - 1 : Math.max(at - 1, 0);
-    rows[next].focus();
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.open()) this.keyManager.onKeydown(event);
+  }
+
+  protected onRowFocus(index: number): void {
+    this.keyManager.updateActiveItem(index);
   }
 
   protected onSelect(item: AppRailItem): void {
