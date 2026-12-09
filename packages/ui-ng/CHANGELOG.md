@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.76.0] - 2026-12-09
+
+### Features
+
+- feat(ui-ng): add flr-copy-field for read-only values with a copy button (#1014)
+
 ## [1.75.0] - 2026-12-09
 
 ### Features
