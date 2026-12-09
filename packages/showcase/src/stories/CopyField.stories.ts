@@ -5,7 +5,7 @@ import { moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const URL = 'https://api.example.test/api/v1/orgs/acme/integrations/sonarqube/webhook/4f9a1c77d2b8';
-const SECRET = 'whsec_4f9a1c77d2b84e0f9c3a6d51e7b2a0c94f9a1c77d2b84e0f';
+const SECRET = 'placeholder-secret';
 
 const meta: Meta = {
   title: 'Forms/Copy field',
