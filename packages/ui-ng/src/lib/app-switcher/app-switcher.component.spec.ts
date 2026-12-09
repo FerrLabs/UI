@@ -380,6 +380,14 @@ describe('AppSwitcherComponent', () => {
       expect(focus).not.toHaveBeenCalled();
     });
 
+    it('ignores focus changes while the panel is closed', () => {
+      const contains = vi.fn(() => false);
+      const switcher = setup({ contains });
+      switcher.focusOut(new FakeNode());
+      expect(switcher.isOpen).toBe(false);
+      expect(contains).not.toHaveBeenCalled();
+    });
+
     it('stays open when focus moves inside the host', () => {
       const switcher = setup({ contains: () => true });
       switcher.isOpen = true;
