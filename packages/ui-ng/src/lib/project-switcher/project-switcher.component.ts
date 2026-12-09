@@ -42,6 +42,7 @@ export interface ProjectSwitcherPlaceholder {
     '(document:keydown.escape)': 'close()',
     '(focusout)': 'onFocusOut($event)',
     '(window:resize)': 'measure()',
+    '[attr.title]': 'null',
     '[class.flr-ps--brand]': "variant() === 'brand'",
     '[class.flr-ps--compact]': 'compact()',
   },
