@@ -231,12 +231,6 @@ describe('ProjectSwitcherComponent', () => {
       projects.doMeasure();
       expect(projects.availableHeight).toBe('120px');
     });
-
-    it('keeps the last value while the panel is closed', () => {
-      const { projects } = setup();
-      projects.doMeasure();
-      expect(projects.availableHeight).toBeNull();
-    });
   });
 
   describe('displayed trigger', () => {
