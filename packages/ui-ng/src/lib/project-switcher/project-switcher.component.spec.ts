@@ -59,6 +59,15 @@ class Probe extends ProjectSwitcherComponent {
     this.onInputKey(event);
     return event;
   }
+  focusOut(next: unknown): void {
+    this.onFocusOut({ relatedTarget: next } as unknown as FocusEvent);
+  }
+  get availableHeight(): string | null {
+    return this.avail();
+  }
+  doMeasure(): void {
+    this.measure();
+  }
   documentDown(target: unknown): void {
     this.onDocumentDown({ target } as unknown as MouseEvent);
   }
@@ -94,9 +103,108 @@ function setup(options: { contains?: (t: unknown) => boolean; shellCollapsed?: b
   return { projects, harness };
 }
 
+class FakeNode {}
+
 describe('ProjectSwitcherComponent', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('Node', FakeNode);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  describe('search', () => {
+    it('matches the meta text', () => {
+      const { projects } = setup();
+      setInput(projects.items, [{ id: 'a', label: 'Alpha', meta: 'work@example.com' }, items[1]]);
+      projects.queryValue = 'example';
+      expect(projects.filteredIds).toEqual(['a']);
+    });
+  });
+
+  describe('focus leaving the component', () => {
+    it('closes when focus lands outside the host', () => {
+      const { projects } = setup({ contains: () => false });
+      projects.doToggle();
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(false);
+    });
+
+    it('stays open when focus stays inside the host', () => {
+      const { projects } = setup({ contains: () => true });
+      projects.doToggle();
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(true);
+    });
+
+    it('stays open when there is no related target', () => {
+      const { projects } = setup({ contains: () => false });
+      projects.doToggle();
+      projects.focusOut(null);
+      expect(projects.isOpen).toBe(true);
+    });
+  });
+
+  describe('keeping the highlight visible', () => {
+    function withRows(count: number) {
+      const { projects } = setup();
+      const rows = Array.from({ length: count }, () => ({ scrollIntoView: vi.fn() }));
+      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
+        .hostEl.nativeElement;
+      host['querySelectorAll'] = () => rows;
+      return { projects, rows };
+    }
+
+    it('scrolls the highlighted row into view on arrow keys', () => {
+      const { projects, rows } = withRows(3);
+      projects.key('ArrowDown');
+      expect(rows[1].scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      projects.key('ArrowUp');
+      expect(rows[0].scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    });
+
+    it('jumps to the last and first row with End and Home', () => {
+      const { projects, rows } = withRows(3);
+      projects.key('End');
+      expect(projects.highlighted).toBe(2);
+      expect(rows[2].scrollIntoView).toHaveBeenCalled();
+      projects.key('Home');
+      expect(projects.highlighted).toBe(0);
+    });
+
+    it('leaves Home and End to the text field while a query is typed', () => {
+      const { projects } = withRows(3);
+      projects.queryValue = 'a';
+      const event = projects.key('End');
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('panel height', () => {
+    it('is capped to the room left below the trigger', () => {
+      const { projects } = setup();
+      projects.doToggle();
+      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
+        .hostEl.nativeElement;
+      host['querySelector'] = () => ({ getBoundingClientRect: () => ({ top: 200 }) });
+      host['ownerDocument'] = { defaultView: { innerHeight: 400 } };
+      projects.doMeasure();
+      expect(projects.availableHeight).toBe('192px');
+    });
+
+    it('never shrinks below a usable minimum', () => {
+      const { projects } = setup();
+      projects.doToggle();
+      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
+        .hostEl.nativeElement;
+      host['querySelector'] = () => ({ getBoundingClientRect: () => ({ top: 390 }) });
+      host['ownerDocument'] = { defaultView: { innerHeight: 400 } };
+      projects.doMeasure();
+      expect(projects.availableHeight).toBe('120px');
+    });
+  });
 
   describe('displayed trigger', () => {
     it('uses the current project', () => {

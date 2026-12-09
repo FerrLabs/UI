@@ -40,6 +40,8 @@ export interface ProjectSwitcherPlaceholder {
   host: {
     '(document:mousedown)': 'onDocumentDown($event)',
     '(document:keydown.escape)': 'close()',
+    '(focusout)': 'onFocusOut($event)',
+    '(window:resize)': 'measure()',
     '[class.flr-ps--brand]': "variant() === 'brand'",
     '[class.flr-ps--compact]': 'compact()',
   },
@@ -97,22 +99,32 @@ export interface ProjectSwitcherPlaceholder {
     }
 
     @if (open()) {
-      <div class="flr-ps__panel">
-        <div class="mono flr-ps__title">{{ title() }}</div>
-        <div class="flr-ps__search-wrap">
-          <input
-            #searchInput
-            type="text"
-            class="flr-ps__search"
-            [value]="query()"
-            [placeholder]="searchPlaceholder()"
-            (input)="query.set($any($event.target).value)"
-            (keydown)="onInputKey($event)"
-          />
-        </div>
+      <div
+        class="flr-ps__panel"
+        role="group"
+        animate.leave="flr-ps__panel--leaving"
+        [attr.aria-label]="title()"
+        [style.--flr-ps-avail]="avail()"
+      >
+        @if (items().length > 0) {
+          <div class="flr-ps__search-wrap">
+            <input
+              #searchInput
+              type="text"
+              class="flr-ps__search"
+              [attr.aria-label]="title()"
+              [value]="query()"
+              [placeholder]="searchPlaceholder()"
+              (input)="query.set($any($event.target).value)"
+              (keydown)="onInputKey($event)"
+            />
+          </div>
+        }
         <div class="flr-ps__list">
           @if (filtered().length === 0) {
-            <div class="flr-ps__empty">{{ emptyState() }}</div>
+            <div class="flr-ps__empty">
+              {{ query().trim() && items().length > 0 ? noResultsState() : emptyState() }}
+            </div>
           } @else {
             @for (item of filtered(); track item.id; let idx = $index) {
               <button
@@ -120,6 +132,7 @@ export interface ProjectSwitcherPlaceholder {
                 class="flr-ps__item"
                 flrIconPlay
                 [class.flr-ps__item--hl]="idx === highlight()"
+                [attr.title]="item.label"
                 [attr.aria-current]="item.id === current()?.id ? 'true' : null"
                 (mouseenter)="highlight.set(idx)"
                 (click)="onSelect(item)"
@@ -352,8 +365,21 @@ export interface ProjectSwitcherPlaceholder {
       display: flex;
       flex-direction: column;
       gap: 2px;
-      max-height: 360px;
+      max-height: min(var(--flr-ps-avail, 360px), 480px);
       animation: flr-ps-in 140ms ease-out;
+    }
+    .flr-ps__panel--leaving {
+      animation: flr-ps-out 100ms ease-in forwards;
+    }
+    @keyframes flr-ps-out {
+      from {
+        opacity: 1;
+        transform: none;
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
     }
     @keyframes flr-ps-in {
       from {
@@ -365,14 +391,6 @@ export interface ProjectSwitcherPlaceholder {
         transform: none;
       }
     }
-    .flr-ps__title {
-      font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
-      padding: 6px 10px 4px;
-      font-size: var(--label-size, 11px);
-      letter-spacing: var(--label-tracking, 0.14em);
-      text-transform: uppercase;
-      color: var(--color-ink-3, #64748b);
-    }
     .flr-ps__search-wrap {
       padding: 0 6px 6px;
     }
@@ -380,7 +398,7 @@ export interface ProjectSwitcherPlaceholder {
       width: 100%;
       padding: 6px 10px;
       font-size: 13px;
-      border: 1px solid var(--color-rule, #e2e8f0);
+      border: 1px solid var(--color-ink-3, #64748b);
       border-radius: var(--radius-control, 8px);
       corner-shape: var(--corner-shape, round);
       background: var(--color-app-bg-2, #f8fafc);
@@ -394,10 +412,23 @@ export interface ProjectSwitcherPlaceholder {
     }
     .flr-ps__list {
       overflow-y: auto;
-      max-height: 260px;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 1px;
+    }
+    @media (pointer: coarse) {
+      .flr-ps__search {
+        font-size: 16px;
+      }
+    }
+    .flr-ps__item:focus-visible,
+    .flr-ps__footer-btn:focus-visible,
+    .flr-ps__brand:focus-visible,
+    .flr-ps__search:focus-visible {
+      outline: 2px solid var(--color-ink, #0f172a);
+      outline-offset: -2px;
     }
     .flr-ps__empty {
       padding: 12px 10px;
@@ -490,6 +521,10 @@ export interface ProjectSwitcherPlaceholder {
       .flr-ps__footer-btn {
         transition: none;
       }
+      .flr-ps__panel,
+      .flr-ps__panel--leaving {
+        animation: none;
+      }
     }
   `,
 })
@@ -514,6 +549,7 @@ export class ProjectSwitcherComponent {
     ),
   });
   readonly emptyState = input('No results');
+  readonly noResultsState = input('No matches');
 
   readonly selectItem = output<string>();
   readonly create = output<void>();
@@ -522,6 +558,7 @@ export class ProjectSwitcherComponent {
   protected readonly open = signal(false);
   protected readonly query = signal('');
   protected readonly highlight = signal(0);
+  protected readonly avail = signal<string | null>(null);
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -529,7 +566,9 @@ export class ProjectSwitcherComponent {
     if (!q) return items;
     return items.filter(
       (it) =>
-        it.label.toLowerCase().includes(q) || (it.searchTerms?.toLowerCase().includes(q) ?? false),
+        it.label.toLowerCase().includes(q) ||
+        (it.meta?.toLowerCase().includes(q) ?? false) ||
+        (it.searchTerms?.toLowerCase().includes(q) ?? false),
     );
   });
 
@@ -560,8 +599,38 @@ export class ProjectSwitcherComponent {
     effect(() => {
       if (!this.open()) return;
       const el = this.searchInput()?.nativeElement;
-      if (el) setTimeout(() => el.focus(), 0);
+      setTimeout(() => {
+        this.measure();
+        if (el && !this.coarsePointer()) el.focus();
+      }, 0);
     });
+  }
+
+  private coarsePointer(): boolean {
+    const win = this.hostEl.nativeElement.ownerDocument?.defaultView;
+    return win?.matchMedia?.('(pointer: coarse)').matches ?? false;
+  }
+
+  protected measure(): void {
+    if (!this.open()) return;
+    const host = this.hostEl.nativeElement as HTMLElement;
+    const panel = host.querySelector?.('.flr-ps__panel');
+    const win = host.ownerDocument?.defaultView;
+    if (!panel || !win) return;
+    const room = win.innerHeight - panel.getBoundingClientRect().top - 8;
+    this.avail.set(`${Math.max(Math.floor(room), 120)}px`);
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    if (!this.open()) return;
+    const next = event.relatedTarget;
+    if (next instanceof Node && !this.hostEl.nativeElement.contains(next)) this.close();
+  }
+
+  private scrollToHighlight(): void {
+    const host = this.hostEl.nativeElement as HTMLElement;
+    const rows = host.querySelectorAll?.('.flr-ps__item');
+    (rows?.[this.highlight()] as HTMLElement | undefined)?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected readonly isIcon = isTrustedIconMarkup;
@@ -595,9 +664,15 @@ export class ProjectSwitcherComponent {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       this.highlight.set(Math.min(this.highlight() + 1, Math.max(items.length - 1, 0)));
+      this.scrollToHighlight();
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       this.highlight.set(Math.max(this.highlight() - 1, 0));
+      this.scrollToHighlight();
+    } else if ((event.key === 'Home' || event.key === 'End') && !this.query()) {
+      event.preventDefault();
+      this.highlight.set(event.key === 'Home' ? 0 : Math.max(items.length - 1, 0));
+      this.scrollToHighlight();
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const item = items[this.highlight()];

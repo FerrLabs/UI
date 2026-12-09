@@ -48,6 +48,8 @@ const PRODUCT_SLUGS: ReadonlySet<string> = new Set<ProductSlug>([
   host: {
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'close()',
+    '(keydown)': 'onPanelKey($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
 })
 export class AppSwitcherComponent {
@@ -110,6 +112,29 @@ export class AppSwitcherComponent {
     const heldFocus = active instanceof Node && this.host.nativeElement.contains(active);
     this.open.set(false);
     if (heldFocus) this.trigger().nativeElement.focus();
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    if (!this.open()) return;
+    const next = event.relatedTarget;
+    if (next instanceof Node && !this.host.nativeElement.contains(next)) this.close();
+  }
+
+  protected onPanelKey(event: KeyboardEvent): void {
+    if (!this.open()) return;
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    const root = this.host.nativeElement as HTMLElement;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('.flr-as__item'));
+    if (rows.length === 0) return;
+    event.preventDefault();
+    const at = rows.indexOf(root.ownerDocument.activeElement as HTMLElement);
+    let next: number;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = rows.length - 1;
+    else if (event.key === 'ArrowDown') next = at < 0 ? 0 : Math.min(at + 1, rows.length - 1);
+    else next = at < 0 ? rows.length - 1 : Math.max(at - 1, 0);
+    rows[next].focus();
   }
 
   protected onSelect(item: AppRailItem): void {

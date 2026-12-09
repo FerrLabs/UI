@@ -54,6 +54,9 @@ class Probe extends AppSwitcherComponent {
   documentClick(target: unknown): void {
     this.onDocumentClick({ target } as unknown as MouseEvent);
   }
+  focusOut(next: unknown): void {
+    this.onFocusOut({ relatedTarget: next } as unknown as FocusEvent);
+  }
   color(item: AppRailItem): string {
     return this.markColor(item);
   }
@@ -329,6 +332,67 @@ describe('AppSwitcherComponent', () => {
       switcher.isOpen = true;
       switcher.documentClick(target);
       expect(switcher.isOpen).toBe(true);
+    });
+  });
+
+  describe('focus leaving the component', () => {
+    it('closes when focus moves to an element outside the host', () => {
+      const switcher = setup({ contains: () => false });
+      switcher.isOpen = true;
+      switcher.focusOut(new FakeNode());
+      expect(switcher.isOpen).toBe(false);
+    });
+
+    it('stays open when focus moves inside the host', () => {
+      const switcher = setup({ contains: () => true });
+      switcher.isOpen = true;
+      switcher.focusOut(new FakeNode());
+      expect(switcher.isOpen).toBe(true);
+    });
+
+    it('stays open when focus goes nowhere, such as a click on the panel background', () => {
+      const switcher = setup({ contains: () => false });
+      switcher.isOpen = true;
+      switcher.focusOut(null);
+      expect(switcher.isOpen).toBe(true);
+    });
+  });
+
+  describe('arrow keys in the panel', () => {
+    function rows(activeIndex: number) {
+      const list = [0, 1, 2].map(() => ({ focus: vi.fn() }));
+      const switcher = setup();
+      switcher.isOpen = true;
+      const host = (switcher as unknown as { host: { nativeElement: Record<string, unknown> } })
+        .host.nativeElement;
+      host['querySelectorAll'] = () => list;
+      (host['ownerDocument'] as { activeElement: unknown }).activeElement = list[activeIndex];
+      return { list, switcher };
+    }
+    const press = (key: string) => ({ key, preventDefault: vi.fn() }) as unknown as KeyboardEvent;
+
+    it('moves focus down, clamped at the last app', () => {
+      const { list, switcher } = rows(1);
+      switcher['onPanelKey'](press('ArrowDown'));
+      expect(list[2].focus).toHaveBeenCalled();
+      const last = rows(2);
+      last.switcher['onPanelKey'](press('ArrowDown'));
+      expect(last.list[2].focus).toHaveBeenCalled();
+    });
+
+    it('moves focus up and jumps with Home and End', () => {
+      const { list, switcher } = rows(1);
+      switcher['onPanelKey'](press('ArrowUp'));
+      expect(list[0].focus).toHaveBeenCalled();
+      switcher['onPanelKey'](press('End'));
+      expect(list[2].focus).toHaveBeenCalled();
+    });
+
+    it('ignores other keys', () => {
+      const { switcher } = rows(0);
+      const event = press('a');
+      switcher['onPanelKey'](event);
+      expect(event.preventDefault).not.toHaveBeenCalled();
     });
   });
 
