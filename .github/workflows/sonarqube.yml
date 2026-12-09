@@ -52,5 +52,5 @@ jobs:
       project-key: UI
       exclusions: '**/node_modules/**,**/dist/**,**/build/**,**/target/**,**/coverage/**,**/.next/**,**/out/**,**/vendor/**,**/*.min.js,**/*.min.css,**/*.spec.ts'
       coverage-artifact-pattern: sonar-coverage-*
-      args: -Dsonar.javascript.lcov.reportPaths=.sonarcov/sonar-coverage-ui.lcov -Dsonar.sources=. -Dsonar.tests=. -Dsonar.test.inclusions=**/*.spec.ts
+      args: -Dsonar.javascript.lcov.reportPaths=.sonarcov/sonar-coverage-ui.lcov -Dsonar.sources=. -Dsonar.tests=. -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.coverage.exclusions=packages/showcase/**
     secrets: inherit
