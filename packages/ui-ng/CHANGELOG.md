@@ -4,6 +4,13 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.76.2] - 2026-12-09
+
+### Bug Fixes
+
+- fix(ui-ng): render the sidebar switcher panels in a CDK overlay (UI-337) (#1020)
+- fix(ui-ng): enlarge sidebar item target and drop uppercase kickers in app switcher (#1019)
+
 ## [1.76.1] - 2026-12-09
 
 ### Bug Fixes
