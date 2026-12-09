@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import type { Signal, WritableSignal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createComponent } from '../testing/component-harness';
+import { createComponent, flushEffects } from '../testing/component-harness';
 import { MultiSelectComponent, type MultiSelectOption } from './multi-select.component';
 
 interface Internals {
@@ -28,6 +28,18 @@ interface Internals {
   onOutsideClick(event: MouseEvent): void;
   onFocusOut(event: FocusEvent): void;
   close(restoreFocus: boolean): void;
+  options: WritableSignal<readonly MultiSelectOption[]>;
+  loading: WritableSignal<boolean>;
+  loadingMore: WritableSignal<boolean>;
+  hasMore: WritableSignal<boolean>;
+  error: WritableSignal<string | null>;
+  emptyMessage: Signal<string | null>;
+  showLoadMore: Signal<boolean>;
+  dimmed: Signal<boolean>;
+  pageStatus: Signal<string>;
+  onListScroll(event: Event): void;
+  onLoadMoreClick(): void;
+  onRetryClick(): void;
 }
 
 const OPTIONS: readonly MultiSelectOption[] = [
@@ -49,10 +61,54 @@ function setup(inputs: Record<string, unknown> = {}) {
   const touched = vi.fn();
   component.registerOnChange(change);
   component.registerOnTouched(touched);
-  return { component, internals: component as unknown as Internals, change, touched };
+  const search = vi.fn();
+  const loadMore = vi.fn();
+  const retry = vi.fn();
+  component.searchChange.subscribe(search);
+  component.loadMore.subscribe(loadMore);
+  component.retry.subscribe(retry);
+  return {
+    component,
+    internals: component as unknown as Internals,
+    change,
+    touched,
+    search,
+    loadMore,
+    retry,
+  };
 }
 
+function remote(inputs: Record<string, unknown> = {}) {
+  return setup({
+    localFilter: false,
+    hasMore: true,
+    loadingMore: false,
+    loading: false,
+    error: null,
+    ...inputs,
+  });
+}
+
+function typed(value: string): Event {
+  return { target: { value } } as unknown as Event;
+}
+
+function scrolled(scrollTop: number): Event {
+  return { target: { scrollTop, clientHeight: 260, scrollHeight: 1000 } } as unknown as Event;
+}
+
+const LINKED: readonly MultiSelectOption[] = [
+  { id: 'api', label: 'Backend API', disabled: true, disabledReason: 'Linked to Mobile' },
+  { id: 'web', label: 'Web app' },
+];
+
+const PAGE_TWO: readonly MultiSelectOption[] = [
+  { id: 'd', label: 'Delta' },
+  { id: 'e', label: 'Epsilon' },
+];
+
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.stubGlobal('getComputedStyle', () => ({
     color: 'rgb(1, 2, 3)',
     getPropertyValue: (name: string) => (name === '--flr-bg' ? ' #fff ' : ''),
@@ -60,6 +116,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -350,5 +407,151 @@ describe('MultiSelectComponent list keyboard', () => {
       target: { closest: () => ({ dataset: { index: '9' } }) },
     } as unknown as MouseEvent);
     expect(change).not.toHaveBeenCalled();
+  });
+});
+
+describe('MultiSelectComponent unavailable options', () => {
+  it('does not toggle a disabled option from a click or the keyboard', () => {
+    const { internals, change } = setup({ options: LINKED, mode: 'dropdown' });
+    internals.toggleOpen();
+    internals.onListClick({
+      target: { closest: () => ({ dataset: { index: '0' } }) },
+    } as unknown as MouseEvent);
+    internals.onListKeydown(keyEvent('Enter'));
+    expect(internals.isSelected('api')).toBe(false);
+    expect(change).not.toHaveBeenCalled();
+    internals.toggle('web');
+    expect(change).toHaveBeenCalledWith(['web']);
+  });
+
+  it('keeps a written value whose option is disabled and shows its label', () => {
+    const { component, internals } = setup({ options: LINKED });
+    component.writeValue(['api']);
+    expect(internals.summary()).toBe('Backend API');
+    internals.toggle('api');
+    expect(internals.isSelected('api')).toBe(true);
+  });
+});
+
+describe('MultiSelectComponent server search', () => {
+  it('leaves the options unfiltered and debounces searchChange to the latest query', () => {
+    const { internals, search } = remote();
+    internals.onQuery(typed('ga'));
+    internals.onQuery(typed('gam'));
+    expect(internals.visible()).toHaveLength(3);
+    expect(search).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(250);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(search).toHaveBeenCalledWith('gam');
+  });
+
+  it('closing resets a typed query, cancels the pending search and reports the empty query', () => {
+    const { internals, search } = remote({ mode: 'dropdown' });
+    internals.toggleOpen();
+    internals.onQuery(typed('gam'));
+    internals.close(false);
+    vi.advanceTimersByTime(250);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(search).toHaveBeenCalledWith('');
+    internals.toggleOpen();
+    internals.close(false);
+    expect(search).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the selection and its label when a search replaces the options', () => {
+    const { component, internals, change } = remote();
+    internals.toggle('b');
+    flushEffects(component);
+    internals.options.set(PAGE_TWO);
+    expect(internals.isSelected('b')).toBe(true);
+    expect(internals.summary()).toBe('Beta');
+    internals.toggle('d');
+    expect(change).toHaveBeenLastCalledWith(['b', 'd']);
+    component.writeValue(['never-listed']);
+    expect(internals.summary()).toBe('never-listed');
+  });
+
+  it('says no match for an empty result of a typed query and nothing to choose from otherwise', () => {
+    const { internals } = remote({ options: [], hasMore: false });
+    expect(internals.emptyMessage()).toBe('Nothing to choose from.');
+    internals.onQuery(typed('zzz'));
+    expect(internals.emptyMessage()).toBe('No match.');
+    internals.loading.set(true);
+    expect(internals.emptyMessage()).toBe('Loading…');
+  });
+
+  it('a local filter with no options still says nothing to choose from', () => {
+    const { internals } = setup({ options: [] });
+    internals.onQuery(typed('zzz'));
+    expect(internals.emptyMessage()).toBe('Nothing to choose from.');
+  });
+
+  it('dims the rows while a search is loading', () => {
+    const { internals } = remote({ loading: true });
+    expect(internals.dimmed()).toBe(true);
+    internals.loading.set(false);
+    expect(internals.dimmed()).toBe(false);
+  });
+});
+
+describe('MultiSelectComponent paging', () => {
+  it('asks for the next page once when the list is scrolled near its end', () => {
+    const { internals, loadMore } = remote();
+    internals.onListScroll(scrolled(100));
+    expect(loadMore).not.toHaveBeenCalled();
+    internals.onListScroll(scrolled(700));
+    internals.onListScroll(scrolled(740));
+    expect(loadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('ArrowDown on the last row asks for the next page and appended rows allow another', () => {
+    const { internals, loadMore } = remote({ mode: 'dropdown' });
+    internals.toggleOpen();
+    internals.onListKeydown(keyEvent('End'));
+    internals.onListKeydown(keyEvent('ArrowDown'));
+    internals.onListKeydown(keyEvent('ArrowDown'));
+    expect(loadMore).toHaveBeenCalledTimes(1);
+    internals.options.set([...OPTIONS, ...PAGE_TWO]);
+    expect(internals.active()).toBe(2);
+    internals.onListKeydown(keyEvent('End'));
+    internals.onListKeydown(keyEvent('ArrowDown'));
+    expect(loadMore).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers Load more only when idle, with rows, more pages and no error', () => {
+    const { internals, loadMore } = remote();
+    expect(internals.showLoadMore()).toBe(true);
+    internals.loadingMore.set(true);
+    expect(internals.showLoadMore()).toBe(false);
+    internals.loadingMore.set(false);
+    internals.error.set('Could not load.');
+    expect(internals.showLoadMore()).toBe(false);
+    internals.onLoadMoreClick();
+    internals.onListScroll(scrolled(740));
+    expect(loadMore).not.toHaveBeenCalled();
+    internals.error.set(null);
+    internals.hasMore.set(false);
+    expect(internals.showLoadMore()).toBe(false);
+  });
+
+  it('an error replaces the empty text and retry is emitted from its action', () => {
+    const { internals, retry } = remote({ options: [], error: 'Could not load.' });
+    expect(internals.emptyMessage()).toBeNull();
+    internals.onRetryClick();
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the loaded count after a requested page arrives', () => {
+    const { component, internals } = remote();
+    flushEffects(component);
+    internals.onLoadMoreClick();
+    internals.loadingMore.set(true);
+    flushEffects(component);
+    expect(internals.pageStatus()).toBe('Loading more…');
+    internals.options.set([...OPTIONS, ...PAGE_TWO]);
+    internals.loadingMore.set(false);
+    internals.hasMore.set(false);
+    flushEffects(component);
+    expect(internals.pageStatus()).toBe('5 results loaded. No more results.');
   });
 });

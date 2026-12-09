@@ -6,14 +6,17 @@ export interface ComboboxOption {
   readonly disabledReason?: string;
 }
 
+export const SEARCH_DEBOUNCE_MS = 250;
+export const LOAD_MORE_THRESHOLD_PX = 48;
+
 export type ComboboxIntent = 'next' | 'previous' | 'select' | 'close';
 
 export type ComboboxEmpty = 'loading' | 'empty' | 'no-match';
 
-export function filterOptions(
-  options: readonly ComboboxOption[],
+export function filterOptions<T extends { readonly label: string; readonly hint?: string }>(
+  options: readonly T[],
   query: string,
-): readonly ComboboxOption[] {
+): readonly T[] {
   const q = query.trim().toLowerCase();
   if (!q) return options;
   return options.filter(

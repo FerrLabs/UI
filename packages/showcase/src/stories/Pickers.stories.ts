@@ -134,6 +134,144 @@ export const MultiSelectDropdown: Story = {
   },
 };
 
+function pagedMultiSearch(failFirstPageTwo: boolean, mode: 'list' | 'dropdown') {
+  const all = SONAR_PROJECTS.map((o, i) => ({
+    id: o.value,
+    label: o.label,
+    hint: o.hint,
+    ...(i === 1 ? { disabled: true, disabledReason: 'Linked to Mobile' } : {}),
+  }));
+  const options = signal<typeof all>([]);
+  const loading = signal(true);
+  const loadingMore = signal(false);
+  const hasMore = signal(false);
+  const error = signal<string | null>(null);
+  let query = '';
+  let shouldFail = failFirstPageTwo;
+  const matches = () => all.filter((o) => o.label.toLowerCase().includes(query));
+  const search = (next: string) => {
+    query = next.toLowerCase();
+    loading.set(true);
+    error.set(null);
+    setTimeout(() => {
+      const found = matches();
+      options.set(found.slice(0, PAGE_SIZE));
+      hasMore.set(found.length > PAGE_SIZE);
+      loading.set(false);
+    }, 150);
+  };
+  const more = () => {
+    loadingMore.set(true);
+    error.set(null);
+    setTimeout(() => {
+      loadingMore.set(false);
+      if (shouldFail) {
+        shouldFail = false;
+        error.set('Could not load projects from SonarQube.');
+        return;
+      }
+      const found = matches();
+      const next = found.slice(0, options().length + PAGE_SIZE);
+      options.set(next);
+      hasMore.set(next.length < found.length);
+    }, 300);
+  };
+  search('');
+  return {
+    props: {
+      options,
+      loading,
+      loadingMore,
+      hasMore,
+      error,
+      search,
+      more,
+      mode,
+      picked: new FormControl<string[]>([]),
+    },
+    template: `
+      <div style="max-width:320px; min-height:520px">
+        <flr-multi-select
+          [mode]="mode"
+          [options]="options()"
+          [loading]="loading()"
+          [loadingMore]="loadingMore()"
+          [hasMore]="hasMore()"
+          [error]="error()"
+          [localFilter]="false"
+          label="SonarQube projects"
+          placeholder="Choose SonarQube projects"
+          searchPlaceholder="Search projects"
+          searchLabel="Search projects"
+          loadingText="Loading SonarQube projects…"
+          noMatchText="No project matches."
+          [formControl]="picked"
+          (searchChange)="search($event)"
+          (loadMore)="more()"
+          (retry)="more()"
+        />
+        <p data-testid="value" style="margin-top:12px">{{ picked.value.join(',') }}</p>
+      </div>`,
+  };
+}
+
+export const MultiSelectAsync: Story = {
+  render: () => pagedMultiSearch(false, 'dropdown'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overlay = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: /^SonarQube projects:/ });
+    const value = canvas.getByTestId('value');
+
+    await userEvent.click(trigger);
+    const listbox = await overlay.findByRole('listbox');
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(10));
+    const linked = within(listbox).getByRole('option', { name: /Service 2.*Linked to Mobile/ });
+    await expect(linked).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(linked);
+    await expect(value.textContent?.trim()).toBe('');
+    await userEvent.click(within(listbox).getByRole('option', { name: /Service 1 / }));
+    await waitFor(() => expect(value).toHaveTextContent('ferr_1'));
+
+    await userEvent.click(overlay.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(20));
+    await waitFor(() =>
+      expect(overlay.getByRole('status')).toHaveTextContent('20 results loaded.'),
+    );
+    await expect(listbox).toHaveFocus();
+
+    await userEvent.type(overlay.getByRole('searchbox'), 'service 23');
+    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(1));
+    await userEvent.click(within(listbox).getByRole('option', { name: /Service 23/ }));
+    await waitFor(() => expect(value).toHaveTextContent('ferr_1,ferr_23'));
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await expect(trigger).toHaveTextContent('2 selected');
+    await expect(value).toHaveTextContent('ferr_1,ferr_23');
+  },
+};
+
+export const MultiSelectAsyncError: Story = {
+  render: () => pagedMultiSearch(true, 'list'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = await canvas.findByRole('group', { name: 'SonarQube projects' });
+    await waitFor(() => expect(within(group).getAllByRole('checkbox')).toHaveLength(10));
+    await expect(
+      within(group).getByRole('checkbox', { name: /Service 2.*Linked to Mobile/ }),
+    ).toBeDisabled();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Load more' }));
+    const alert = await canvas.findByRole('alert');
+    await expect(alert).toHaveTextContent('Could not load projects from SonarQube.');
+    await expect(canvas.queryByRole('button', { name: 'Load more' })).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(within(group).getAllByRole('checkbox')).toHaveLength(20));
+    await expect(canvas.queryByRole('alert')).toBeNull();
+  },
+};
+
 export const TreeSelect: Story = {
   render: () => ({
     props: { groups: GROUPS, picked: new FormControl(['eu-west-1', 'us-east-1']) },

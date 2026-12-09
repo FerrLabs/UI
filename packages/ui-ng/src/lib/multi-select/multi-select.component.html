@@ -60,8 +60,11 @@
         [attr.id]="uid + '-list'"
         [attr.aria-label]="label()"
         [attr.aria-activedescendant]="activeOptionId()"
+        [attr.aria-busy]="loading()"
+        [class.flr-cb__list--dimmed]="dimmed()"
         (keydown)="onListKeydown($event)"
         (click)="onListClick($event)"
+        (scroll)="onListScroll($event)"
       >
         @for (o of visible(); track o.id; let i = $index) {
           <div
@@ -69,6 +72,8 @@
             role="option"
             [attr.id]="optionId(i)"
             [attr.aria-selected]="isSelected(o.id)"
+            [attr.aria-disabled]="o.disabled || null"
+            [class.flr-cb__row--disabled]="o.disabled"
             [class.flr-ms__row--on]="isSelected(o.id)"
             [class.flr-ms__row--active]="i === active()"
             [attr.data-index]="i"
@@ -79,20 +84,15 @@
               @if (o.hint) {
                 <span class="flr-ms__hint">{{ o.hint }}</span>
               }
+              @if (o.disabled && o.disabledReason) {
+                <span class="flr-cb__reason">{{ o.disabledReason }}</span>
+              }
             </span>
           </div>
         }
       </div>
 
-      @if (visible().length === 0) {
-        <p class="flr-ms__empty">
-          @if (loading()) {
-            {{ loadingText() }}
-          } @else {
-            {{ options().length === 0 ? emptyText() : noMatchText() }}
-          }
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="tail" />
 
       <div class="flr-ms__foot">
         <span class="flr-ms__count">{{ countText() }}</span>
@@ -115,14 +115,26 @@
       />
     }
 
-    <div class="flr-ms__list" role="group" [attr.aria-label]="label()">
+    <div
+      #listbox
+      class="flr-ms__list"
+      role="group"
+      [attr.aria-label]="label()"
+      [attr.aria-busy]="loading()"
+      [class.flr-cb__list--dimmed]="dimmed()"
+      (scroll)="onListScroll($event)"
+    >
       @for (o of visible(); track o.id) {
-        <label class="flr-ms__row" [class.flr-ms__row--on]="isSelected(o.id)">
+        <label
+          class="flr-ms__row"
+          [class.flr-ms__row--on]="isSelected(o.id)"
+          [class.flr-cb__row--disabled]="o.disabled"
+        >
           <input
             type="checkbox"
             class="flr-ms__native"
             [checked]="isSelected(o.id)"
-            [disabled]="disabled()"
+            [disabled]="disabled() || !!o.disabled"
             (change)="toggle(o.id)"
           />
           <span class="flr-ms__check" aria-hidden="true"></span>
@@ -131,20 +143,15 @@
             @if (o.hint) {
               <span class="flr-ms__hint">{{ o.hint }}</span>
             }
+            @if (o.disabled && o.disabledReason) {
+              <span class="flr-cb__reason">{{ o.disabledReason }}</span>
+            }
           </span>
         </label>
       }
-
-      @if (visible().length === 0) {
-        <p class="flr-ms__empty">
-          @if (loading()) {
-            {{ loadingText() }}
-          } @else {
-            {{ options().length === 0 ? emptyText() : noMatchText() }}
-          }
-        </p>
-      }
     </div>
+
+    <ng-container [ngTemplateOutlet]="tail" />
 
     <div class="flr-ms__foot">
       <span class="flr-ms__count">{{ countText() }}</span>
@@ -154,3 +161,25 @@
     </div>
   </div>
 }
+
+<ng-template #tail>
+  @if (emptyMessage(); as message) {
+    <p class="flr-ms__empty">{{ message }}</p>
+  }
+
+  @if (error(); as message) {
+    <div class="flr-cb__error" role="alert">
+      <p class="flr-cb__error-text">{{ message }}</p>
+      <button type="button" class="flr-cb__action" (click)="onRetryClick()">
+        {{ retryLabel() }}
+      </button>
+    </div>
+  } @else if (loadingMore()) {
+    <p class="flr-cb__more-status">{{ loadingMoreText() }}</p>
+  } @else if (showLoadMore()) {
+    <button type="button" class="flr-cb__action flr-cb__action--more" (click)="onLoadMoreClick()">
+      {{ loadMoreLabel() }}
+    </button>
+  }
+  <p class="flr-cb__sr" role="status">{{ pageStatus() }}</p>
+</ng-template>
