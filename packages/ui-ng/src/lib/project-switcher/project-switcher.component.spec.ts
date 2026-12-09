@@ -125,6 +125,12 @@ describe('ProjectSwitcherComponent', () => {
   });
 
   describe('focus leaving the component', () => {
+    it('ignores focus changes while closed', () => {
+      const { projects } = setup({ contains: () => false });
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(false);
+    });
+
     it('closes when focus lands outside the host', () => {
       const { projects } = setup({ contains: () => false });
       projects.doToggle();
@@ -192,6 +198,12 @@ describe('ProjectSwitcherComponent', () => {
       host['ownerDocument'] = { defaultView: { innerHeight: 400 } };
       projects.doMeasure();
       expect(projects.availableHeight).toBe('192px');
+    });
+
+    it('does not measure while closed', () => {
+      const { projects } = setup();
+      projects.doMeasure();
+      expect(projects.availableHeight).toBeNull();
     });
 
     it('never shrinks below a usable minimum', () => {

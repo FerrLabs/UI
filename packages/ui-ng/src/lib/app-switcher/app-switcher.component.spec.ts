@@ -71,7 +71,7 @@ class Probe extends AppSwitcherComponent {
   press(key: string): { preventDefault: ReturnType<typeof vi.fn> } {
     const event = {
       key,
-      keyCode: KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0),
+      keyCode: KEY_CODES[key] ?? key.toUpperCase().codePointAt(0),
       preventDefault: vi.fn(),
     };
     this.onKeydown(event as unknown as KeyboardEvent);
@@ -393,6 +393,12 @@ describe('AppSwitcherComponent', () => {
       switcher.focusOut(null);
       expect(switcher.isOpen).toBe(true);
     });
+
+    it('ignores focus changes while closed', () => {
+      const switcher = setup({ contains: () => false });
+      switcher.focusOut(new FakeNode());
+      expect(switcher.isOpen).toBe(false);
+    });
   });
 
   describe('keyboard navigation in the panel', () => {
@@ -419,6 +425,18 @@ describe('AppSwitcherComponent', () => {
       expect(focuses[3]).toHaveBeenCalledTimes(1);
       switcher.press('ArrowDown');
       expect(focuses[0]).toHaveBeenCalledTimes(1);
+    });
+
+    it('moves to the app whose label starts with the typed letter', () => {
+      vi.useFakeTimers();
+      try {
+        const { switcher, focuses } = opened();
+        switcher.press('c');
+        vi.advanceTimersByTime(500);
+        expect(focuses[3]).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('jumps to the first and last app with Home and End', () => {

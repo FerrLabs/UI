@@ -398,7 +398,7 @@ export const TouchOpensWithoutFocusingTheSearch: Story = {
 const KEY_CODES = { ArrowDown: 40, ArrowUp: 38, End: 35, Home: 36 } as const;
 
 function press(key: string): void {
-  const keyCode = KEY_CODES[key as keyof typeof KEY_CODES] ?? key.toUpperCase().charCodeAt(0);
+  const keyCode = KEY_CODES[key as keyof typeof KEY_CODES] ?? key.toUpperCase().codePointAt(0);
   document.activeElement?.dispatchEvent(
     new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true }),
   );
