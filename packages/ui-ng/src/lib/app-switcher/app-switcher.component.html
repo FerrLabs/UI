@@ -54,6 +54,7 @@
 
       @for (item of visibleItems(); track item.id) {
         <a
+          #row
           class="flr-as__item"
           [class.flr-as__item--current]="item.id === current()"
           [href]="item.href"
@@ -61,6 +62,7 @@
           [attr.aria-current]="item.id === current() ? 'page' : null"
           [attr.target]="item.newTab ? '_blank' : null"
           [attr.rel]="item.newTab ? 'noreferrer noopener' : null"
+          (focus)="onRowFocus($index)"
           (click)="onSelect(item)"
         >
           <span class="flr-as__mark" aria-hidden="true">

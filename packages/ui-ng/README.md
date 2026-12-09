@@ -65,6 +65,40 @@ are inputs, for translation:
 A standalone `flr-sidebar` gets the same drawer through `[(drawerOpen)]`; the
 trigger and the `inert` handling are then yours.
 
+## Sidebar switchers
+
+`flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The sidebar
+stacks above the page content (`z-index: 10`), so the panels stay visible when the rail is
+collapsed and they open beside it.
+
+- Keyboard: in the app switcher, Up, Down, Home, End and typing the first letters of a name
+  move focus through the apps. In the project switcher the arrow keys move the highlight from
+  the search field and keep it in view, Home and End jump to the first and last item while
+  the search is empty, Enter picks the highlighted item. Tab or Shift+Tab out of a switcher
+  closes its panel.
+- The project switcher panel stops above the bottom of the viewport: the list scrolls and
+  the footer actions (`viewAllLabel`, `createLabel`) stay visible, on short screens and at
+  200% zoom.
+- `title` names the panel and the search field for assistive technology. It is not displayed.
+- `emptyState` shows when there are no items, `noResultsState` when the search matches
+  nothing. Search looks in `label`, `meta` and `searchTerms`.
+- On touch devices the search field is not focused on open, so the virtual keyboard stays
+  closed until the user taps the field.
+
+```html
+<flr-project-switcher
+  title="Switch account"
+  searchPlaceholder="Search accounts…"
+  emptyState="No accounts yet"
+  noResultsState="No matching account"
+  createLabel="Add account"
+  [items]="accounts"
+  [current]="account"
+  (selectItem)="open($event)"
+  (create)="addAccount()"
+/>
+```
+
 ## Splitter
 
 Resizable panes with a draggable, keyboard accessible handle between each pair.

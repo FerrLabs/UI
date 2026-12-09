@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   computed,
   inject,
   input,
@@ -9,7 +10,9 @@ import {
   output,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
+import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
@@ -48,6 +51,8 @@ const PRODUCT_SLUGS: ReadonlySet<string> = new Set<ProductSlug>([
   host: {
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'close()',
+    '(keydown)': 'onKeydown($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
 })
 export class AppSwitcherComponent {
@@ -69,6 +74,8 @@ export class AppSwitcherComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
+  private readonly injector = inject(Injector);
+  private readonly rows = viewChildren<ElementRef<HTMLAnchorElement>>('row');
 
   protected readonly compact = computed(
     () => this.collapsed() || (this.shell?.collapsed() ?? false),
@@ -99,7 +106,26 @@ export class AppSwitcherComponent {
     return item ? `${this.caption()}, ${item.label}` : this.caption();
   });
 
+  private readonly optionsByRow = new WeakMap<ElementRef<HTMLAnchorElement>, FocusableOption>();
+
+  private readonly options = computed<FocusableOption[]>(() =>
+    this.rows().map((row) => {
+      const option = this.optionsByRow.get(row) ?? {
+        focus: () => row.nativeElement.focus(),
+        getLabel: () => this.visibleItems()[this.rows().indexOf(row)]?.label ?? '',
+      };
+      this.optionsByRow.set(row, option);
+      return option;
+    }),
+  );
+
+  private readonly keyManager = new FocusKeyManager(this.options, this.injector)
+    .withWrap()
+    .withHomeAndEnd()
+    .withTypeAhead();
+
   protected toggle(): void {
+    this.keyManager.updateActiveItem(-1);
     this.open.update((open) => !open);
   }
 
@@ -110,6 +136,20 @@ export class AppSwitcherComponent {
     const heldFocus = active instanceof Node && this.host.nativeElement.contains(active);
     this.open.set(false);
     if (heldFocus) this.trigger().nativeElement.focus();
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    if (!this.open()) return;
+    const next = event.relatedTarget;
+    if (next instanceof Node && !this.host.nativeElement.contains(next)) this.open.set(false);
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.open()) this.keyManager.onKeydown(event);
+  }
+
+  protected onRowFocus(index: number): void {
+    this.keyManager.updateActiveItem(index);
   }
 
   protected onSelect(item: AppRailItem): void {

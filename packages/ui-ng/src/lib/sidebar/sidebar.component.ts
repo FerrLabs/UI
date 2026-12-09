@@ -64,6 +64,7 @@ let sidebarCounter = 0;
       height: var(--flr-sidebar-height, 100dvh);
       position: sticky;
       top: 0;
+      z-index: 10;
       display: flex;
       flex-direction: column;
       background: var(--color-app-sidebar, #f6f8fb);

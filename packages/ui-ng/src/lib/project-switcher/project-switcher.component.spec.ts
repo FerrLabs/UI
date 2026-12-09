@@ -59,8 +59,31 @@ class Probe extends ProjectSwitcherComponent {
     this.onInputKey(event);
     return event;
   }
+  focusOut(next: unknown): void {
+    this.onFocusOut({ relatedTarget: next } as unknown as FocusEvent);
+  }
+  get availableHeight(): string | null {
+    return this.avail();
+  }
+  doMeasure(): void {
+    this.measure();
+  }
   documentDown(target: unknown): void {
     this.onDocumentDown({ target } as unknown as MouseEvent);
+  }
+  usePanel(top: number, innerHeight: number): void {
+    (this as unknown as Record<string, unknown>)['panel'] = () => ({
+      nativeElement: {
+        getBoundingClientRect: () => ({ top }),
+        ownerDocument: { defaultView: { innerHeight } },
+      },
+    });
+  }
+  useRows(count: number): { scrollIntoView: ReturnType<typeof vi.fn> }[] {
+    const rows = Array.from({ length: count }, () => ({ scrollIntoView: vi.fn() }));
+    (this as unknown as Record<string, unknown>)['rows'] = () =>
+      rows.map((nativeElement) => ({ nativeElement }));
+    return rows;
   }
   replaceSearchInput(focus: () => void): void {
     (this as unknown as Record<string, unknown>)['searchInput'] = () => ({
@@ -94,9 +117,121 @@ function setup(options: { contains?: (t: unknown) => boolean; shellCollapsed?: b
   return { projects, harness };
 }
 
+class FakeNode {}
+
 describe('ProjectSwitcherComponent', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('Node', FakeNode);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  describe('search', () => {
+    it('matches the meta text', () => {
+      const { projects } = setup();
+      setInput(projects.items, [{ id: 'a', label: 'Alpha', meta: 'work@example.com' }, items[1]]);
+      projects.queryValue = 'example';
+      expect(projects.filteredIds).toEqual(['a']);
+    });
+  });
+
+  describe('focus leaving the component', () => {
+    it('ignores focus changes while closed', () => {
+      const { projects } = setup({ contains: () => false });
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(false);
+    });
+
+    it('closes when focus lands outside the host', () => {
+      const { projects } = setup({ contains: () => false });
+      projects.doToggle();
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(false);
+    });
+
+    it('stays open when focus stays inside the host', () => {
+      const { projects } = setup({ contains: () => true });
+      projects.doToggle();
+      projects.focusOut(new FakeNode());
+      expect(projects.isOpen).toBe(true);
+    });
+
+    it('stays open when there is no related target', () => {
+      const { projects } = setup({ contains: () => false });
+      projects.doToggle();
+      projects.focusOut(null);
+      expect(projects.isOpen).toBe(true);
+    });
+  });
+
+  describe('keeping the highlight visible', () => {
+    function withRows(count: number) {
+      const { projects } = setup();
+      return { projects, rows: projects.useRows(count) };
+    }
+
+    it('scrolls the highlighted row into view on arrow keys', () => {
+      const { projects, rows } = withRows(3);
+      projects.key('ArrowDown');
+      expect(rows[1].scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      projects.key('ArrowUp');
+      expect(rows[0].scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    });
+
+    it('jumps to the last and first row with End and Home', () => {
+      const { projects, rows } = withRows(3);
+      projects.key('End');
+      expect(projects.highlighted).toBe(2);
+      expect(rows[2].scrollIntoView).toHaveBeenCalled();
+      projects.key('Home');
+      expect(projects.highlighted).toBe(0);
+    });
+
+    it('leaves Home and End to the text field while a query is typed', () => {
+      const { projects } = withRows(3);
+      projects.queryValue = 'a';
+      const event = projects.key('End');
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('still jumps when the query is only spaces, since the whole list is shown', () => {
+      const { projects, rows } = withRows(3);
+      projects.queryValue = '  ';
+      const event = projects.key('End');
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(rows[2].scrollIntoView).toHaveBeenCalled();
+    });
+
+    it('does nothing when the list has no rows', () => {
+      const { projects } = withRows(0);
+      expect(() => projects.key('ArrowDown')).not.toThrow();
+    });
+  });
+
+  describe('panel height', () => {
+    it('is capped to the room left below the trigger', () => {
+      const { projects } = setup();
+      projects.usePanel(200, 400);
+      projects.doMeasure();
+      expect(projects.availableHeight).toBe('192px');
+    });
+
+    it('does not measure while closed', () => {
+      const { projects } = setup();
+      projects.doMeasure();
+      expect(projects.availableHeight).toBeNull();
+    });
+
+    it('never shrinks below a usable minimum', () => {
+      const { projects } = setup();
+      projects.usePanel(390, 400);
+      projects.doMeasure();
+      expect(projects.availableHeight).toBe('120px');
+    });
+  });
 
   describe('displayed trigger', () => {
     it('uses the current project', () => {
@@ -260,6 +395,21 @@ describe('ProjectSwitcherComponent', () => {
       expect(focus).not.toHaveBeenCalled();
       vi.runAllTimers();
       expect(focus).toHaveBeenCalledOnce();
+    });
+
+    it('leaves the search input alone on a touch device, so no keyboard opens', () => {
+      const { projects, harness } = setup();
+      const focus = vi.fn();
+      projects.replaceSearchInput(focus);
+      const host = (projects as unknown as { hostEl: { nativeElement: Record<string, unknown> } })
+        .hostEl.nativeElement;
+      const matchMedia = vi.fn(() => ({ matches: true }));
+      host['ownerDocument'] = { defaultView: { matchMedia } };
+      projects.doToggle();
+      harness.flush();
+      vi.runAllTimers();
+      expect(matchMedia).toHaveBeenCalledWith('(pointer: coarse)');
+      expect(focus).not.toHaveBeenCalled();
     });
   });
 
