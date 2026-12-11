@@ -88,9 +88,25 @@ One product, one accent, never mixed:
 | FerrFleet  | amber `#f59e0b`   |
 | FerrLens   | teal `#14b8a6`    |
 | FerrMail   | sky `#0ea5e9`     |
+| Teams      | slate `#64748b`   |
+| Admin      | rose `#e11d48`    |
 
-FerrMail is an internal tool: `brandApps()` lists it only where the deployment sets
-`window.__ENV.apps.ferrmail`, like every other entry of the app switcher.
+`brandApps()` builds the app switcher from `window.__ENV.apps`, one URL per id, and drops every
+entry whose URL is missing or empty. FerrMail (`ferrmail`), Teams (`teams`), Admin (`admin`) and
+Storybook (`storybook`) are internal: only the VPN deployments set their URL, so public deployments
+never list them. Admin and Storybook sit under a Tools heading. `DEFAULT_APPS` stays the five public
+products.
+
+```ts
+window.__ENV = {
+  apps: {
+    ferrlabs: 'https://app.ferrlabs',
+    teams: 'https://teams.ferrlabs',
+    admin: 'https://admin.ferrlabs',
+    storybook: 'https://storybook.ferrlabs',
+  },
+};
+```
 
 Components read `--color-accent`, so a product gets its hue by setting one token rather than by
 theming each component.

@@ -21,6 +21,7 @@ import { ModalComponent } from '../modal/modal.component';
 import { SwitchComponent } from '../switch/switch.component';
 import { LogoMarkComponent, type ProductSlug } from '../logo-mark/logo-mark.component';
 import type { AppRailItem } from '../app-rail/app-rail.component';
+import { railGlyph } from '../app-rail/app-rail-item';
 import { markColorOnDark } from '../app-rail/mark-color';
 import { ORG_HUB } from './entitled-apps';
 import { SHELL_CONTEXT } from '../shell/shell-context';
@@ -34,18 +35,6 @@ function nextPanelId(): number {
   panelCount += 1;
   return panelCount;
 }
-
-const PRODUCT_SLUGS: ReadonlySet<string> = new Set<ProductSlug>([
-  'ferrflow',
-  'ferrvault',
-  'ferrtrack',
-  'ferrgrowth',
-  'ferragents',
-  'ferrfleet',
-  'ferrlens',
-  'ferrmail',
-  'ferrlabs',
-]);
 
 @Component({
   selector: 'flr-app-switcher',
@@ -234,7 +223,6 @@ export class AppSwitcherComponent {
   }
 
   protected glyph(item: AppRailItem): ProductSlug {
-    if (item.product) return item.product;
-    return PRODUCT_SLUGS.has(item.id) ? (item.id as ProductSlug) : 'ferrlabs';
+    return railGlyph(item);
   }
 }

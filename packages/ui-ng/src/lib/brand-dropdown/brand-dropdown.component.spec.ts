@@ -82,6 +82,16 @@ describe('BrandDropdownComponent', () => {
     expect(new Set(DEFAULT_APPS.map((a) => a.id)).size).toBe(DEFAULT_APPS.length);
   });
 
+  it('keeps the default apps to the public products', () => {
+    expect(DEFAULT_APPS.map((a) => a.id)).toEqual([
+      'ferrlabs',
+      'ferrgrowth',
+      'ferrfleet',
+      'ferrtrack',
+      'ferrvault',
+    ]);
+  });
+
   describe('rows', () => {
     it('marks the first row and shows a header when the section changes', () => {
       const { dropdown } = setup();
