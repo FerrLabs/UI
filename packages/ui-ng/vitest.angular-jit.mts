@@ -29,12 +29,7 @@ export function angularJit(): Plugin {
       host.getSourceFile = (name, languageVersion) =>
         name === file
           ? ts.createSourceFile(name, code, languageVersion, true)
-          : ts.createSourceFile(
-              name,
-              name === file ? code : (readFile(name) ?? ''),
-              languageVersion,
-              true,
-            );
+          : ts.createSourceFile(name, readFile(name) ?? '', languageVersion, true);
       let output = '';
       let map: string | undefined;
       host.writeFile = (name, text) => {

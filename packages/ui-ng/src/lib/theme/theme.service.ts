@@ -60,9 +60,9 @@ export class ThemeService {
     if (!this.window) return;
     const root = this.document.documentElement;
     if (this.resolved() === 'dark') {
-      root.setAttribute('data-theme', 'dark');
+      root.dataset['theme'] = 'dark';
     } else {
-      root.removeAttribute('data-theme');
+      delete root.dataset['theme'];
     }
   }
 }

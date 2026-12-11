@@ -10,13 +10,11 @@ import {
 import { describe, expect, it } from 'vitest';
 import { provideTheme } from './provide-theme';
 import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
+import { fakeThemeRoot } from '../testing/fake-theme-root';
 
 function bootstrap(stored: string | null, withTheme: boolean) {
   const attributes = new Map<string, string>();
-  const root = {
-    setAttribute: (name: string, value: string) => attributes.set(name, value),
-    removeAttribute: (name: string) => attributes.delete(name),
-  };
+  const root = fakeThemeRoot(attributes);
   const localStorage = { getItem: (key: string) => (key === THEME_STORAGE_KEY ? stored : null) };
   const window = { localStorage };
   const injector = createEnvironmentInjector(

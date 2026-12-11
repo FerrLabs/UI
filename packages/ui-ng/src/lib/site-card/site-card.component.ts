@@ -138,7 +138,11 @@ export class SiteCardComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     const projected = Array.from(this.eyebrow()?.nativeElement.children ?? []);
-    if (projected.some((element) => !element.hasAttribute('data-flr-deprecation-reported'))) {
+    if (
+      projected.some(
+        (element) => (element as HTMLElement).dataset['flrDeprecationReported'] === undefined,
+      )
+    ) {
       warnDeprecated(
         'flr-site-card.eyebrow-slot',
         'flr-site-card: the `[site-card-eyebrow]` slot is deprecated and goes away in the next major. Remove it, the label and meta carry the context.',

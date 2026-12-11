@@ -143,13 +143,12 @@ export class CodeComponent implements AfterViewInit, AfterViewChecked, OnDestroy
   protected readonly headerLabel = computed(() =>
     this.variant() === 'output' ? this.resolvedLabels().output : this.label(),
   );
-  protected readonly regionName = computed(() =>
-    this.name()?.trim()
-      ? (this.name() as string).trim()
-      : this.variant() === 'output'
-        ? this.resolvedLabels().outputRegion
-        : this.resolvedLabels().codeRegion(this.label()),
-  );
+  protected readonly regionName = computed(() => {
+    const name = this.name()?.trim();
+    if (name) return name;
+    const labels = this.resolvedLabels();
+    return this.variant() === 'output' ? labels.outputRegion : labels.codeRegion(this.label());
+  });
   protected readonly toggleLabel = computed(() =>
     this.collapsed()
       ? this.resolvedLabels().showMore(this.hiddenLines())

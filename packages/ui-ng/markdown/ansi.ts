@@ -17,31 +17,58 @@ interface AnsiState {
   dim: boolean;
 }
 
-const ESCAPE_SEQUENCE =
-  // eslint-disable-next-line no-control-regex
-  /\u001b\[([0-9;:]*)m|\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b\n]*(?:\u0007|\u001b\\)?|\u001b[@-Z\\-_]?|[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
+const SGR = String.raw`\u001b\[([0-9;:]*)m`;
+const CSI = String.raw`\u001b\[[0-?]*[ -/]*[@-~]`;
+const OSC = String.raw`\u001b\][^\u0007\u001b\n]*(?:\u0007|\u001b\\)?`;
+const LONE_ESCAPE = String.raw`\u001b[@-Z\\-_]?`;
+const CONTROL_CHAR = String.raw`[\u0000-\u0008\u000b-\u001f\u007f-\u009f]`;
+const ESCAPE_SEQUENCE = new RegExp([SGR, CSI, OSC, LONE_ESCAPE, CONTROL_CHAR].join('|'), 'g');
+
+function isForegroundColor(code: number): boolean {
+  return (code >= 30 && code <= 37) || (code >= 90 && code <= 97);
+}
+
+function foregroundClass(code: number): string | null {
+  const index = code % 10;
+  return code >= 90 && index === 0 ? 'comment' : (COLOR_CLASSES[index] ?? null);
+}
+
+function extendedColorLength(kind: number | undefined): number {
+  if (kind === 5) return 2;
+  if (kind === 2) return 4;
+  return 0;
+}
 
 function applyCodes(state: AnsiState, params: string): AnsiState {
   const codes = params === '' ? [0] : params.split(/[;:]/).map((part) => Number(part || 0));
   const next = { ...state };
   for (let i = 0; i < codes.length; i++) {
     const code = codes[i];
-    if (code === 0) {
-      next.fg = null;
-      next.bold = false;
-      next.dim = false;
-    } else if (code === 1) next.bold = true;
-    else if (code === 2) next.dim = true;
-    else if (code === 22) {
-      next.bold = false;
-      next.dim = false;
-    } else if (code === 39) next.fg = null;
-    else if ((code >= 30 && code <= 37) || (code >= 90 && code <= 97)) {
-      const index = code % 10;
-      next.fg = code >= 90 && index === 0 ? 'comment' : (COLOR_CLASSES[index] ?? null);
-    } else if (code === 38 || code === 48) {
-      const kind = codes[i + 1];
-      i += kind === 5 ? 2 : kind === 2 ? 4 : 0;
+    switch (code) {
+      case 0:
+        next.fg = null;
+        next.bold = false;
+        next.dim = false;
+        break;
+      case 1:
+        next.bold = true;
+        break;
+      case 2:
+        next.dim = true;
+        break;
+      case 22:
+        next.bold = false;
+        next.dim = false;
+        break;
+      case 39:
+        next.fg = null;
+        break;
+      case 38:
+      case 48:
+        i += extendedColorLength(codes[i + 1]);
+        break;
+      default:
+        if (isForegroundColor(code)) next.fg = foregroundClass(code);
     }
   }
   return next;

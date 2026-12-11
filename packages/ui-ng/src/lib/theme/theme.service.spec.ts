@@ -4,6 +4,7 @@ import { PLATFORM_ID } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
 import { createHarness } from '../testing/component-harness';
 import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
+import { fakeThemeRoot } from '../testing/fake-theme-root';
 
 type MediaListener = (event: { matches: boolean }) => void;
 
@@ -17,10 +18,7 @@ interface Environment {
 
 function setup(environment: Environment = {}) {
   const attributes = new Map<string, string>();
-  const root = {
-    setAttribute: vi.fn((name: string, value: string) => attributes.set(name, value)),
-    removeAttribute: vi.fn((name: string) => attributes.delete(name)),
-  };
+  const root = fakeThemeRoot(attributes);
   const values = new Map<string, string>();
   if (environment.stored != null) values.set(THEME_STORAGE_KEY, environment.stored);
   const refuse = () => {
@@ -137,7 +135,7 @@ describe('ThemeService', () => {
   });
 
   it('touches neither storage, media nor the document on the server', () => {
-    const { service, root, localStorage, matchMedia } = setup({
+    const { service, attributes, localStorage, matchMedia } = setup({
       platform: 'server',
       stored: 'dark',
     });
@@ -145,8 +143,7 @@ describe('ThemeService', () => {
     expect(localStorage.getItem).not.toHaveBeenCalled();
     expect(localStorage.setItem).not.toHaveBeenCalled();
     expect(matchMedia).not.toHaveBeenCalled();
-    expect(root.setAttribute).not.toHaveBeenCalled();
-    expect(root.removeAttribute).not.toHaveBeenCalled();
+    expect(attributes.size).toBe(0);
   });
 
   it('stops following the system once destroyed', () => {

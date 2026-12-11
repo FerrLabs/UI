@@ -168,11 +168,10 @@ export class MarkdownEditorComponent implements ControlValueAccessor {
   private onTouched: () => void = () => {};
 
   writeValue(value: string | null): void {
-    const text = value ?? '';
-    this.value.set(text);
-    this.written.set(text);
+    this.value.set(value ?? '');
+    this.written.set(this.value());
     const element = this.textarea()?.nativeElement;
-    if (element) element.value = text;
+    if (element) element.value = this.value();
   }
 
   registerOnChange(fn: (value: string) => void): void {

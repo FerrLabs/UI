@@ -69,7 +69,7 @@ describe('deprecated eyebrow inputs', () => {
 
 describe('deprecated site card eyebrow slot', () => {
   const projected = (reported: boolean) => ({
-    hasAttribute: (name: string) => reported && name === 'data-flr-deprecation-reported',
+    dataset: reported ? { flrDeprecationReported: '' } : {},
   });
   const render = (children: readonly ReturnType<typeof projected>[]) =>
     createComponent(SiteCardComponent, {
