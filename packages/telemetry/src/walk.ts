@@ -158,7 +158,8 @@ function redactOpaque(value: object, redactString: StringRedactor): unknown {
 
 function uniqueTarget(base: string, taken: Set<string>): string {
   let target = base;
-  for (let n = 2; taken.has(target); n++) target = `${base}#${n}`;
+  let n = 2;
+  while (taken.has(target)) target = `${base}#${n++}`;
   taken.add(target);
   return target;
 }

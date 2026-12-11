@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createHarness } from '../testing/component-harness';
 import { THEME_PREPAINT_SCRIPT, THEME_STORAGE_KEY } from './theme-resolution';
 import { ThemeService } from './theme.service';
+import { fakeThemeRoot } from '../testing/fake-theme-root';
 
 type Storage = 'unset' | 'throws' | string;
 type SystemScheme = 'dark' | 'light' | 'unsupported' | 'throws';
@@ -16,10 +17,7 @@ interface Case {
 
 function environment({ stored, system }: Case) {
   const attributes = new Map<string, string>();
-  const root = {
-    setAttribute: (name: string, value: string) => attributes.set(name, value),
-    removeAttribute: (name: string) => attributes.delete(name),
-  };
+  const root = fakeThemeRoot(attributes);
   const getItem = (key: string): string | null => {
     if (stored === 'throws') throw new Error('storage denied');
     return key === THEME_STORAGE_KEY && stored !== 'unset' ? stored : null;
