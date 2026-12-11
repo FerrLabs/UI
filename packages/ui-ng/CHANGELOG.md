@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.0.0] - 2026-12-11
+
+### Breaking Changes
+
+- feat(ui-ng)!: drop aria-label and id aliases on secret-field and combobox inputs (#1034)
+
 ## [1.77.1] - 2026-12-11
 
 ### Bug Fixes
