@@ -52,8 +52,6 @@ let nextId = 0;
   encapsulation: ViewEncapsulation.None,
   imports: [OverlayModule],
   host: {
-    '[attr.id]': 'null',
-    '[attr.aria-label]': 'null',
     '(focusout)': 'onFocusOut($event)',
   },
   templateUrl: './combobox.component.html',
@@ -81,7 +79,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly noMoreText = input<string>('No more results.');
   readonly error = input<string | null>(null);
   readonly retryLabel = input<string>('Try again');
-  readonly ariaLabel = input<string | null>(null);
+  readonly ariaLabel = input.required<string>();
   readonly triggerId = input<string | null>(null);
 
   readonly searchChange = output<string>();
@@ -148,8 +146,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   protected readonly summary = computed(() => this.selectedLabel() ?? this.placeholder());
 
   protected readonly triggerLabel = computed(() => {
-    const label = this.ariaLabel();
-    return label ? `${label}: ${this.summary()}` : null;
+    return `${this.ariaLabel()}: ${this.summary()}`;
   });
 
   protected readonly activeOptionId = computed(() =>
