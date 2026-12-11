@@ -80,8 +80,9 @@ const SENSITIVE_PARAM = new RegExp(
   String.raw`((?:^|[^\w.?#-])[-.]*${QUOTE}${PARAM_KEYS}${QUOTE}\s*=(?!=(?:[\s=]|$))=*\s*(?!\s))(?!=*\*(?:[\s,;&]|$))(?:(?:${KEY_AHEAD}=*[ \t]*(?![ \t]))+(?:${VALUE})?|${VALUE})`,
   'gi',
 );
-const HOST_HEAD =
-  /^((?:[a-z][\w+.-]*:)?(?:\/\/)?(?:[\w-]+(?:\.[\w-]+)+|localhost|\[[\da-f:.]+\]|[\w-]+(?=:\d))(?::\d+)?)[?#]/i;
+const HOST_SCHEME = String.raw`(?:[a-z][\w+.-]*:)?(?:\/\/)?`;
+const HOST_NAME = String.raw`(?:[\w-]+(?:\.[\w-]+)+|localhost|\[[\da-f:.]+\]|[\w-]+(?=:\d))`;
+const HOST_HEAD = new RegExp(String.raw`^(${HOST_SCHEME}${HOST_NAME}(?::\d+)?)[?#]`, 'i');
 const TAIL_START = /[?#]/;
 const HOST_BEFORE = /[a-z][\w+.-]{0,255}:\/\/[\w.-]{0,255}$/i;
 const BARE_HOST_BEFORE = /(?:^|[^\w:/])\/\/[\w.-]*$/;
@@ -172,18 +173,21 @@ const SENSITIVE_FIELD = new RegExp(
   'i',
 );
 
-const METRIC_NAMES = String.raw`duration|latency|ms|millis|seconds|secs|count|time|timestamp|size|bytes|ttl|age|attempts?|retries|expires(?:_?(?:in|at))?`;
-const METRIC_NAMES_UPPER = String.raw`DURATION|LATENCY|MS|MILLIS|SECONDS|SECS|COUNT|TIME|TIMESTAMP|SIZE|BYTES|TTL|AGE|ATTEMPTS?|RETRIES|EXPIRES(?:_?(?:IN|AT))?`;
-const METRIC_NAMES_CAMEL = String.raw`Duration|Latency|Ms|Millis|Seconds|Secs|Count|Time|Timestamp|Size|Bytes|Ttl|TTL|Age|Attempts?|Retries|Expires(?:In|At)?`;
+const METRIC_NAMES =
+  'duration|latency|ms|millis|seconds|secs|count|time|timestamp|size|bytes|ttl|age|attempts?|retries|expires(?:_?(?:in|at))?';
+const METRIC_NAMES_UPPER =
+  'DURATION|LATENCY|MS|MILLIS|SECONDS|SECS|COUNT|TIME|TIMESTAMP|SIZE|BYTES|TTL|AGE|ATTEMPTS?|RETRIES|EXPIRES(?:_?(?:IN|AT))?';
+const METRIC_NAMES_CAMEL =
+  'Duration|Latency|Ms|Millis|Seconds|Secs|Count|Time|Timestamp|Size|Bytes|Ttl|TTL|Age|Attempts?|Retries|Expires(?:In|At)?';
 const TOKEN_KINDS = 'input|output|total|max|prompt|completion|cached';
 const TOKEN_KINDS_UPPER = TOKEN_KINDS.toUpperCase();
-const TOKEN_KINDS_CAMEL = String.raw`Input|Output|Total|Max|Prompt|Completion|Cached`;
+const TOKEN_KINDS_CAMEL = 'Input|Output|Total|Max|Prompt|Completion|Cached';
 const METRIC_SUFFIXES = [
-  String.raw`(?:^|[_. -])(?:${METRIC_NAMES})`,
-  String.raw`(?:^|_)(?:${METRIC_NAMES_UPPER})`,
+  `(?:^|[_. -])(?:${METRIC_NAMES})`,
+  `(?:^|_)(?:${METRIC_NAMES_UPPER})`,
   `(?:${METRIC_NAMES_CAMEL})`,
-  String.raw`(?:^|[_. -])(?:${TOKEN_KINDS})[_-]?[Tt]okens?`,
-  String.raw`(?:^|_)(?:${TOKEN_KINDS_UPPER})[_-]?TOKENS?`,
+  `(?:^|[_. -])(?:${TOKEN_KINDS})[_-]?[Tt]okens?`,
+  `(?:^|_)(?:${TOKEN_KINDS_UPPER})[_-]?TOKENS?`,
   `(?:${TOKEN_KINDS_CAMEL})Tokens?`,
 ];
 
