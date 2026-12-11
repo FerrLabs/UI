@@ -42,6 +42,8 @@ const PRODUCT_SLUGS: ReadonlySet<string> = new Set<ProductSlug>([
   'ferrfleet',
   'ferrlens',
   'ferrmail',
+  'teams',
+  'admin',
   'ferrlabs',
 ]);
 

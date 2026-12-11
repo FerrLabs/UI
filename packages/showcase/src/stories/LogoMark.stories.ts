@@ -11,6 +11,8 @@ const PRODUCTS = [
   'ferrfleet',
   'ferrlens',
   'ferrmail',
+  'teams',
+  'admin',
 ] as const;
 
 const meta: Meta<LogoMarkComponent> = {

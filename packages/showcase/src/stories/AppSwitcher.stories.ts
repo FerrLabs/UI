@@ -1,5 +1,6 @@
 import {
   AppSwitcherComponent,
+  brandApps,
   DEFAULT_APPS,
   entitledApps,
   switcherState,
@@ -69,6 +70,26 @@ export const Collapsed: Story = {
         <flr-app-switcher [items]="items" [current]="current" [collapsed]="collapsed" />
       </div>`,
   }),
+};
+
+export const Internal: Story = {
+  args: {
+    items: brandApps({
+      env: {
+        apps: {
+          ferrlabs: 'https://app.ferrlabs',
+          ferrvault: 'https://app.ferrvault.ferrlabs',
+          ferrtrack: 'https://app.ferrtrack.ferrlabs',
+          ferrfleet: 'https://app.ferrfleet.ferrlabs',
+          ferrmail: 'https://mail.ferrlabs',
+          teams: 'https://teams.ferrlabs',
+          admin: 'https://admin.ferrlabs',
+          storybook: 'https://storybook.ferrlabs',
+        },
+      },
+    }),
+    current: 'teams',
+  },
 };
 
 export const OneApp: Story = {

@@ -86,6 +86,54 @@ describe('brandApps', () => {
     ]);
   });
 
+  it('lists Teams after the products and Admin first under Tools on an internal deployment', () => {
+    const apps = brandApps({
+      env: {
+        apps: {
+          storybook: 'https://sb.test',
+          admin: 'https://admin.test/',
+          teams: 'https://teams.test/',
+          ferrmail: 'https://mail.test',
+          ferrlabs: 'https://labs.test',
+        },
+      },
+    });
+    expect(apps.map((a) => a.id)).toEqual(['ferrlabs', 'ferrmail', 'teams', 'admin', 'storybook']);
+    expect(apps.slice(2, 4)).toEqual([
+      { id: 'teams', label: 'Teams', accent: '#64748b', href: 'https://teams.test' },
+      {
+        id: 'admin',
+        label: 'Admin',
+        accent: '#e11d48',
+        section: 'Tools',
+        href: 'https://admin.test',
+      },
+    ]);
+  });
+
+  it('keeps Teams and Admin out of a deployment that leaves their urls unset or empty', () => {
+    const publicApps = {
+      ferrlabs: 'https://app.ferrlabs.com',
+      ferrgrowth: 'https://app.ferrgrowth.com',
+      ferrfleet: 'https://app.ferrfleet.com',
+      ferrtrack: 'https://app.ferrtrack.com',
+      ferrvault: 'https://app.ferrvault.com',
+    };
+    const expected = Object.keys(publicApps);
+    expect(brandApps({ env: { apps: publicApps } }).map((a) => a.id)).toEqual(expected);
+    expect(
+      brandApps({ env: { apps: { ...publicApps, teams: '', admin: '  ' } } }).map((a) => a.id),
+    ).toEqual(expected);
+  });
+
+  it('opens Admin in the same tab, unlike Storybook', () => {
+    const [admin, storybook] = brandApps({
+      env: { apps: { admin: 'https://admin.test', storybook: 'https://sb.test' } },
+    });
+    expect(admin.newTab).toBeUndefined();
+    expect(storybook.newTab).toBe(true);
+  });
+
   it('marks tools with a section and new tab', () => {
     const [storybook] = brandApps({ env: { apps: { storybook: 'https://sb.test' } } });
     expect(storybook).toMatchObject({ section: 'Tools', newTab: true });

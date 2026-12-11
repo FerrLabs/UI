@@ -85,6 +85,8 @@ describe('AppRailComponent', () => {
       'ferrfleet',
       'ferrlens',
       'ferrmail',
+      'teams',
+      'admin',
       'ferrlabs',
     ])('uses the id %s when it names a product', (id) => {
       expect(create().slug(item({ id }))).toBe(id);

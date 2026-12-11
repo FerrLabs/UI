@@ -546,6 +546,8 @@ describe('AppSwitcherComponent', () => {
     it('falls back to the id when it is a known product', () => {
       expect(setup().slug(item('ferrvault'))).toBe('ferrvault');
       expect(setup().slug(item('ferrmail'))).toBe('ferrmail');
+      expect(setup().slug(item('teams'))).toBe('teams');
+      expect(setup().slug(item('admin'))).toBe('admin');
     });
 
     it('falls back to the org mark for unknown ids', () => {

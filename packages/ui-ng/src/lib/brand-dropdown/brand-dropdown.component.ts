@@ -22,7 +22,9 @@ export type BrandDropdownAppId =
   | 'ferrfleet'
   | 'ferrlens'
   | 'ferrmail'
+  | 'teams'
   | 'ferrlabs'
+  | 'admin'
   | 'storybook';
 
 export interface BrandDropdownApp {

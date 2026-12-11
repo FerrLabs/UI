@@ -20,9 +20,11 @@ const PRODUCTS: readonly Omit<BrandDropdownApp, 'href'>[] = [
   { id: 'ferrvault', label: 'FerrVault', accent: '#10b981' },
   { id: 'ferrlens', label: 'FerrLens', accent: '#0ea5e9' },
   { id: 'ferrmail', label: 'FerrMail', accent: '#0ea5e9' },
+  { id: 'teams', label: 'Teams', accent: '#64748b' },
 ];
 
 const TOOLS: readonly Omit<BrandDropdownApp, 'href'>[] = [
+  { id: 'admin', label: 'Admin', accent: '#e11d48', section: 'Tools' },
   { id: 'storybook', label: 'Storybook', accent: '#ff4785', section: 'Tools', newTab: true },
 ];
 

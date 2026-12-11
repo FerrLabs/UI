@@ -9,6 +9,8 @@ export type ProductSlug =
   | 'ferrfleet'
   | 'ferrlens'
   | 'ferrmail'
+  | 'teams'
+  | 'admin'
   | 'ferrlabs';
 
 @Component({
@@ -169,6 +171,38 @@ export type ProductSlug =
               stroke-linejoin="round"
             />
             <circle cx="16" cy="17" r="3" [attr.fill]="accent()" />
+          </g>
+        }
+        @case ('teams') {
+          <g>
+            <rect
+              x="11"
+              y="5"
+              width="17"
+              height="13"
+              rx="4"
+              [attr.stroke]="accent()"
+              stroke-width="2"
+              fill="none"
+              opacity="0.45"
+            />
+            <path
+              d="M8 12h9a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-5l-5 4v-4.5A4 4 0 0 1 4 20v-4a4 4 0 0 1 4-4Z"
+              [attr.fill]="accent()"
+            />
+          </g>
+        }
+        @case ('admin') {
+          <g>
+            <path
+              d="M16 4 26 8v7c0 6-4 10.5-10 13C10 25.5 6 21 6 15V8Z"
+              [attr.stroke]="accent()"
+              stroke-width="2"
+              fill="none"
+              stroke-linejoin="round"
+              opacity="0.45"
+            />
+            <circle cx="16" cy="15" r="3.5" [attr.fill]="accent()" />
           </g>
         }
         @case ('ferragents') {
