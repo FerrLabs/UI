@@ -289,7 +289,7 @@ export const Combobox: Story = {
       <div style="max-width:320px; min-height:360px">
         <flr-combobox
           [options]="options"
-          aria-label="Target"
+          ariaLabel="Target"
           placeholder="Pick a target"
           searchPlaceholder="Search targets"
           [formControl]="picked"
@@ -396,7 +396,7 @@ export const ComboboxAsync: Story = {
             [options]="options()"
             [loading]="loading()"
             [localFilter]="false"
-            aria-label="Target"
+            ariaLabel="Target"
             [formControl]="picked"
             (searchChange)="search($event)"
           />
@@ -437,7 +437,7 @@ export const ComboboxLoading: Story = {
     props: { options: [], picked: new FormControl<string | null>(null) },
     template: `
       <div style="max-width:320px; min-height:200px">
-        <flr-combobox [options]="options" [loading]="true" aria-label="Target" [formControl]="picked" />
+        <flr-combobox [options]="options" [loading]="true" ariaLabel="Target" [formControl]="picked" />
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -455,7 +455,7 @@ export const ComboboxDisabledOption: Story = {
       <div style="max-width:320px; min-height:320px">
         <flr-combobox
           [options]="options"
-          aria-label="SonarQube project"
+          ariaLabel="SonarQube project"
           placeholder="Choose a SonarQube project"
           searchPlaceholder="Search projects"
           [formControl]="picked"
@@ -561,7 +561,7 @@ function pagedSearch(failFirstPageTwo: boolean) {
           [hasMore]="hasMore()"
           [error]="error()"
           [localFilter]="false"
-          aria-label="SonarQube project"
+          ariaLabel="SonarQube project"
           placeholder="Choose a SonarQube project"
           searchPlaceholder="Search projects"
           loadingText="Loading SonarQube projects…"
@@ -626,7 +626,7 @@ export const ComboboxLoadingMore: Story = {
           [hasMore]="true"
           [loadingMore]="true"
           [localFilter]="false"
-          aria-label="SonarQube project"
+          ariaLabel="SonarQube project"
           [formControl]="picked"
         />
       </div>`,
@@ -674,7 +674,7 @@ export const ComboboxThemeChange: Story = {
     props: { options: WORKFLOWS, picked: new FormControl<string | null>(null) },
     template: `
       <div style="max-width:320px; min-height:320px">
-        <flr-combobox [options]="options" aria-label="Target" [formControl]="picked" />
+        <flr-combobox [options]="options" ariaLabel="Target" [formControl]="picked" />
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -710,7 +710,7 @@ export const ComboboxEmpty: Story = {
         <flr-combobox
           [options]="options"
           [localFilter]="false"
-          aria-label="SonarQube project"
+          ariaLabel="SonarQube project"
           emptyText="The service token cannot see any project. Ask an admin to give it Browse permission."
           [formControl]="picked"
         />
@@ -770,7 +770,7 @@ export const ComboboxLoadFailed: Story = {
             [options]="options"
             [localFilter]="false"
             error="Could not load projects from SonarQube."
-            aria-label="SonarQube project"
+            ariaLabel="SonarQube project"
             [formControl]="picked"
             (retry)="retries.set(retries() + 1)"
           />

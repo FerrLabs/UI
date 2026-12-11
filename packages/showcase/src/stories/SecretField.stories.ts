@@ -25,7 +25,7 @@ const FIELD = `
   <div style="max-width:420px">
     <flr-field label="Webhook secret" hint="Paste it in the Secret field of the SonarQube webhook.">
       <flr-secret-field
-        aria-label="Webhook secret"
+        ariaLabel="Webhook secret"
         [value]="value"
         [revealSeconds]="seconds"
         (copied)="copies.set(copies() + 1)"
@@ -264,7 +264,7 @@ export const LoadedOnDemand: Story = {
         <div style="max-width:420px">
           <flr-field label="Webhook secret">
             <flr-secret-field
-              aria-label="Webhook secret"
+              ariaLabel="Webhook secret"
               [value]="value()"
               [error]="error()"
               (valueRequest)="load()"
@@ -306,7 +306,7 @@ export const CopyOnDemand: Story = {
       template: `
         <div style="max-width:420px">
           <flr-field label="Webhook secret">
-            <flr-secret-field aria-label="Webhook secret" [value]="value()" (valueRequest)="load()" />
+            <flr-secret-field ariaLabel="Webhook secret" [value]="value()" (valueRequest)="load()" />
           </flr-field>
         </div>`,
     };

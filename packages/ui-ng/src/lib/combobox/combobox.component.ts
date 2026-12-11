@@ -81,8 +81,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly noMoreText = input<string>('No more results.');
   readonly error = input<string | null>(null);
   readonly retryLabel = input<string>('Try again');
-  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
-  readonly triggerId = input<string | null>(null, { alias: 'id' });
+  readonly ariaLabel = input<string | null>(null);
+  readonly triggerId = input<string | null>(null);
 
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();
