@@ -263,7 +263,7 @@ has focus so it cannot disappear mid-read or mid-selection; it starts over when 
 
 ```html
 <flr-field label="Webhook secret">
-  <flr-secret-field aria-label="Webhook secret" [value]="secret()" [revealSeconds]="30" />
+  <flr-secret-field ariaLabel="Webhook secret" [value]="secret()" [revealSeconds]="30" />
 </flr-field>
 ```
 
@@ -274,7 +274,7 @@ value is masked again, which is the moment to drop it:
 
 ```html
 <flr-secret-field
-  aria-label="Webhook secret"
+  ariaLabel="Webhook secret"
   [value]="secret()"
   [error]="loadError()"
   (valueRequest)="loadSecret()"

@@ -13,7 +13,7 @@ interface Internals {
   active: Signal<number>;
   summary: Signal<string>;
   selectedLabel: Signal<string | null>;
-  triggerLabel: Signal<string | null>;
+  triggerLabel: Signal<string>;
   activeOptionId: Signal<string | null>;
   empty: Signal<string | null>;
   emptyMessage: Signal<string | null>;
@@ -81,7 +81,11 @@ function focusable() {
 }
 
 function setup(inputs: Record<string, unknown> = {}, host: Partial<HTMLElement> = {}) {
-  const component = createComponent(ComboboxComponent, { options: OPTIONS, ...inputs }, { host });
+  const component = createComponent(
+    ComboboxComponent,
+    { options: OPTIONS, ariaLabel: 'Workflow', ...inputs },
+    { host },
+  );
   const change = vi.fn();
   const touched = vi.fn();
   const search = vi.fn();
@@ -154,11 +158,11 @@ describe('ComboboxComponent selection', () => {
     expect(internals.selectedLabel()).toBe('missing');
   });
 
-  it('builds the trigger aria label only when an aria-label is set', () => {
-    expect(setup().internals.triggerLabel()).toBeNull();
-    const labelled = setup({ ariaLabel: 'Workflow' });
-    labelled.component.writeValue('wf-1');
-    expect(labelled.internals.triggerLabel()).toBe('Workflow: Nightly build');
+  it('names the trigger after its aria label and the current summary', () => {
+    const { component, internals } = setup({ placeholder: 'Choose' });
+    expect(internals.triggerLabel()).toBe('Workflow: Choose');
+    component.writeValue('wf-1');
+    expect(internals.triggerLabel()).toBe('Workflow: Nightly build');
   });
 
   it('keeps the picked label when the option list no longer contains the value', () => {

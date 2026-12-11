@@ -50,8 +50,8 @@ let nextId = 0;
 })
 export class SecretFieldComponent {
   readonly value = input<string | null>(null);
-  readonly ariaLabel = input.required<string>({ alias: 'aria-label' });
-  readonly inputId = input<string | null>(null, { alias: 'id' });
+  readonly ariaLabel = input.required<string>();
+  readonly inputId = input<string | null>(null);
   readonly revealSeconds = input<number>(30);
   readonly error = input<string | null>(null);
   readonly labels = input<Partial<SecretFieldLabels>>({});

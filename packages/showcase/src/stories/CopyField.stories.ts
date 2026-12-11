@@ -129,7 +129,7 @@ export const NextToSecretField: Story = {
           <flr-copy-field aria-label="Webhook URL" [value]="url" />
         </flr-field>
         <flr-field label="Paste this secret" hint="Copy works without showing the secret.">
-          <flr-secret-field aria-label="Webhook secret" [value]="secret" />
+          <flr-secret-field ariaLabel="Webhook secret" [value]="secret" />
         </flr-field>
       </div>`,
   }),
