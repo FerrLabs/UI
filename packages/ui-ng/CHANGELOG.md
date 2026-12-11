@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.77.0] - 2026-12-11
+
+### Features
+
+- feat(ui-ng): list Teams and Admin in the app switcher (#1030)
+
 ## [1.76.3] - 2026-12-09
 
 ### Bug Fixes
