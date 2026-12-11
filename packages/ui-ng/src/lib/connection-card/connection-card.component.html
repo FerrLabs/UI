@@ -42,7 +42,7 @@
         </div>
 
         @if (progress(); as text) {
-          <p class="flr-cc__progress" role="status">{{ text }}</p>
+          <output class="flr-cc__progress">{{ text }}</output>
         }
 
         @if (items().length > 0) {

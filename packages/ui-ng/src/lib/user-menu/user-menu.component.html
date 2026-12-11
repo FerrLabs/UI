@@ -47,7 +47,7 @@
     }
   </button>
 
-  <div flr-menu-content role="none" (keydown.escape)="onEscape($event)">
+  <div flr-menu-content role="presentation" (keydown.escape)="onEscape($event)">
     @if (view() === 'language') {
       <div class="flr-um__view flr-um__view--forward">
         <flr-menu-item [keepOpen]="true" (selected)="showMain()">

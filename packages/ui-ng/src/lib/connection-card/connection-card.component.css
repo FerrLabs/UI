@@ -81,6 +81,7 @@
 }
 
 .flr-cc__progress {
+  display: block;
   margin: 8px 0 0;
   font-size: 13px;
   color: var(--color-fg-2, var(--color-ink-2, #475569));
