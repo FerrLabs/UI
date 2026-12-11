@@ -4,6 +4,13 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.77.1] - 2026-12-11
+
+### Bug Fixes
+
+- fix(ui-ng): use native output for status regions and presentation role (#1033)
+- fix(sonar): clear new-code smells in telemetry, markdown and theme (#1032)
+
 ## [1.77.0] - 2026-12-11
 
 ### Features

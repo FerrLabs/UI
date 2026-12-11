@@ -4,6 +4,12 @@ All notable changes to `telemetry` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.6.5] - 2026-12-11
+
+### Bug Fixes
+
+- fix(sonar): clear new-code smells in telemetry, markdown and theme (#1032)
+
 ## [0.6.4] - 2026-12-04
 
 ### Bug Fixes
