@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.1] - 2026-12-12
+
+### Bug Fixes
+
+- fix(ui-ng): keep toasts above the project-switcher panel and focus on the grip after a rollback (#1041)
+
 ## [2.1.0] - 2026-12-12
 
 ### Features
