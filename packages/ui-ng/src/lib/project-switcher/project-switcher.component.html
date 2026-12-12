@@ -61,10 +61,9 @@
   [cdkConnectedOverlayDisableClose]="true"
   (detach)="close()"
 >
-  <div
+  <fieldset
     #panel
     class="flr-ps__panel"
-    role="group"
     animate.leave="flr-ps__panel--leaving"
     [class.flr-ps__panel--brand]="variant() === 'brand'"
     [class.flr-ps__panel--compact]="compact()"
@@ -148,5 +147,5 @@
         </button>
       }
     }
-  </div>
+  </fieldset>
 </ng-template>

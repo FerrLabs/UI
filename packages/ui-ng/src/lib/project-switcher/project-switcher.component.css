@@ -151,8 +151,9 @@ flr-project-switcher.flr-ps--compact .flr-ps__brand:hover .flr-ps__monogram {
 .flr-ps__panel {
   flex: none;
   box-sizing: border-box;
+  min-width: 0;
   max-width: 100%;
-  margin-top: 4px;
+  margin: 4px 0 0;
   background: var(--color-card, #fff);
   border: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
   border-radius: var(--radius-modal, 24px);
