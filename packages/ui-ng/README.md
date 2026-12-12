@@ -125,6 +125,9 @@ the movable items in their new order, once per drop. The switcher stays controll
   Escape closes the panel only when nothing is picked up.
 - An item with `pinned: true` has no grip, keeps its place and is left out of the emitted ids.
 - Grips are hidden while the search field has text and when fewer than two items can move.
+- Toasts of `flr-toast-container` show above the open panel, and their buttons (Undo, Try
+  again, Dismiss) do not close it. When the host puts the previous `items` back while the
+  panel is open, focus returns to the grip of the row that had moved.
 - Each step is announced in a polite live region. Pass `reorderLabels` to translate the copy,
   starting from `DEFAULT_REORDER_LABELS`. `{label}`, `{position}` and `{total}` are replaced by
   the switcher.

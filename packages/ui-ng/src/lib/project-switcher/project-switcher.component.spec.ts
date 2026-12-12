@@ -289,6 +289,18 @@ describe('ProjectSwitcherComponent', () => {
       expect(projects.isOpen).toBe(false);
     });
 
+    it('stays open on a press or a focus move into a toast', () => {
+      const { projects } = setup();
+      projects.usePanel(() => false);
+      projects.doToggle();
+      const inToast = Object.assign(new FakeNode(), {
+        closest: (selector: string) => (selector === 'flr-toast-container' ? {} : null),
+      });
+      projects.documentDown(inToast);
+      projects.focusOut(inToast);
+      expect(projects.isOpen).toBe(true);
+    });
+
     it('ignores a press inside the panel', () => {
       const { projects } = setup();
       projects.usePanel(() => true);
@@ -838,6 +850,54 @@ describe('ProjectSwitcherComponent', () => {
         projects.rowClick('b');
         harness.flush();
         expect(grips['w'].focus).toHaveBeenCalledTimes(1);
+      });
+
+      function dropped() {
+        const context = focusable();
+        const { projects, harness, grips, ownerDocument } = context;
+        projects.dragDrop('b', 1);
+        setInput(projects.items, [accounts[0], accounts[3], accounts[1], accounts[2]]);
+        harness.flush();
+        ownerDocument.activeElement = grips['b'];
+        Object.values(grips).forEach((grip) => grip.focus.mockClear());
+        return context;
+      }
+
+      it('returns to the grip of the moved row when the host rolls the order back', () => {
+        const { projects, harness, grips, ownerDocument } = dropped();
+        setInput(projects.items, accounts);
+        ownerDocument.activeElement = body;
+        harness.flush();
+        expect(grips['b'].focus).toHaveBeenCalledTimes(1);
+        expect(grips['w'].focus).not.toHaveBeenCalled();
+      });
+
+      it('does not take focus on a rollback when the user is on another control', () => {
+        const { projects, harness, grips, ownerDocument } = dropped();
+        ownerDocument.activeElement = elsewhere;
+        setInput(projects.items, accounts);
+        harness.flush();
+        expect(grips['b'].focus).not.toHaveBeenCalled();
+      });
+
+      it('does not refocus when the host refreshes the items in the same order', () => {
+        const { projects, harness, grips, ownerDocument } = dropped();
+        ownerDocument.activeElement = body;
+        setInput(
+          projects.items,
+          [accounts[0], accounts[3], accounts[1], accounts[2]].map((item) => ({ ...item })),
+        );
+        harness.flush();
+        expect(grips['b'].focus).not.toHaveBeenCalled();
+      });
+
+      it('does not refocus on a rollback after the panel closed', () => {
+        const { projects, harness, grips, ownerDocument } = dropped();
+        projects.doClose();
+        ownerDocument.activeElement = body;
+        setInput(projects.items, accounts);
+        harness.flush();
+        expect(grips['b'].focus).not.toHaveBeenCalled();
       });
 
       it('returns to the grip after Cancel removed the focused button', () => {

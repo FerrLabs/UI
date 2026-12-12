@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+} from '@angular/core';
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import { ToastService, ToastVariant } from './toast.service';
+import { leaveTopLayer, raiseToTopLayer, TOAST_CONTAINER_SELECTOR } from './top-layer';
 
 const ICON: Record<ToastVariant, string> = {
   info: GLYPHS_16.info,
@@ -11,7 +20,8 @@ const ICON: Record<ToastVariant, string> = {
 };
 
 @Component({
-  selector: 'flr-toast-container',
+  selector: TOAST_CONTAINER_SELECTOR,
+  host: { popover: 'manual' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconMarkupDirective],
   templateUrl: './toast-container.component.html',
@@ -22,6 +32,18 @@ export class ToastContainerComponent {
 
   protected readonly toasts = this.service.toasts;
   protected readonly closeIcon = GLYPHS_16.close;
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const doc = inject(DOCUMENT);
+    effect(() => (this.toasts().length ? raiseToTopLayer(host) : leaveTopLayer(host)));
+    const stayAbove = (event: Event) => {
+      const opened = (event as ToggleEvent).newState === 'open' && event.target !== host;
+      if (opened && this.toasts().length) raiseToTopLayer(host);
+    };
+    doc.addEventListener('toggle', stayAbove, true);
+    inject(DestroyRef).onDestroy(() => doc.removeEventListener('toggle', stayAbove, true));
+  }
 
   protected icon(variant: ToastVariant): string {
     return ICON[variant];
