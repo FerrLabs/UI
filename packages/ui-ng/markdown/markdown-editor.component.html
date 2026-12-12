@@ -14,9 +14,8 @@
         (selected)="mode.set('preview')"
       />
     </flr-tabs>
-    <div
+    <fieldset
       class="flr-md-editor__toolbar"
-      role="group"
       [attr.aria-label]="resolvedLabels().formatting"
       [hidden]="previewing()"
     >
@@ -54,7 +53,7 @@
           </span>
         </flr-button>
       }
-    </div>
+    </fieldset>
   </div>
 
   <div

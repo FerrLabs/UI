@@ -1,12 +1,12 @@
 <ng-template #panel>
-  <div
+  <dialog
+    open
     class="flr-drawer__panel"
     [class.flr-drawer__panel--left]="side() === 'left'"
     [class.flr-drawer__panel--right]="side() === 'right'"
     [class.flr-drawer__panel--bottom]="side() === 'bottom'"
     cdkTrapFocus
     cdkTrapFocusAutoCapture
-    role="dialog"
     aria-modal="true"
     [attr.aria-labelledby]="title() ? titleId : null"
     [style.width.px]="width()"
@@ -42,5 +42,5 @@
     }
     <div class="flr-drawer__body"><ng-content /></div>
     <div class="flr-drawer__footer"><ng-content select="[drawer-footer]" /></div>
-  </div>
+  </dialog>
 </ng-template>
