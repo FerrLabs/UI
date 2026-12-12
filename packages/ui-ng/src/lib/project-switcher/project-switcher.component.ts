@@ -362,8 +362,12 @@ export class ProjectSwitcherComponent {
   }
 
   private focusGrip(id: string): void {
+    const doc = this.hostEl.nativeElement.ownerDocument;
+    const before = doc?.activeElement;
     afterNextRender(
       () => {
+        const active = doc?.activeElement;
+        if (active && active !== before && active !== doc.body) return;
         const grip = this.grips()[movableIds(this.ordered()).indexOf(id)]?.nativeElement;
         grip?.focus({ preventScroll: true });
         grip?.parentElement?.scrollIntoView({ block: 'nearest' });

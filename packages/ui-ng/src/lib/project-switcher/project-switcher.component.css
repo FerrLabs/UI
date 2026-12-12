@@ -344,7 +344,7 @@ flr-project-switcher.flr-ps--compact .flr-ps__brand:hover .flr-ps__monogram {
 .flr-ps__row.cdk-drag-animating {
   transition: transform 160ms ease-out;
 }
-.flr-ps__list.cdk-drop-list-dragging .flr-ps__row:not(.cdk-drag-placeholder) {
+.flr-ps__list.cdk-drop-list-dragging .flr-ps__row:not(.cdk-drag-placeholder, .cdk-drag-animating) {
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 }
 .flr-ps__list.cdk-drop-list-dragging,
@@ -476,7 +476,8 @@ flr-project-switcher.flr-ps--compact .flr-ps__brand:hover .flr-ps__monogram {
   .flr-ps__footer-btn,
   .flr-ps__row--reorder,
   .flr-ps__row.cdk-drag-animating,
-  .flr-ps__list.cdk-drop-list-dragging .flr-ps__row:not(.cdk-drag-placeholder) {
+  .flr-ps__list.cdk-drop-list-dragging
+    .flr-ps__row:not(.cdk-drag-placeholder, .cdk-drag-animating) {
     transition: none;
   }
   .flr-ps__panel,

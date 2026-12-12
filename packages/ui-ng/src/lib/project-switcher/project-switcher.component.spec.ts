@@ -127,6 +127,12 @@ class Probe extends ProjectSwitcherComponent {
   private find(id: string): ProjectSwitcherItem {
     return this.items().find((item) => item.id === id) as ProjectSwitcherItem;
   }
+  useGrips(ids: readonly string[]): Record<string, { focus: ReturnType<typeof vi.fn> }> {
+    const grips = Object.fromEntries(ids.map((id) => [id, { focus: vi.fn() }]));
+    (this as unknown as Record<string, unknown>)['grips'] = () =>
+      this.filteredIds.filter((id) => id in grips).map((id) => ({ nativeElement: grips[id] }));
+    return grips;
+  }
   replaceSearchInput(focus: () => void): void {
     (this as unknown as Record<string, unknown>)['searchInput'] = () => ({
       nativeElement: { focus },
@@ -141,13 +147,22 @@ const items: ProjectSwitcherItem[] = [
 ];
 
 function setup(
-  options: { contains?: (t: unknown) => boolean; shellCollapsed?: boolean; width?: number } = {},
+  options: {
+    contains?: (t: unknown) => boolean;
+    shellCollapsed?: boolean;
+    width?: number;
+    ownerDocument?: { activeElement: unknown; body: unknown };
+  } = {},
 ) {
   const providers: { provide: unknown; useValue: unknown }[] = [
     {
       provide: ElementRef,
       useValue: {
-        nativeElement: { contains: options.contains ?? (() => false), offsetWidth: options.width },
+        nativeElement: {
+          contains: options.contains ?? (() => false),
+          offsetWidth: options.width,
+          ownerDocument: options.ownerDocument,
+        },
       },
     },
   ];
@@ -772,6 +787,70 @@ describe('ProjectSwitcherComponent', () => {
       projects.escape();
       expect(projects.isOpen).toBe(false);
       expect(emitted).toEqual([]);
+    });
+
+    describe('focus after a step', () => {
+      const body = { name: 'body' };
+      const elsewhere = { name: 'next control' };
+
+      function focusable() {
+        const ownerDocument: { activeElement: unknown; body: unknown } = {
+          activeElement: null,
+          body,
+        };
+        const { projects, harness } = setup({ contains: () => true, ownerDocument });
+        setInput(projects.items, accounts);
+        setInput(projects.reorderable, true);
+        projects.doToggle();
+        const grips = projects.useGrips(['w', 'p', 'b']);
+        return { projects, harness, grips, ownerDocument };
+      }
+
+      it('returns to the grip of the moved row once the list has rendered', () => {
+        const { projects, harness, grips, ownerDocument } = focusable();
+        ownerDocument.activeElement = grips['w'];
+        projects.grip('w');
+        projects.gripKey('w', 'ArrowDown');
+        ownerDocument.activeElement = body;
+        harness.flush();
+        expect(grips['w'].focus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(grips['p'].focus).not.toHaveBeenCalled();
+      });
+
+      it('leaves focus alone when the user tabbed away before the list rendered', () => {
+        const { projects, harness, grips, ownerDocument } = focusable();
+        ownerDocument.activeElement = grips['w'];
+        projects.grip('w');
+        harness.flush();
+        grips['w'].focus.mockClear();
+        projects.gripKey('w', 'ArrowDown');
+        ownerDocument.activeElement = elsewhere;
+        harness.flush();
+        expect(grips['w'].focus).not.toHaveBeenCalled();
+      });
+
+      it('moves focus from the clicked row to the grip of the placed row', () => {
+        const { projects, harness, grips, ownerDocument } = focusable();
+        projects.grip('w');
+        harness.flush();
+        grips['w'].focus.mockClear();
+        ownerDocument.activeElement = elsewhere;
+        projects.rowClick('b');
+        harness.flush();
+        expect(grips['w'].focus).toHaveBeenCalledTimes(1);
+      });
+
+      it('returns to the grip after Cancel removed the focused button', () => {
+        const { projects, harness, grips, ownerDocument } = focusable();
+        projects.grip('p');
+        harness.flush();
+        grips['p'].focus.mockClear();
+        ownerDocument.activeElement = elsewhere;
+        projects.cancel();
+        ownerDocument.activeElement = body;
+        harness.flush();
+        expect(grips['p'].focus).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('forgets the pick up when the panel closes', () => {
