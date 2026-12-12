@@ -17,6 +17,9 @@ export const GLYPHS = {
   chevronRight: stroke(`<path d="m9.5 6 6 6-6 6"/>`),
   chevronLeft: stroke(`<path d="m14.5 6-6 6 6 6"/>`),
   check: stroke(`<path d="m5 12.5 4.5 4.5L19 7.5"/>`),
+  gripVertical: stroke(
+    `<circle cx="9" cy="6" r="0.875"/><circle cx="9" cy="12" r="0.875"/><circle cx="9" cy="18" r="0.875"/><circle cx="15" cy="6" r="0.875"/><circle cx="15" cy="12" r="0.875"/><circle cx="15" cy="18" r="0.875"/>`,
+  ),
   chevronDown: stroke(`<path d="m6 9.5 6 6 6-6"/>`),
   arrowRight: stroke(
     `<g class="fi-nx"><path d="M4.5 12h15"/><path d="m13 5.5 6.5 6.5-6.5 6.5"/></g>`,
