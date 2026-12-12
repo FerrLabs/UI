@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHELL_CONTEXT } from '../shell/shell-context';
 import { createHarness, setInput } from '../testing/component-harness';
 import { ProjectSwitcherComponent, type ProjectSwitcherItem } from './project-switcher.component';
+import { DEFAULT_REORDER_LABELS } from './reorder-labels';
 
 class Probe extends ProjectSwitcherComponent {
   get isOpen(): boolean {
@@ -13,7 +14,7 @@ class Probe extends ProjectSwitcherComponent {
     return this.query();
   }
   set queryValue(value: string) {
-    this.query.set(value);
+    this.onQuery(value);
   }
   get highlighted(): number {
     return this.highlight();
@@ -81,6 +82,50 @@ class Probe extends ProjectSwitcherComponent {
     (this as unknown as Record<string, unknown>)['rows'] = () =>
       rows.map((nativeElement) => ({ nativeElement }));
     return rows;
+  }
+  get reorders(): boolean {
+    return this.canReorder();
+  }
+  get pickedId(): string | null {
+    return this.picked()?.item.id ?? null;
+  }
+  get said(): string {
+    return this.announcement();
+  }
+  get hintText(): string {
+    return this.hint();
+  }
+  grip(id: string): void {
+    this.onGripClick(this.find(id));
+  }
+  gripKey(id: string, key: string): KeyboardEvent {
+    const event = { key, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+    this.onGripKeydown(event, this.find(id));
+    return event;
+  }
+  rowClick(id: string): void {
+    this.onRowClick(this.find(id));
+  }
+  escape(): void {
+    this.onEscape();
+  }
+  cancel(): void {
+    this.cancelPickup();
+  }
+  dragStart(): void {
+    this.onDragStart();
+  }
+  dragDrop(id: string, currentIndex: number): void {
+    this.onDragDrop({ item: { data: this.find(id) }, currentIndex } as never);
+  }
+  sortableAt(index: number): boolean {
+    return this.canSortAt(index);
+  }
+  gripName(id: string): string {
+    return this.gripLabel(this.find(id));
+  }
+  private find(id: string): ProjectSwitcherItem {
+    return this.items().find((item) => item.id === id) as ProjectSwitcherItem;
   }
   replaceSearchInput(focus: () => void): void {
     (this as unknown as Record<string, unknown>)['searchInput'] = () => ({
@@ -508,6 +553,236 @@ describe('ProjectSwitcherComponent', () => {
       projects.documentDown({});
       expect(contains).not.toHaveBeenCalled();
       expect(projects.queryValue).toBe('keep');
+    });
+  });
+
+  describe('reordering', () => {
+    const accounts: ProjectSwitcherItem[] = [
+      { id: 'all', label: 'All accounts', pinned: true },
+      { id: 'w', label: 'Work' },
+      { id: 'p', label: 'Personal' },
+      { id: 'b', label: 'Billing' },
+    ];
+
+    function reorderable() {
+      const { projects } = setup({ contains: () => true });
+      setInput(projects.items, accounts);
+      setInput(projects.reorderable, true);
+      const emitted: (readonly string[])[] = [];
+      const selected: string[] = [];
+      projects.reorder.subscribe((ids) => emitted.push(ids));
+      projects.selectItem.subscribe((id) => selected.push(id));
+      projects.doToggle();
+      return { projects, emitted, selected };
+    }
+
+    it('is off unless the host opts in', () => {
+      const { projects } = setup();
+      expect(projects.reorders).toBe(false);
+      setInput(projects.reorderable, true);
+      expect(projects.reorders).toBe(true);
+    });
+
+    it('is off when fewer than two rows can move', () => {
+      const { projects } = reorderable();
+      setInput(projects.items, accounts.slice(0, 2));
+      expect(projects.reorders).toBe(false);
+    });
+
+    it('is off while the search field has text and drops the picked row back', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('w');
+      projects.gripKey('w', 'ArrowDown');
+      projects.queryValue = 'a';
+      expect(projects.reorders).toBe(false);
+      expect(projects.pickedId).toBeNull();
+      expect(projects.filteredIds).toEqual(['all', 'p']);
+      projects.queryValue = '';
+      expect(projects.filteredIds).toEqual(['all', 'w', 'p', 'b']);
+      expect(emitted).toEqual([]);
+    });
+
+    it('names the grip after its row', () => {
+      const { projects } = reorderable();
+      expect(projects.gripName('w')).toBe('Reorder Work');
+      setInput(projects.reorderLabels, { ...DEFAULT_REORDER_LABELS, grip: 'Déplacer {label}' });
+      expect(projects.gripName('w')).toBe('Déplacer Work');
+    });
+
+    it('picks a row up, moves it with the arrow keys and emits only on drop', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('w');
+      expect(projects.pickedId).toBe('w');
+      expect(projects.hintText).toBe('Choose where Work goes');
+      expect(projects.said).toBe('Work picked up, position 1 of 3.');
+
+      const event = projects.gripKey('w', 'ArrowDown');
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(projects.filteredIds).toEqual(['all', 'p', 'w', 'b']);
+      expect(projects.said).toBe('Work, position 2 of 3.');
+      expect(emitted).toEqual([]);
+
+      projects.grip('w');
+      expect(projects.pickedId).toBeNull();
+      expect(projects.said).toBe('Work dropped at position 2 of 3.');
+      expect(emitted).toEqual([['p', 'w', 'b']]);
+    });
+
+    it('goes to the first and last movable place with Home and End, never past a pinned row', () => {
+      const { projects } = reorderable();
+      projects.grip('p');
+      projects.gripKey('p', 'Home');
+      expect(projects.filteredIds).toEqual(['all', 'p', 'w', 'b']);
+      projects.gripKey('p', 'ArrowUp');
+      expect(projects.filteredIds).toEqual(['all', 'p', 'w', 'b']);
+      projects.gripKey('p', 'End');
+      expect(projects.filteredIds).toEqual(['all', 'w', 'b', 'p']);
+      projects.gripKey('p', 'ArrowDown');
+      expect(projects.said).toBe('Personal, position 3 of 3.');
+    });
+
+    it('leaves the keys alone on a grip that is not picked up', () => {
+      const { projects } = reorderable();
+      const idle = projects.gripKey('w', 'ArrowDown');
+      expect(idle.preventDefault).not.toHaveBeenCalled();
+      projects.grip('w');
+      const other = projects.gripKey('p', 'ArrowDown');
+      const letter = projects.gripKey('w', 'a');
+      expect(other.preventDefault).not.toHaveBeenCalled();
+      expect(letter.preventDefault).not.toHaveBeenCalled();
+      expect(projects.filteredIds).toEqual(['all', 'w', 'p', 'b']);
+    });
+
+    it('does not emit when the row is dropped where it was', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('w');
+      projects.gripKey('w', 'ArrowDown');
+      projects.gripKey('w', 'ArrowUp');
+      projects.grip('w');
+      expect(emitted).toEqual([]);
+      expect(projects.said).toBe('Work dropped at position 1 of 3.');
+    });
+
+    it('cancels the pick up on Escape and keeps the panel open', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('b');
+      projects.gripKey('b', 'Home');
+      projects.escape();
+      expect(projects.pickedId).toBeNull();
+      expect(projects.isOpen).toBe(true);
+      expect(projects.filteredIds).toEqual(['all', 'w', 'p', 'b']);
+      expect(projects.said).toBe('Move cancelled. Billing is back at position 3.');
+      expect(emitted).toEqual([]);
+      projects.escape();
+      expect(projects.isOpen).toBe(false);
+    });
+
+    it('cancels from the hint line button', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('w');
+      projects.gripKey('w', 'End');
+      projects.cancel();
+      expect(projects.filteredIds).toEqual(['all', 'w', 'p', 'b']);
+      expect(emitted).toEqual([]);
+    });
+
+    it('places the picked row on the row that is clicked, without switching', () => {
+      const { projects, emitted, selected } = reorderable();
+      projects.grip('w');
+      projects.rowClick('b');
+      expect(emitted).toEqual([['p', 'b', 'w']]);
+      expect(selected).toEqual([]);
+      expect(projects.isOpen).toBe(true);
+      expect(projects.pickedId).toBeNull();
+    });
+
+    it('places the picked row from the grip of another row', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('b');
+      projects.grip('w');
+      expect(emitted).toEqual([['b', 'w', 'p']]);
+    });
+
+    it('keeps the picked row below a pinned row that is clicked', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('b');
+      projects.rowClick('all');
+      expect(emitted).toEqual([['b', 'w', 'p']]);
+    });
+
+    it('still switches on a row click when nothing is picked up', () => {
+      const { projects, emitted, selected } = reorderable();
+      projects.rowClick('p');
+      expect(selected).toEqual(['p']);
+      expect(emitted).toEqual([]);
+      expect(projects.isOpen).toBe(false);
+    });
+
+    it('emits the new order after a drag, from the row index of the drop', () => {
+      const { projects, emitted } = reorderable();
+      projects.dragStart();
+      projects.dragDrop('b', 1);
+      expect(emitted).toEqual([['b', 'w', 'p']]);
+      expect(projects.said).toBe('Billing dropped at position 1 of 3.');
+      expect(projects.isOpen).toBe(true);
+    });
+
+    it('does not emit after a drag that ends where it started', () => {
+      const { projects, emitted } = reorderable();
+      projects.dragStart();
+      projects.dragDrop('p', 2);
+      expect(emitted).toEqual([]);
+    });
+
+    it('lets rows sort over movable rows only', () => {
+      const { projects } = reorderable();
+      expect(projects.sortableAt(0)).toBe(false);
+      expect(projects.sortableAt(1)).toBe(true);
+    });
+
+    it('ignores Escape during a drag and ends a pick up when a drag starts', () => {
+      const { projects } = reorderable();
+      projects.grip('w');
+      projects.dragStart();
+      expect(projects.pickedId).toBeNull();
+      projects.escape();
+      expect(projects.isOpen).toBe(true);
+      projects.dragDrop('w', 1);
+      projects.escape();
+      expect(projects.isOpen).toBe(false);
+    });
+
+    it('keeps the pick up when the host refreshes the items', () => {
+      const { projects } = reorderable();
+      projects.grip('w');
+      projects.gripKey('w', 'End');
+      setInput(projects.items, [...accounts, { id: 'n', label: 'New' }]);
+      expect(projects.pickedId).toBe('w');
+      expect(projects.filteredIds).toEqual(['all', 'p', 'b', 'w', 'n']);
+    });
+
+    it('ends the pick up when the picked row is removed or pinned', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('w');
+      setInput(
+        projects.items,
+        accounts.filter((account) => account.id !== 'w'),
+      );
+      expect(projects.pickedId).toBeNull();
+      projects.escape();
+      expect(projects.isOpen).toBe(false);
+      expect(emitted).toEqual([]);
+    });
+
+    it('forgets the pick up when the panel closes', () => {
+      const { projects, emitted } = reorderable();
+      projects.grip('w');
+      projects.gripKey('w', 'End');
+      projects.doClose();
+      projects.doToggle();
+      expect(projects.pickedId).toBeNull();
+      expect(projects.filteredIds).toEqual(['all', 'w', 'p', 'b']);
+      expect(emitted).toEqual([]);
     });
   });
 });

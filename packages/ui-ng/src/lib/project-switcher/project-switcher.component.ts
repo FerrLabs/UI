@@ -1,10 +1,13 @@
 import {
+  afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -12,6 +15,7 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
+import { CdkDrag, CdkDragHandle, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
@@ -21,9 +25,22 @@ import { IconPlayDirective } from '../icon/icon-play.directive';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { SHELL_CONTEXT } from '../shell/shell-context';
 import { enterPanelOnTab, leavePanelOnTab } from '../overlay/panel-tab';
+import { applyOrder, movableIds, moveToPosition, moveToRow, sameOrder } from './reorder';
+import {
+  DEFAULT_REORDER_LABELS,
+  fillReorderLabel,
+  type ProjectSwitcherReorderLabels,
+} from './reorder-labels';
 
 const COMPACT_PANEL_WIDTH = 280;
 const CARD_INSET = 12;
+
+let nextId = 0;
+
+interface Pickup {
+  readonly id: string;
+  readonly ids: readonly string[];
+}
 
 export interface ProjectSwitcherItem {
   readonly id: string;
@@ -32,6 +49,7 @@ export interface ProjectSwitcherItem {
   readonly meta?: string;
   readonly href?: string;
   readonly searchTerms?: string;
+  readonly pinned?: boolean;
 }
 
 export interface ProjectSwitcherPlaceholder {
@@ -45,10 +63,18 @@ export interface ProjectSwitcherPlaceholder {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['../overlay/cdk-overlay.css', './project-switcher.component.css'],
-  imports: [SiteCardComponent, IconPlayDirective, IconMarkupDirective, OverlayModule],
+  imports: [
+    SiteCardComponent,
+    IconPlayDirective,
+    IconMarkupDirective,
+    OverlayModule,
+    CdkDropList,
+    CdkDrag,
+    CdkDragHandle,
+  ],
   host: {
     '(document:mousedown)': 'onDocumentDown($event)',
-    '(document:keydown.escape)': 'close()',
+    '(document:keydown.escape)': 'onEscape()',
     '(focusout)': 'onFocusOut($event)',
     '[attr.title]': 'null',
     '[class.flr-ps--brand]': "variant() === 'brand'",
@@ -58,6 +84,8 @@ export interface ProjectSwitcherPlaceholder {
 })
 export class ProjectSwitcherComponent {
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  protected readonly gripHintId = `flr-ps-${nextId++}-grip-hint`;
   protected readonly origin = this.hostEl;
   protected readonly glyphs = GLYPHS_16;
   private readonly shell = inject(SHELL_CONTEXT, { optional: true });
@@ -65,6 +93,7 @@ export class ProjectSwitcherComponent {
   private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly originWidth = signal(0);
   private readonly rows = viewChildren<ElementRef<HTMLButtonElement>>('row');
+  private readonly grips = viewChildren<ElementRef<HTMLButtonElement>>('grip');
 
   readonly current = input<ProjectSwitcherItem | null>(null);
   readonly items = input<readonly ProjectSwitcherItem[]>([]);
@@ -82,18 +111,47 @@ export class ProjectSwitcherComponent {
   });
   readonly emptyState = input('No results');
   readonly noResultsState = input('No matches');
+  readonly reorderable = input(false, { transform: booleanAttribute });
+  readonly reorderLabels = input<ProjectSwitcherReorderLabels>(DEFAULT_REORDER_LABELS);
 
   readonly selectItem = output<string>();
   readonly create = output<void>();
   readonly viewAll = output<void>();
+  readonly reorder = output<readonly string[]>();
 
   protected readonly open = signal(false);
   protected readonly query = signal('');
   protected readonly highlight = signal(0);
+  protected readonly announcement = signal('');
+  private readonly dragging = signal(false);
+  private readonly pickup = signal<Pickup | null>(null);
+
+  protected readonly canReorder = computed(
+    () => this.reorderable() && !this.query().trim() && movableIds(this.items()).length > 1,
+  );
+
+  protected readonly picked = computed(() => {
+    const pickup = this.pickup();
+    if (!pickup || !this.canReorder()) return null;
+    const item = this.items().find((it) => it.id === pickup.id && !it.pinned);
+    return item ? { item, ids: pickup.ids } : null;
+  });
+
+  private readonly ordered = computed(() => {
+    const picked = this.picked();
+    return picked ? applyOrder(this.items(), picked.ids) : this.items();
+  });
+
+  protected readonly hint = computed(() => {
+    const picked = this.picked();
+    return picked ? fillReorderLabel(this.reorderLabels().hint, { label: picked.item.label }) : '';
+  });
+
+  protected readonly canSortAt = (index: number): boolean => !this.ordered()[index]?.pinned;
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
-    const items = this.items();
+    const items = this.ordered();
     if (!q) return items;
     return items.filter(
       (it) =>
@@ -194,6 +252,124 @@ export class ProjectSwitcherComponent {
   protected close(): void {
     this.open.set(false);
     this.query.set('');
+    this.pickup.set(null);
+    this.dragging.set(false);
+  }
+
+  protected onQuery(value: string): void {
+    this.query.set(value);
+    if (value.trim()) this.pickup.set(null);
+  }
+
+  protected onEscape(): void {
+    if (this.dragging()) return;
+    if (this.picked()) this.cancelPickup();
+    else this.close();
+  }
+
+  protected gripLabel(item: ProjectSwitcherItem): string {
+    return fillReorderLabel(this.reorderLabels().grip, { label: item.label });
+  }
+
+  protected onRowClick(item: ProjectSwitcherItem): void {
+    if (this.picked()) this.placeAt(item);
+    else this.onSelect(item);
+  }
+
+  protected onGripClick(item: ProjectSwitcherItem): void {
+    const picked = this.picked();
+    if (!picked) this.pickUp(item);
+    else if (picked.item.id === item.id) this.drop();
+    else this.placeAt(item);
+  }
+
+  protected onGripKeydown(event: KeyboardEvent, item: ProjectSwitcherItem): void {
+    const picked = this.picked();
+    if (picked?.item.id !== item.id) return;
+    const position = picked.ids.indexOf(item.id);
+    const targets: Record<string, number> = {
+      ArrowUp: position - 1,
+      ArrowDown: position + 1,
+      Home: 0,
+      End: picked.ids.length - 1,
+    };
+    const target = targets[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    const ids = movableIds(moveToPosition(this.ordered(), item.id, target));
+    if (sameOrder(ids, picked.ids)) return;
+    this.pickup.set({ id: item.id, ids });
+    this.announce(this.reorderLabels().moved, item, ids);
+    this.focusGrip(item.id);
+  }
+
+  protected cancelPickup(): void {
+    const picked = this.picked();
+    if (!picked) return;
+    this.pickup.set(null);
+    this.announce(this.reorderLabels().cancelled, picked.item, movableIds(this.items()));
+    this.focusGrip(picked.item.id);
+  }
+
+  protected onDragStart(): void {
+    this.pickup.set(null);
+    this.dragging.set(true);
+  }
+
+  protected onDragDrop(event: CdkDragDrop<unknown, unknown, ProjectSwitcherItem>): void {
+    this.dragging.set(false);
+    const item = event.item.data;
+    this.commit(item, movableIds(moveToRow(this.items(), item.id, event.currentIndex)));
+  }
+
+  private pickUp(item: ProjectSwitcherItem): void {
+    const ids = movableIds(this.items());
+    this.pickup.set({ id: item.id, ids });
+    this.announce(this.reorderLabels().pickedUp, item, ids);
+    this.focusGrip(item.id);
+  }
+
+  private placeAt(target: ProjectSwitcherItem): void {
+    const picked = this.picked();
+    if (!picked) return;
+    const ordered = this.ordered();
+    const ids = movableIds(moveToRow(ordered, picked.item.id, ordered.indexOf(target)));
+    this.pickup.set({ id: picked.item.id, ids });
+    this.drop();
+  }
+
+  private drop(): void {
+    const picked = this.picked();
+    if (!picked) return;
+    this.pickup.set(null);
+    this.commit(picked.item, picked.ids);
+  }
+
+  private commit(item: ProjectSwitcherItem, ids: readonly string[]): void {
+    this.announce(this.reorderLabels().dropped, item, ids);
+    if (!sameOrder(ids, movableIds(this.items()))) this.reorder.emit(ids);
+    this.focusGrip(item.id);
+  }
+
+  private announce(template: string, item: ProjectSwitcherItem, ids: readonly string[]): void {
+    this.announcement.set(
+      fillReorderLabel(template, {
+        label: item.label,
+        position: ids.indexOf(item.id) + 1,
+        total: ids.length,
+      }),
+    );
+  }
+
+  private focusGrip(id: string): void {
+    afterNextRender(
+      () => {
+        const grip = this.grips()[movableIds(this.ordered()).indexOf(id)]?.nativeElement;
+        grip?.focus({ preventScroll: true });
+        grip?.parentElement?.scrollIntoView({ block: 'nearest' });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected onSelect(item: ProjectSwitcherItem): void {

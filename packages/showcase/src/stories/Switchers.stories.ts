@@ -4,10 +4,13 @@ import {
   LogoMarkComponent,
   ProjectSwitcherComponent,
   SiteSwitcherComponent,
+  type ProjectSwitcherItem,
 } from '@ferrlabs/ui-ng';
 import { icons } from '@ferrlabs/ui-foundation/icons';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const PROJECTS = [
   { id: 'cloud', label: 'FerrLabs Cloud', meta: '12 agents' },
@@ -129,4 +132,116 @@ export const ProjectSwitcherIconMarkup: Story = {
         <flr-project-switcher [items]="items" [current]="current" title="Switch project" />
       </div>`,
   }),
+};
+
+const ALL_ACCOUNTS: ProjectSwitcherItem = {
+  id: 'all',
+  label: 'All accounts',
+  meta: '13 accounts',
+  pinned: true,
+};
+
+const ACCOUNTS: readonly ProjectSwitcherItem[] = [
+  'Work',
+  'Personal',
+  'Billing',
+  'Support',
+  'Newsletter',
+  'Recruiting',
+  'Press',
+  'Legal',
+  'Security',
+  'Partners',
+  'Events',
+  'Archive',
+  'A very long account name that has to truncate',
+].map((label, index) => ({
+  id: `account-${index + 1}`,
+  label,
+  meta: `${label.toLowerCase().replaceAll(' ', '.')}@example.com`,
+}));
+
+@Component({
+  selector: 'flr-reorder-demo',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ProjectSwitcherComponent],
+  template: `
+    <div style="max-width:320px">
+      <flr-project-switcher
+        title="Switch account"
+        searchPlaceholder="Search accounts…"
+        createLabel="Add account"
+        reorderable
+        [items]="items()"
+        [current]="current"
+        (reorder)="order.set($event)"
+      />
+      <p data-testid="order" style="margin-top:12px; font-size:12px; color:var(--color-ink-2)">
+        {{ labels() }}
+      </p>
+    </div>
+  `,
+})
+class ReorderDemoComponent {
+  protected readonly current = ACCOUNTS[0];
+  protected readonly order = signal(ACCOUNTS.map((account) => account.id));
+  protected readonly items = computed(() => [
+    ALL_ACCOUNTS,
+    ...this.order().flatMap((id) => ACCOUNTS.filter((account) => account.id === id)),
+  ]);
+  protected readonly labels = computed(() =>
+    this.items()
+      .slice(1, 4)
+      .map((item) => item.label)
+      .join(', '),
+  );
+}
+
+const reorderDemo = () => ({
+  moduleMetadata: { imports: [ReorderDemoComponent] },
+  template: `<flr-reorder-demo />`,
+});
+
+export const ProjectSwitcherReorder: Story = {
+  render: reorderDemo,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: /Work/ }));
+    const grip = await page.findByRole('button', { name: 'Reorder Work' });
+    await waitFor(() =>
+      expect(page.getByRole('textbox', { name: 'Switch account' })).toHaveFocus(),
+    );
+    grip.focus();
+    await userEvent.keyboard(' {ArrowDown}{ArrowDown}');
+    await waitFor(() =>
+      expect(page.getByRole('status')).toHaveTextContent('Work, position 3 of 13.'),
+    );
+    await expect(canvas.getByTestId('order')).toHaveTextContent('Work, Personal, Billing');
+    await userEvent.keyboard(' ');
+    await waitFor(() =>
+      expect(canvas.getByTestId('order')).toHaveTextContent('Personal, Billing, Work'),
+    );
+    await waitFor(() => expect(page.getByRole('button', { name: 'Reorder Work' })).toHaveFocus());
+    await expect(page.getByRole('status')).toHaveTextContent('Work dropped at position 3 of 13.');
+    await userEvent.keyboard(' {Home}{Escape}');
+    await waitFor(() =>
+      expect(page.getByRole('status')).toHaveTextContent(
+        'Move cancelled. Work is back at position 3.',
+      ),
+    );
+    await expect(canvas.getByTestId('order')).toHaveTextContent('Personal, Billing, Work');
+    await expect(page.getByRole('textbox', { name: 'Switch account' })).toBeVisible();
+  },
+};
+
+export const ProjectSwitcherReorderTouch: Story = {
+  globals: { viewport: { value: 'phoneNarrow', isRotated: false } },
+  parameters: { emulate: { touch: true } },
+  render: reorderDemo,
+};
+
+export const ProjectSwitcherReorderReducedMotion: Story = {
+  parameters: { emulate: { reducedMotion: true } },
+  render: reorderDemo,
 };
