@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.0.1] - 2026-12-12
+
+### Bug Fixes
+
+- fix(ui-ng): use native dialog, section, fieldset and labelled label (#1035)
+
 ## [2.0.0] - 2026-12-11
 
 ### Breaking Changes
