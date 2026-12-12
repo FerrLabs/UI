@@ -8,6 +8,7 @@ import type { ComboboxOption } from './combobox.model';
 interface Internals {
   query: WritableSignal<string>;
   open: Signal<boolean>;
+  quiet: Signal<boolean>;
   disabled: Signal<boolean>;
   visible: Signal<readonly ComboboxOption[]>;
   active: Signal<number>;
@@ -776,5 +777,35 @@ describe('ComboboxComponent error', () => {
     expect(retry).toHaveBeenCalledTimes(1);
     internals.error.set(null);
     expect(internals.emptyMessage()).toBe('Nothing to choose from.');
+  });
+});
+
+describe('ComboboxComponent variant', () => {
+  it('is outlined unless asked otherwise', () => {
+    expect(setup().internals.quiet()).toBe(false);
+    expect(setup({ variant: 'outlined' }).internals.quiet()).toBe(false);
+  });
+
+  it('quiet marks the trigger and keeps the invalid flag', () => {
+    const { component, internals } = setup({ variant: 'quiet', invalid: true });
+    expect(internals.quiet()).toBe(true);
+    expect(component.invalid()).toBe(true);
+  });
+
+  it('quiet opens and closes like the outlined trigger', () => {
+    const { internals } = setup({ variant: 'quiet' });
+    internals.toggleOpen();
+    expect(internals.open()).toBe(true);
+    expect(internals.quiet()).toBe(true);
+    internals.toggleOpen();
+    expect(internals.open()).toBe(false);
+    expect(internals.quiet()).toBe(true);
+  });
+
+  it('quiet stays shut while disabled', () => {
+    const { component, internals } = setup({ variant: 'quiet' });
+    component.setDisabledState(true);
+    internals.toggleOpen();
+    expect(internals.open()).toBe(false);
   });
 });

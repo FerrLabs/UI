@@ -34,6 +34,7 @@ const themeTokens = [
   '--color-bg',
   '--color-bg-2',
   '--color-accent-soft',
+  '--color-control-tint',
   '--shadow-card',
   '--shadow-overlay',
   '--shadow-modal',

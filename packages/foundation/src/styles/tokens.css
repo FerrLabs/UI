@@ -58,6 +58,7 @@
   --color-bg: var(--color-paper);
   --color-bg-2: var(--color-paper-2);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-control-tint: color-mix(in oklab, var(--color-ink) 7%, transparent);
   --shadow-card: 0 1px 2px rgba(30, 41, 59, 0.04), 0 6px 20px rgba(30, 41, 59, 0.05);
   --shadow-overlay: 0 8px 24px color-mix(in srgb, var(--color-shadow, #0f172a) 14%, transparent);
   --shadow-modal: 0 20px 48px color-mix(in srgb, var(--color-shadow, #0f172a) 18%, transparent);
@@ -143,6 +144,7 @@ html[data-theme='dark'] {
   --color-bg: var(--color-paper);
   --color-bg-2: var(--color-paper-2);
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --color-control-tint: color-mix(in oklab, var(--color-ink) 7%, transparent);
   --shadow-card: 0 0 0 1px rgba(244, 244, 245, 0.06), 0 6px 20px rgba(0, 0, 0, 0.4);
   --shadow-overlay:
     0 0 0 1px rgba(244, 244, 245, 0.08),

@@ -1,6 +1,12 @@
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ComboboxComponent, MultiSelectComponent, TreeSelectComponent } from '@ferrlabs/ui-ng';
+import {
+  CardComponent,
+  ComboboxComponent,
+  FieldComponent,
+  MultiSelectComponent,
+  TreeSelectComponent,
+} from '@ferrlabs/ui-ng';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -49,7 +55,14 @@ const meta: Meta = {
   title: 'Forms/Pickers',
   decorators: [
     moduleMetadata({
-      imports: [ReactiveFormsModule, ComboboxComponent, MultiSelectComponent, TreeSelectComponent],
+      imports: [
+        ReactiveFormsModule,
+        CardComponent,
+        ComboboxComponent,
+        FieldComponent,
+        MultiSelectComponent,
+        TreeSelectComponent,
+      ],
     }),
   ],
 };
@@ -371,6 +384,114 @@ export const Combobox: Story = {
     await expect(trigger).toHaveFocus();
   },
 };
+
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+function resolved(canvasElement: HTMLElement, token: string): string {
+  const probe = canvasElement.ownerDocument.createElement('span');
+  probe.style.color = `var(${token})`;
+  canvasElement.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+export const ComboboxQuiet: Story = {
+  render: () => ({
+    props: {
+      options: WORKFLOWS,
+      empty: new FormControl<string | null>(null),
+      picked: new FormControl<string | null>('wf-release'),
+      rejected: new FormControl<string | null>('ag-triage'),
+      locked: new FormControl<string | null>({ value: 'wf-nightly', disabled: true }),
+    },
+    template: `
+      <div style="max-width:320px; min-height:520px">
+        <flr-card>
+          <div style="display:grid; gap:12px">
+            <flr-field label="Fallback" [group]="true">
+              <flr-combobox
+                variant="quiet"
+                [options]="options"
+                ariaLabel="Fallback"
+                placeholder="No fallback"
+                [formControl]="empty"
+              />
+            </flr-field>
+            <flr-field label="Target" [group]="true">
+              <flr-combobox
+                variant="quiet"
+                [options]="options"
+                ariaLabel="Target"
+                searchPlaceholder="Search targets"
+                [formControl]="picked"
+              />
+            </flr-field>
+            <flr-field label="Reviewer" error="This agent is paused." [group]="true">
+              <flr-combobox
+                variant="quiet"
+                [options]="options"
+                ariaLabel="Reviewer"
+                [invalid]="true"
+                [formControl]="rejected"
+              />
+            </flr-field>
+            <flr-field label="Schedule" [group]="true">
+              <flr-combobox
+                variant="quiet"
+                [options]="options"
+                ariaLabel="Schedule"
+                [formControl]="locked"
+              />
+            </flr-field>
+          </div>
+        </flr-card>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const overlay = within(canvasElement.ownerDocument.body);
+    const danger = resolved(canvasElement, '--color-danger');
+    const tint = resolved(canvasElement, '--color-control-tint');
+    const card = resolved(canvasElement, '--color-card');
+    await expect(tint).not.toBe(TRANSPARENT);
+
+    const target = canvas.getByRole('combobox', { name: /^Target:/ });
+    await expect(target).toHaveClass('flr-ms__trigger--quiet');
+    await expect(getComputedStyle(target).backgroundColor).toBe(TRANSPARENT);
+    await expect(getComputedStyle(target).borderTopColor).toBe(TRANSPARENT);
+
+    const reviewer = canvas.getByRole('combobox', { name: /^Reviewer:/ });
+    await expect(getComputedStyle(reviewer).borderTopColor).toBe(danger);
+    await expect(getComputedStyle(reviewer).backgroundColor).toBe(TRANSPARENT);
+
+    const schedule = canvas.getByRole('combobox', { name: /^Schedule:/ });
+    await expect(schedule).toBeDisabled();
+    await expect(getComputedStyle(schedule).backgroundColor).toBe(TRANSPARENT);
+
+    await userEvent.click(target);
+    const listbox = await overlay.findByRole('listbox');
+    await expect(target).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(overlay.getByRole('combobox', { name: 'Search targets' })).toHaveFocus(),
+    );
+    await waitFor(() => expect(getComputedStyle(target).backgroundColor).toBe(tint));
+    await expect(getComputedStyle(target).borderTopColor).toBe(TRANSPARENT);
+    await expect(getComputedStyle(target).boxShadow).toBe('none');
+    const panel = listbox.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
+    await expect(getComputedStyle(panel).backgroundColor).toBe(card);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+
+    await userEvent.click(reviewer);
+    await overlay.findByRole('listbox');
+    await expect(getComputedStyle(reviewer).borderTopColor).toBe(danger);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+  },
+};
+
+export const ComboboxQuietDark: Story = { ...ComboboxQuiet, globals: { theme: 'dark' } };
 
 export const ComboboxAsync: Story = {
   render: () => {

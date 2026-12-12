@@ -8,6 +8,7 @@ interface Internals {
   value: Signal<string>;
   disabled: Signal<boolean>;
   focused: WritableSignal<boolean>;
+  quiet: Signal<boolean>;
   styles: Signal<Record<string, string | null>>;
   handleInput(event: Event): void;
   handleBlur(): void;
@@ -98,5 +99,54 @@ describe('InputComponent styles', () => {
     expect(internals.styles()['cursor']).toBe('not-allowed');
     expect(internals.styles()['opacity']).toBe('0.65');
     expect(internals.styles()['background']).toContain('--color-paper-2');
+  });
+});
+
+describe('InputComponent variant', () => {
+  it('is outlined unless asked otherwise', () => {
+    const internals = createComponent(InputComponent) as unknown as Internals;
+    expect(internals.quiet()).toBe(false);
+    expect(internals.styles()['background']).toContain('--color-card');
+    expect(internals.styles()['border']).toContain('--color-rule-strong');
+  });
+
+  it('quiet drops the surface and the rule so the stylesheet owns the background', () => {
+    const { internals } = setup({ variant: 'quiet' });
+    expect(internals.quiet()).toBe(true);
+    expect(internals.styles()['background']).toBeNull();
+    expect(internals.styles()['border']).toBe('1px solid transparent');
+  });
+
+  it('quiet keeps the size metrics', () => {
+    const outlined = setup({ size: 'lg' }).internals.styles();
+    const quiet = setup({ size: 'lg', variant: 'quiet' }).internals.styles();
+    for (const property of ['height', 'padding', 'font-size']) {
+      expect(quiet[property]).toBe(outlined[property]);
+    }
+  });
+
+  it('quiet keeps the danger border when invalid, focused or not', () => {
+    const { internals } = setup({ variant: 'quiet', invalid: true });
+    expect(internals.styles()['border']).toContain('--color-danger');
+    internals.focused.set(true);
+    expect(internals.styles()['border']).toContain('--color-danger');
+    expect(internals.styles()['box-shadow']).toContain('--color-danger');
+  });
+
+  it('quiet keeps the accent border and ring on focus', () => {
+    const { internals } = setup({ variant: 'quiet' });
+    const outlined = setup().internals;
+    internals.focused.set(true);
+    outlined.focused.set(true);
+    expect(internals.styles()['border']).toBe(outlined.styles()['border']);
+    expect(internals.styles()['box-shadow']).toBe(outlined.styles()['box-shadow']);
+  });
+
+  it('quiet disabled dims and blocks the cursor without a surface', () => {
+    const { component, internals } = setup({ variant: 'quiet' });
+    component.setDisabledState(true);
+    expect(internals.styles()['opacity']).toBe('0.65');
+    expect(internals.styles()['cursor']).toBe('not-allowed');
+    expect(internals.styles()['background']).toBeNull();
   });
 });

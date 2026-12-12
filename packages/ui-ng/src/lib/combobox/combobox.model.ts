@@ -6,6 +6,8 @@ export interface ComboboxOption {
   readonly disabledReason?: string;
 }
 
+export type ComboboxVariant = 'outlined' | 'quiet';
+
 export const SEARCH_DEBOUNCE_MS = 250;
 export const LOAD_MORE_THRESHOLD_PX = 48;
 
