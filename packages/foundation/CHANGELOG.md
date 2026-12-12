@@ -4,6 +4,12 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.18.0] - 2026-12-12
+
+### Features
+
+- feat(ui-ng): reorder items in project-switcher (#1039)
+
 ## [5.17.0] - 2026-12-08
 
 ### Features

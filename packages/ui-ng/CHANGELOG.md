@@ -4,6 +4,16 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.1.0] - 2026-12-12
+
+### Features
+
+- feat(ui-ng): reorder items in project-switcher (#1039)
+
+### Refactoring
+
+- refactor(ui-ng): split project-switcher into ts, html and css (#1038)
+
 ## [2.0.1] - 2026-12-12
 
 ### Bug Fixes
