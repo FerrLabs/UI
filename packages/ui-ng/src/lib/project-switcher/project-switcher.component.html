@@ -79,56 +79,113 @@
           #searchInput
           type="text"
           class="flr-ps__search"
+          [class.flr-ps__search--away]="picked()"
           [attr.aria-label]="title()"
           [value]="query()"
           [placeholder]="searchPlaceholder()"
-          (input)="query.set($any($event.target).value)"
+          (input)="onQuery($any($event.target).value)"
           (keydown)="onInputKey($event)"
         />
+        @if (picked()) {
+          <div
+            class="flr-ps__hint"
+            animate.enter="flr-ps__hint--entering"
+            animate.leave="flr-ps__hint--leaving"
+          >
+            <span class="flr-ps__hint-text" [attr.title]="hint()">{{ hint() }}</span>
+            <button type="button" class="flr-ps__hint-cancel" (click)="cancelPickup()">
+              {{ reorderLabels().cancel }}
+            </button>
+          </div>
+        }
       </div>
     }
-    <div class="flr-ps__list">
+    <div
+      class="flr-ps__list"
+      cdkDropList
+      [cdkDropListDisabled]="!canReorder()"
+      [cdkDropListSortPredicate]="canSortAt"
+      (cdkDropListDropped)="onDragDrop($event)"
+    >
       @if (filtered().length === 0) {
         <div class="flr-ps__empty">
           {{ query().trim() && items().length > 0 ? noResultsState() : emptyState() }}
         </div>
       } @else {
         @for (item of filtered(); track item.id; let idx = $index) {
-          <button
-            #row
-            type="button"
-            class="flr-ps__item"
-            flrIconPlay
-            [class.flr-ps__item--hl]="idx === highlight()"
-            [attr.title]="item.label"
-            [attr.aria-current]="item.id === current()?.id ? 'true' : null"
+          <div
+            class="flr-ps__row"
+            cdkDrag
+            cdkDragLockAxis="y"
+            cdkDragBoundary=".flr-ps__list"
+            cdkDragPreviewContainer="parent"
+            [cdkDragData]="item"
+            [cdkDragDisabled]="!canReorder() || !!item.pinned"
+            [class.flr-ps__row--reorder]="canReorder()"
+            [class.flr-ps__row--hl]="idx === highlight()"
+            [class.flr-ps__row--picked]="item.id === picked()?.item?.id"
             (mouseenter)="highlight.set(idx)"
-            (click)="onSelect(item)"
+            (cdkDragStarted)="onDragStart()"
           >
-            <span class="flr-ps__item-icon">
-              @if (isIcon(item.icon)) {
-                <span [flrIconMarkup]="item.icon"></span>
-              } @else {
-                {{ item.icon }}
+            <button
+              #row
+              type="button"
+              class="flr-ps__item"
+              flrIconPlay
+              [class.flr-ps__item--hl]="idx === highlight()"
+              [attr.title]="item.label"
+              [attr.aria-current]="item.id === current()?.id ? 'true' : null"
+              (click)="onRowClick(item)"
+            >
+              <span class="flr-ps__item-icon">
+                @if (isIcon(item.icon)) {
+                  <span [flrIconMarkup]="item.icon"></span>
+                } @else {
+                  {{ item.icon }}
+                }
+              </span>
+              <span class="flr-ps__item-body">
+                <span
+                  class="flr-ps__item-label"
+                  [class.flr-ps__item-label--current]="item.id === current()?.id"
+                  >{{ item.label }}</span
+                >
+                @if (item.meta) {
+                  <span class="flr-ps__item-meta">{{ item.meta }}</span>
+                }
+              </span>
+              @if (item.id === current()?.id) {
+                <span
+                  class="flr-ps__check"
+                  aria-hidden="true"
+                  [flrIconMarkup]="glyphs.check"
+                ></span>
               }
-            </span>
-            <span class="flr-ps__item-body">
-              <span
-                class="flr-ps__item-label"
-                [class.flr-ps__item-label--current]="item.id === current()?.id"
-                >{{ item.label }}</span
+            </button>
+            @if (canReorder() && !item.pinned) {
+              <button
+                #grip
+                type="button"
+                class="flr-ps__grip"
+                cdkDragHandle
+                [attr.aria-label]="gripLabel(item)"
+                [attr.aria-describedby]="gripHintId"
+                [attr.aria-pressed]="item.id === picked()?.item?.id"
+                [attr.title]="reorderLabels().gripTooltip"
+                (click)="onGripClick(item)"
+                (keydown)="onGripKeydown($event, item)"
               >
-              @if (item.meta) {
-                <span class="flr-ps__item-meta">{{ item.meta }}</span>
-              }
-            </span>
-            @if (item.id === current()?.id) {
-              <span class="flr-ps__check" aria-hidden="true" [flrIconMarkup]="glyphs.check"></span>
+                <span aria-hidden="true" [flrIconMarkup]="glyphs.gripVertical"></span>
+              </button>
             }
-          </button>
+          </div>
         }
       }
     </div>
+    @if (canReorder()) {
+      <span class="flr-ps__sr" [id]="gripHintId">{{ reorderLabels().gripDescription }}</span>
+    }
+    <output class="flr-ps__sr">{{ announcement() }}</output>
     @if (viewAllLabel() || createLabel()) {
       <div class="flr-ps__sep"></div>
       @if (viewAllLabel(); as label) {

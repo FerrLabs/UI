@@ -159,6 +159,8 @@ export type {
   ProjectSwitcherItem,
   ProjectSwitcherPlaceholder,
 } from './lib/project-switcher/project-switcher.component';
+export { DEFAULT_REORDER_LABELS } from './lib/project-switcher/reorder-labels';
+export type { ProjectSwitcherReorderLabels } from './lib/project-switcher/reorder-labels';
 
 export { SiteSwitcherComponent } from './lib/site-switcher/site-switcher.component';
 export type { SiteSwitcherItem } from './lib/site-switcher/site-switcher.component';

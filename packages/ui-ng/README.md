@@ -100,6 +100,43 @@ render in a CDK overlay attached to the body, so they sit above any page content
 />
 ```
 
+### Reordering the items
+
+Set `reorderable` and every row gets a grip at its trailing edge. `(reorder)` emits the ids of
+the movable items in their new order, once per drop. The switcher stays controlled: update
+`items` in the handler, save the order, and put the previous `items` back if the save fails.
+
+```html
+<flr-project-switcher
+  reorderable
+  [items]="accounts()"
+  [current]="account()"
+  (selectItem)="open($event)"
+  (reorder)="saveOrder($event)"
+/>
+```
+
+- Mouse and touch: drag a row by its grip. The grip is the only drag surface, so a click on a
+  row still switches and a swipe on a row still scrolls the list. The panel stays open after a
+  drop.
+- Without dragging: activate the grip (click, tap, Enter or Space) to pick the row up. Arrow
+  Up, Arrow Down, Home and End move it, Enter, Space or the grip again drops it, Escape or
+  the Cancel button puts it back. A click or tap on another row places the picked row there.
+  Escape closes the panel only when nothing is picked up.
+- An item with `pinned: true` has no grip, keeps its place and is left out of the emitted ids.
+- Grips are hidden while the search field has text and when fewer than two items can move.
+- Each step is announced in a polite live region. Pass `reorderLabels` to translate the copy,
+  starting from `DEFAULT_REORDER_LABELS`. `{label}`, `{position}` and `{total}` are replaced by
+  the switcher.
+
+```ts
+readonly reorderLabels: ProjectSwitcherReorderLabels = {
+  ...DEFAULT_REORDER_LABELS,
+  grip: $localize`Reorder {label}`,
+  cancel: $localize`Cancel`,
+};
+```
+
 ## Splitter
 
 Resizable panes with a draggable, keyboard accessible handle between each pair.
