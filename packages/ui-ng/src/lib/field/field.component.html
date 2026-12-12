@@ -2,11 +2,11 @@
   <div class="flr-field__head">
     @if (group()) {
       <span class="flr-field__label" [id]="labelId">
-        <ng-container *ngTemplateOutlet="labelContent" />
+        {{ label() }}&ngsp;<ng-container *ngTemplateOutlet="labelMarkers" />
       </span>
     } @else {
-      <label class="flr-field__label" [attr.for]="labelFor()">
-        <ng-container *ngTemplateOutlet="labelContent" />
+      <label class="flr-field__label" for="{{ labelFor() }}">
+        {{ label() }}&ngsp;<ng-container *ngTemplateOutlet="labelMarkers" />
       </label>
     }
     <div class="flr-field__trailing"><ng-content select="[field-trailing]" /></div>
@@ -19,8 +19,7 @@
   }
 </div>
 
-<ng-template #labelContent>
-  {{ label() }}
+<ng-template #labelMarkers>
   @if (required()) {
     <span class="flr-field__required" aria-hidden="true">*</span>
   }

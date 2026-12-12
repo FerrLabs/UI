@@ -9,6 +9,15 @@
   transition: opacity 160ms ease-in;
 }
 .flr-drawer__panel {
+  position: static;
+  inset: auto;
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  overflow: visible;
+  width: auto;
+  max-height: none;
+  color: inherit;
   box-sizing: border-box;
   max-width: 100vw;
   height: 100vh;
