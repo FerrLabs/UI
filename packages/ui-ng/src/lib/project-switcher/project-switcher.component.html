@@ -1,0 +1,152 @@
+@if (variant() === 'brand') {
+  <button
+    type="button"
+    class="flr-ps__brand"
+    flrIconPlay
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="compact() ? displayedLabel() : null"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    @if (displayedIcon()) {
+      <span class="flr-ps__trigger-icon">
+        @if (isIcon(displayedIcon())) {
+          <span [flrIconMarkup]="displayedIcon()"></span>
+        } @else {
+          {{ displayedIcon() }}
+        }
+      </span>
+    } @else {
+      <span class="flr-ps__monogram" aria-hidden="true">{{ monogram() }}</span>
+    }
+    <span class="flr-ps__brand-text" [attr.aria-hidden]="compact() || null">
+      <span class="flr-ps__brand-label">{{ displayedLabel() }}</span>
+      @if (displayedMeta()) {
+        <span class="flr-ps__brand-meta">{{ displayedMeta() }}</span>
+      }
+    </span>
+    <span class="flr-ps__brand-chev" aria-hidden="true" [flrIconMarkup]="glyphs.chevronDown"></span>
+  </button>
+} @else {
+  <flr-site-card
+    [label]="displayedLabel()"
+    (select)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    @if (displayedIcon()) {
+      <span site-card-icon class="flr-ps__trigger-icon">
+        @if (isIcon(displayedIcon())) {
+          <span [flrIconMarkup]="displayedIcon()"></span>
+        } @else {
+          {{ displayedIcon() }}
+        }
+      </span>
+    }
+    @if (triggerEyebrow()) {
+      <span site-card-eyebrow data-flr-deprecation-reported>{{ triggerEyebrow() }}</span>
+    }
+    @if (displayedMeta()) {
+      <span site-card-meta>{{ displayedMeta() }}</span>
+    }
+  </flr-site-card>
+}
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayFlexibleDimensions]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayDisableClose]="true"
+  (detach)="close()"
+>
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <fieldset
+    #panel
+    class="flr-ps__panel"
+    animate.leave="flr-ps__panel--leaving"
+    [class.flr-ps__panel--brand]="variant() === 'brand'"
+    [class.flr-ps__panel--compact]="compact()"
+    [style.width.px]="panelWidth()"
+    [attr.aria-label]="title()"
+    (keydown)="onPanelKeydown($event)"
+    (focusout)="onFocusOut($event)"
+  >
+    @if (items().length > 0) {
+      <div class="flr-ps__search-wrap">
+        <input
+          #searchInput
+          type="text"
+          class="flr-ps__search"
+          [attr.aria-label]="title()"
+          [value]="query()"
+          [placeholder]="searchPlaceholder()"
+          (input)="query.set($any($event.target).value)"
+          (keydown)="onInputKey($event)"
+        />
+      </div>
+    }
+    <div class="flr-ps__list">
+      @if (filtered().length === 0) {
+        <div class="flr-ps__empty">
+          {{ query().trim() && items().length > 0 ? noResultsState() : emptyState() }}
+        </div>
+      } @else {
+        @for (item of filtered(); track item.id; let idx = $index) {
+          <button
+            #row
+            type="button"
+            class="flr-ps__item"
+            flrIconPlay
+            [class.flr-ps__item--hl]="idx === highlight()"
+            [attr.title]="item.label"
+            [attr.aria-current]="item.id === current()?.id ? 'true' : null"
+            (mouseenter)="highlight.set(idx)"
+            (click)="onSelect(item)"
+          >
+            <span class="flr-ps__item-icon">
+              @if (isIcon(item.icon)) {
+                <span [flrIconMarkup]="item.icon"></span>
+              } @else {
+                {{ item.icon }}
+              }
+            </span>
+            <span class="flr-ps__item-body">
+              <span
+                class="flr-ps__item-label"
+                [class.flr-ps__item-label--current]="item.id === current()?.id"
+                >{{ item.label }}</span
+              >
+              @if (item.meta) {
+                <span class="flr-ps__item-meta">{{ item.meta }}</span>
+              }
+            </span>
+            @if (item.id === current()?.id) {
+              <span class="flr-ps__check" aria-hidden="true" [flrIconMarkup]="glyphs.check"></span>
+            }
+          </button>
+        }
+      }
+    </div>
+    @if (viewAllLabel() || createLabel()) {
+      <div class="flr-ps__sep"></div>
+      @if (viewAllLabel(); as label) {
+        <button type="button" class="flr-ps__footer-btn" (click)="onViewAll()">
+          <span
+            class="flr-ps__footer-icon"
+            aria-hidden="true"
+            [flrIconMarkup]="glyphs.arrowRight"
+          ></span>
+          <span class="flr-ps__footer-label">{{ label }}</span>
+        </button>
+      }
+      @if (createLabel(); as label) {
+        <button type="button" class="flr-ps__footer-btn" (click)="onCreate()">
+          <span class="flr-ps__footer-icon" aria-hidden="true" [flrIconMarkup]="glyphs.plus"></span>
+          <span class="flr-ps__footer-label">{{ label }}</span>
+        </button>
+      }
+    }
+  </fieldset>
+</ng-template>
