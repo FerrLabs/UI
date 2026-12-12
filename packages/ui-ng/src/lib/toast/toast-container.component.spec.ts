@@ -1,5 +1,15 @@
 import '@angular/compiler';
-import { Injector, runInInjectionContext, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  createEnvironmentInjector,
+  DOCUMENT,
+  ElementRef,
+  type EnvironmentInjector,
+  provideZonelessChangeDetection,
+  runInInjectionContext,
+  signal,
+  ɵINJECTOR_SCOPE,
+} from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GLYPHS_16, type GlyphName } from '../icon/glyphs';
 import { ToastContainerComponent } from './toast-container.component';
@@ -56,16 +66,52 @@ class ContainerProbe extends ToastContainerComponent {
 }
 
 function createContainer() {
+  const toasts = signal<{ id: string }[]>([]);
   const service = {
-    toasts: signal([]).asReadonly(),
+    toasts: toasts.asReadonly(),
     dismiss: vi.fn(),
     runAction: vi.fn(),
     pause: vi.fn(),
     resume: vi.fn(),
   };
-  const injector = Injector.create({ providers: [{ provide: ToastService, useValue: service }] });
+  let open = false;
+  const layer: string[] = [];
+  const host = {
+    ownerDocument: documentStub,
+    contains: (node: unknown) => node !== null && node === focusedInHost.node,
+    matches: (selector: string) => selector === ':popover-open' && open,
+    showPopover: () => {
+      open = true;
+      layer.push('show');
+    },
+    hidePopover: () => {
+      open = false;
+      layer.push('hide');
+    },
+  };
+  const focusedInHost: { node: unknown } = { node: null };
+  const listeners = new Map<string, (event: Event) => void>();
+  const doc = {
+    addEventListener: vi.fn((type: string, listener: (event: Event) => void) =>
+      listeners.set(type, listener),
+    ),
+    removeEventListener: vi.fn((type: string) => listeners.delete(type)),
+  };
+  const injector = createEnvironmentInjector(
+    [
+      { provide: ɵINJECTOR_SCOPE, useValue: 'root' },
+      provideZonelessChangeDetection(),
+      { provide: ToastService, useValue: service },
+      { provide: ElementRef, useValue: new ElementRef(host) },
+      { provide: DOCUMENT, useValue: doc },
+    ],
+    createEnvironmentInjector([], null as unknown as EnvironmentInjector),
+  );
   const container = runInInjectionContext(injector, () => new ContainerProbe());
-  return { container, service };
+  const flush = () => injector.get(ApplicationRef).tick();
+  const toggle = (target: unknown, newState: string) =>
+    listeners.get('toggle')?.({ target, newState } as unknown as Event);
+  return { container, service, toasts, host, layer, flush, toggle, doc, injector, focusedInHost };
 }
 
 function toastInRegion() {
@@ -265,5 +311,62 @@ describe('ToastContainerComponent resume', () => {
       'a',
     );
     expect(service.resume).not.toHaveBeenCalled();
+  });
+});
+
+describe('ToastContainerComponent top layer', () => {
+  it('enters the top layer with the first toast and leaves it with the last', () => {
+    const { toasts, layer, flush } = createContainer();
+    flush();
+    expect(layer).toEqual([]);
+    toasts.set([{ id: 'a' }]);
+    flush();
+    expect(layer).toEqual(['show']);
+    toasts.set([]);
+    flush();
+    expect(layer).toEqual(['show', 'hide']);
+  });
+
+  it('goes back on top when a new toast arrives', () => {
+    const { toasts, layer, flush } = createContainer();
+    toasts.set([{ id: 'a' }]);
+    flush();
+    toasts.set([{ id: 'b' }]);
+    flush();
+    expect(layer).toEqual(['show', 'hide', 'show']);
+  });
+
+  it('goes back on top when another popover opens while a toast is shown', () => {
+    const { toasts, layer, flush, toggle } = createContainer();
+    toasts.set([{ id: 'a' }]);
+    flush();
+    toggle({ name: 'switcher panel' }, 'open');
+    expect(layer).toEqual(['show', 'hide', 'show']);
+  });
+
+  it('ignores its own toggle, a closing popover, and a popover opening without toasts', () => {
+    const { toasts, host, layer, flush, toggle } = createContainer();
+    toggle({ name: 'panel' }, 'open');
+    expect(layer).toEqual([]);
+    toasts.set([{ id: 'a' }]);
+    flush();
+    toggle(host, 'open');
+    toggle({ name: 'panel' }, 'closed');
+    expect(layer).toEqual(['show']);
+  });
+
+  it('stays put while focus is on one of its buttons', () => {
+    const { toasts, layer, flush, toggle, focusedInHost } = createContainer();
+    toasts.set([{ id: 'a' }]);
+    flush();
+    focusedInHost.node = documentStub.activeElement = new FakeElement();
+    toggle({ name: 'panel' }, 'open');
+    expect(layer).toEqual(['show']);
+  });
+
+  it('stops listening when destroyed', () => {
+    const { doc, injector } = createContainer();
+    injector.destroy();
+    expect(doc.removeEventListener).toHaveBeenCalledWith('toggle', expect.any(Function), true);
   });
 });

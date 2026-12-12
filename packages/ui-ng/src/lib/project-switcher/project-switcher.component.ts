@@ -11,6 +11,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
   viewChildren,
   ViewEncapsulation,
@@ -25,6 +26,7 @@ import { IconPlayDirective } from '../icon/icon-play.directive';
 import { isTrustedIconMarkup } from '../icon/icon-markup';
 import { SHELL_CONTEXT } from '../shell/shell-context';
 import { enterPanelOnTab, leavePanelOnTab } from '../overlay/panel-tab';
+import { isInToast } from '../toast/top-layer';
 import { applyOrder, movableIds, moveToPosition, moveToRow, sameOrder } from './reorder';
 import {
   DEFAULT_REORDER_LABELS,
@@ -125,6 +127,8 @@ export class ProjectSwitcherComponent {
   protected readonly announcement = signal('');
   private readonly dragging = signal(false);
   private readonly pickup = signal<Pickup | null>(null);
+  private renderedIds: readonly string[] = [];
+  private lastMoved: string | null = null;
 
   protected readonly canReorder = computed(
     () => this.reorderable() && !this.query().trim() && movableIds(this.items()).length > 1,
@@ -208,6 +212,12 @@ export class ProjectSwitcherComponent {
         if (el && !this.coarsePointer()) el.focus();
       }, 0);
     });
+    effect(() => {
+      const ids = movableIds(this.items());
+      const reordered = !sameOrder(ids, this.renderedIds);
+      this.renderedIds = ids;
+      if (reordered && this.lastMoved && untracked(this.open)) this.focusGrip(this.lastMoved, true);
+    });
   }
 
   private coarsePointer(): boolean {
@@ -223,6 +233,7 @@ export class ProjectSwitcherComponent {
 
   private owns(node: Node): boolean {
     return (
+      isInToast(node) ||
       this.hostEl.nativeElement.contains(node) ||
       (this.panelRef()?.nativeElement.contains(node) ?? false)
     );
@@ -254,6 +265,7 @@ export class ProjectSwitcherComponent {
     this.query.set('');
     this.pickup.set(null);
     this.dragging.set(false);
+    this.lastMoved = null;
   }
 
   protected onQuery(value: string): void {
@@ -347,6 +359,7 @@ export class ProjectSwitcherComponent {
 
   private commit(item: ProjectSwitcherItem, ids: readonly string[]): void {
     this.announce(this.reorderLabels().dropped, item, ids);
+    this.lastMoved = item.id;
     if (!sameOrder(ids, movableIds(this.items()))) this.reorder.emit(ids);
     this.focusGrip(item.id);
   }
@@ -361,13 +374,14 @@ export class ProjectSwitcherComponent {
     );
   }
 
-  private focusGrip(id: string): void {
+  private focusGrip(id: string, onlyIfLost = false): void {
     const doc = this.hostEl.nativeElement.ownerDocument;
     const before = doc?.activeElement;
     afterNextRender(
       () => {
         const active = doc?.activeElement;
-        if (active && active !== before && active !== doc.body) return;
+        const lost = !active || active === doc.body;
+        if (!lost && (onlyIfLost || active !== before)) return;
         const grip = this.grips()[movableIds(this.ordered()).indexOf(id)]?.nativeElement;
         grip?.focus({ preventScroll: true });
         grip?.parentElement?.scrollIntoView({ block: 'nearest' });

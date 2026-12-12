@@ -4,10 +4,12 @@ import {
   LogoMarkComponent,
   ProjectSwitcherComponent,
   SiteSwitcherComponent,
+  ToastContainerComponent,
+  ToastService,
   type ProjectSwitcherItem,
 } from '@ferrlabs/ui-ng';
 import { icons } from '@ferrlabs/ui-foundation/icons';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -164,7 +166,7 @@ const ACCOUNTS: readonly ProjectSwitcherItem[] = [
 @Component({
   selector: 'flr-reorder-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ProjectSwitcherComponent],
+  imports: [ProjectSwitcherComponent, ToastContainerComponent],
   template: `
     <div style="max-width:320px">
       <flr-project-switcher
@@ -174,15 +176,19 @@ const ACCOUNTS: readonly ProjectSwitcherItem[] = [
         reorderable
         [items]="items()"
         [current]="current"
-        (reorder)="order.set($event)"
+        (reorder)="save($event)"
       />
       <p data-testid="order" style="margin-top:12px; font-size:12px; color:var(--color-ink-2)">
         {{ labels() }}
       </p>
     </div>
+    <flr-toast-container />
   `,
 })
 class ReorderDemoComponent {
+  readonly failing = input(false);
+
+  private readonly toasts = inject(ToastService);
   protected readonly current = ACCOUNTS[0];
   protected readonly order = signal(ACCOUNTS.map((account) => account.id));
   protected readonly items = computed(() => [
@@ -195,6 +201,21 @@ class ReorderDemoComponent {
       .map((item) => item.label)
       .join(', '),
   );
+
+  protected save(ids: readonly string[], failing = this.failing()): void {
+    const saved = this.order();
+    this.order.set([...ids]);
+    if (!failing) return;
+    setTimeout(() => {
+      this.order.set(saved);
+      this.toasts.show({
+        variant: 'error',
+        message: 'The account order was not saved. Check your connection and try again.',
+        duration: 60000,
+        action: { label: 'Try again', run: () => this.save(ids, false) },
+      });
+    }, 150);
+  }
 }
 
 const reorderDemo = () => ({
@@ -244,4 +265,42 @@ export const ProjectSwitcherReorderTouch: Story = {
 export const ProjectSwitcherReorderReducedMotion: Story = {
   parameters: { emulate: { reducedMotion: true } },
   render: reorderDemo,
+};
+
+export const ProjectSwitcherReorderSaveFails: Story = {
+  globals: { viewport: { value: 'phoneNarrow', isRotated: false } },
+  render: () => ({
+    moduleMetadata: { imports: [ReorderDemoComponent] },
+    template: `<flr-reorder-demo [failing]="true" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
+    await userEvent.click(canvas.getByRole('button', { name: /Work/ }));
+    const grip = await page.findByRole('button', { name: 'Reorder Work' });
+    await waitFor(() =>
+      expect(page.getByRole('textbox', { name: 'Switch account' })).toHaveFocus(),
+    );
+    grip.focus();
+    await userEvent.keyboard(' {ArrowDown}');
+    await waitFor(() =>
+      expect(page.getByRole('status')).toHaveTextContent('Work, position 2 of 13.'),
+    );
+    await userEvent.keyboard(' ');
+    const retry = await page.findByRole('button', { name: 'Try again' });
+    await waitFor(() => expect(canvas.getByTestId('order')).toHaveTextContent('Work, Personal'));
+    await waitFor(() => expect(page.getByRole('button', { name: 'Reorder Work' })).toHaveFocus());
+    const toast = retry.closest('.flr-toast');
+    const box = toast?.getBoundingClientRect();
+    const panel = doc.querySelector('.flr-ps__panel')?.getBoundingClientRect();
+    await expect(box && panel && box.top + 8 < panel.bottom && box.left + 8 < panel.right).toBe(
+      true,
+    );
+    const covering = box && doc.elementFromPoint(box.left + 8, box.top + 8);
+    await expect(toast?.contains(covering ?? null)).toBe(true);
+    await userEvent.click(retry);
+    await waitFor(() => expect(canvas.getByTestId('order')).toHaveTextContent('Personal, Work'));
+    await expect(page.getByRole('textbox', { name: 'Switch account' })).toBeVisible();
+  },
 };
