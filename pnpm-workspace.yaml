@@ -17,4 +17,4 @@ allowBuilds:
 # `@storybook/angular`'s `InputSignal` unwrapping stops matching the one the
 # stories are typed against: every story's args then fail to typecheck.
 overrides:
-  zone.js: 0.16.3
+  zone.js: 0.16.4
