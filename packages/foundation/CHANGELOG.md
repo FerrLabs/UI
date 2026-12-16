@@ -4,6 +4,12 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.19.0] - 2026-12-16
+
+### Features
+
+- feat(ui-ng): add a quiet appearance to flr-input and flr-combobox (#1052)
+
 ## [5.18.0] - 2026-12-12
 
 ### Features

@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.2.0] - 2026-12-16
+
+### Features
+
+- feat(ui-ng): add a quiet appearance to flr-input and flr-combobox (#1052)
+
 ## [2.1.2] - 2026-12-12
 
 ### Bug Fixes
