@@ -6,6 +6,7 @@
   role="combobox"
   class="flr-ms__trigger"
   [class.flr-ms__trigger--invalid]="invalid()"
+  [class.flr-ms__trigger--quiet]="quiet()"
   [class.flr-ms__trigger--placeholder]="selectedLabel() === null"
   [attr.id]="triggerId()"
   [attr.aria-label]="triggerLabel()"

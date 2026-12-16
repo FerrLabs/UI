@@ -1,5 +1,6 @@
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
+  CardComponent,
   FieldComponent,
   InputComponent,
   RadioComponent,
@@ -12,6 +13,7 @@ import {
 } from '@ferrlabs/ui-ng';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { expect, within } from 'storybook/test';
 
 const scopes: readonly SegmentedOption[] = [
   { value: 'read', label: 'Read' },
@@ -24,6 +26,7 @@ const meta: Meta = {
     moduleMetadata({
       imports: [
         ReactiveFormsModule,
+        CardComponent,
         FieldComponent,
         InputComponent,
         TextareaComponent,
@@ -55,6 +58,101 @@ export const Input: Story = {
         <flr-input aria-label="Locked" [formControl]="locked" />
       </div>`,
   }),
+};
+
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+function resolved(canvasElement: HTMLElement, token: string): string {
+  const probe = canvasElement.ownerDocument.createElement('span');
+  probe.style.color = `var(${token})`;
+  canvasElement.append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+export const QuietInput: Story = {
+  render: () => ({
+    props: {
+      reference: new FormControl(''),
+      title: new FormControl('Rotate the signing key'),
+      estimate: new FormControl(''),
+      webhook: new FormControl('http://example.com'),
+      project: new FormControl({ value: 'ferrflow-cloud', disabled: true }),
+    },
+    template: `
+      <div style="max-width:320px">
+        <flr-card>
+          <div style="display:grid; gap:12px">
+            <flr-field label="Reference" #reference0="flrField">
+              <flr-input variant="quiet" [id]="reference0.fieldId" [formControl]="reference" />
+            </flr-field>
+            <flr-field label="Title" #title0="flrField">
+              <flr-input variant="quiet" [id]="title0.fieldId" [formControl]="title" />
+            </flr-field>
+            <flr-field label="Estimate" #estimate0="flrField">
+              <flr-input
+                variant="quiet"
+                placeholder="Points"
+                [id]="estimate0.fieldId"
+                [formControl]="estimate"
+              />
+            </flr-field>
+            <flr-field label="Webhook URL" error="Must be an https:// URL." #hook0="flrField">
+              <flr-input
+                variant="quiet"
+                [id]="hook0.fieldId"
+                [aria-describedby]="hook0.describedBy()"
+                [invalid]="hook0.invalid()"
+                [formControl]="webhook"
+              />
+            </flr-field>
+            <flr-field label="Project" #project0="flrField">
+              <flr-input variant="quiet" [id]="project0.fieldId" [formControl]="project" />
+            </flr-field>
+          </div>
+        </flr-card>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole('textbox', { name: 'Title' });
+    await expect(title).toHaveClass('flr-input--quiet');
+    await expect(getComputedStyle(title).backgroundColor).toBe(TRANSPARENT);
+    await expect(getComputedStyle(title).borderTopColor).toBe(TRANSPARENT);
+    await expect(getComputedStyle(title).borderTopWidth).toBe('1px');
+
+    const webhook = canvas.getByRole('textbox', { name: 'Webhook URL' });
+    await expect(webhook).toHaveAttribute('aria-invalid', 'true');
+    await expect(getComputedStyle(webhook).borderTopColor).toBe(
+      resolved(canvasElement, '--color-danger'),
+    );
+    await expect(getComputedStyle(webhook).backgroundColor).toBe(TRANSPARENT);
+
+    const project = canvas.getByRole('textbox', { name: 'Project' });
+    await expect(project).toBeDisabled();
+    await expect(getComputedStyle(project).backgroundColor).toBe(TRANSPARENT);
+    await expect(getComputedStyle(project).opacity).toBe('0.65');
+  },
+};
+
+export const QuietInputDark: Story = { ...QuietInput, globals: { theme: 'dark' } };
+
+export const QuietInputTouch: Story = {
+  ...QuietInput,
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  parameters: { emulate: { touch: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tint = resolved(canvasElement, '--color-control-tint');
+    await expect(tint).not.toBe(TRANSPARENT);
+    await expect(
+      getComputedStyle(canvas.getByRole('textbox', { name: 'Title' })).backgroundColor,
+    ).toBe(tint);
+    await expect(
+      getComputedStyle(canvas.getByRole('textbox', { name: 'Project' })).backgroundColor,
+    ).toBe(TRANSPARENT);
+  },
 };
 
 export const Textarea: Story = {

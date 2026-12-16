@@ -24,6 +24,7 @@ import { inheritedTokens, PANEL_POSITIONS, watchTheme } from '../multi-select/pa
 import {
   clampIndex,
   type ComboboxOption,
+  type ComboboxVariant,
   emptyState,
   filterOptions,
   firstEnabledIndex,
@@ -70,6 +71,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   readonly emptyText = input<string>('Nothing to choose from.');
   readonly noMatchText = input<string>('No match.');
   readonly invalid = input<boolean>(false);
+  readonly variant = input<ComboboxVariant>('outlined');
   readonly localFilter = input<boolean>(true);
   readonly hasMore = input<boolean>(false);
   readonly loadingMore = input<boolean>(false);
@@ -120,6 +122,8 @@ export class ComboboxComponent implements ControlValueAccessor {
   private readonly action = viewChild<ElementRef<HTMLButtonElement>>('action');
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private stopWatchingTheme: (() => void) | null = null;
+
+  protected readonly quiet = computed(() => this.variant() === 'quiet');
 
   protected readonly visible = computed<readonly ComboboxOption[]>(() =>
     this.localFilter() ? filterOptions(this.options(), this.query()) : this.options(),

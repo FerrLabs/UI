@@ -352,6 +352,38 @@ hand; the message goes away on the next successful copy. Copy is disabled while 
 Every string is replaceable through `labels` (`CopyFieldLabels`). A label left out or set to
 `undefined` keeps its default.
 
+## Quiet fields
+
+`flr-input` and `flr-combobox` take `variant`: `'outlined'` (default) or `'quiet'`. A quiet
+field reads as plain text at rest, with no border and no surface, and shows a tint on hover.
+Use it where the label already says the value can be edited, such as a property panel.
+
+```html
+<flr-field label="Estimate" #estimate="flrField">
+  <flr-input variant="quiet" placeholder="Points" [id]="estimate.fieldId" [formControl]="points" />
+</flr-field>
+<flr-field label="Assignee" [group]="true">
+  <flr-combobox
+    variant="quiet"
+    ariaLabel="Assignee"
+    placeholder="No assignee"
+    [options]="members()"
+  />
+</flr-field>
+```
+
+- Focus and `invalid` look the same as on the outlined variant. Disabled dims the value and
+  takes no tint.
+- An open quiet combobox keeps the tint in place of the accent border and ring. Its panel
+  stays opaque.
+- On devices that cannot hover, the tint shows at rest so the field stays recognisable.
+- The tint is `--color-control-tint`, and the corners follow `--radius-card` so a quiet input
+  lines up with a quiet combobox and with menu triggers.
+- Give an empty quiet field a `placeholder`: without one there is nothing to see until hover.
+- The value keeps the control padding, so it sits 12px in from the label above it. To line
+  the two up, pull the field back in your own layout (`margin-inline-start: -12px`); the
+  components do not do it for you.
+
 ## Combobox: unavailable options and paging
 
 An option with `disabled: true` stays in the list and reachable with the arrow keys, so its

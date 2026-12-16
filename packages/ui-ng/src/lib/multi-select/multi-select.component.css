@@ -67,6 +67,46 @@ flr-multi-select {
   background-color: var(--color-paper-2, #f1f5f9);
 }
 
+.flr-ms__trigger--quiet {
+  --flr-ms-tint: var(
+    --color-control-tint,
+    color-mix(in oklab, var(--color-ink, #1e293b) 7%, transparent)
+  );
+  background-color: transparent;
+  border-color: transparent;
+  transition:
+    border-color 140ms,
+    box-shadow 140ms,
+    background-color 120ms ease-out;
+}
+
+.flr-ms__trigger--quiet:disabled {
+  background-color: transparent;
+}
+
+.flr-ms__trigger--quiet[aria-expanded='true']:not(:focus-visible) {
+  background-color: var(--flr-ms-tint);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.flr-ms__trigger--quiet.flr-ms__trigger--invalid,
+.flr-ms__trigger--quiet.flr-ms__trigger--invalid[aria-expanded='true']:not(:focus-visible) {
+  border-color: var(--color-danger, #dc2626);
+}
+
+@media (hover: hover) {
+  .flr-ms__trigger--quiet:hover:not(:disabled) {
+    background-color: var(--flr-ms-tint);
+  }
+}
+
+@media (hover: none) {
+  .flr-ms__trigger--quiet:not(:disabled) {
+    background-color: var(--flr-ms-tint);
+  }
+}
+
 .flr-ms__trigger--placeholder .flr-ms__summary {
   color: var(--color-ink-3, #5d6b80);
 }

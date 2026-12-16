@@ -77,6 +77,7 @@ import { icons } from '@ferrlabs/ui-foundation/icons';
 | `--color-fg`, `--color-fg-2`, `--color-fg-3` | `--color-ink`, `-2`, `-3` | same aliases, resolve to the dark ink   |
 | `--color-bg`, `--color-bg-2`                 | `--color-paper`, `-2`     | same aliases, resolve to the dark paper |
 | `--color-accent-soft`                        | 12% of `--color-accent`   | 20% of `--color-accent`                 |
+| `--color-control-tint`                       | 7% of `--color-ink`       | same mix, resolves to the dark ink      |
 | `--shadow-card`                              | soft two-layer shadow     | hairline ring plus a deeper drop shadow |
 | `--shadow-overlay`                           | menu and popover shadow   | hairline ring plus a deeper drop shadow |
 | `--shadow-modal`                             | modal and drawer shadow   | hairline ring plus a deeper drop shadow |
@@ -85,7 +86,9 @@ The app rail is dark in both themes: the light theme sets `--color-app-rail` and
 
 `--color-accent-soft` is transparent-based, so it tints whatever surface it sits on. Keep text on it as `--color-fg` or `--color-accent`.
 
-Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and must not redefine `--color-fg*`, `--color-bg*`, `--color-accent-soft` or the `--shadow-*` tokens with literals: a literal stays light under the dark theme.
+`--color-control-tint` is the hover, open and touch-rest background of quiet controls (`variant="quiet"` on `flr-input` and `flr-combobox`). It is transparent-based too, so it stays visible on the page and on a card in both themes. Use it for local triggers that sit next to quiet fields.
+
+Apps alias their local names onto these tokens (`--bg: var(--color-bg)`) and must not redefine `--color-fg*`, `--color-bg*`, `--color-accent-soft`, `--color-control-tint` or the `--shadow-*` tokens with literals: a literal stays light under the dark theme.
 
 ## Label tokens
 

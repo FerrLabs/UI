@@ -46,7 +46,7 @@ export { StatComponent } from './lib/stat/stat.component';
 export type { StatDelta } from './lib/stat/stat.component';
 
 export { InputComponent } from './lib/input/input.component';
-export type { InputSize } from './lib/input/input.component';
+export type { InputSize, InputVariant } from './lib/input/input.component';
 
 export { TextareaComponent } from './lib/textarea/textarea.component';
 
@@ -64,7 +64,7 @@ export { SelectComponent } from './lib/select/select.component';
 export { MultiSelectComponent } from './lib/multi-select/multi-select.component';
 export type { MultiSelectMode, MultiSelectOption } from './lib/multi-select/multi-select.component';
 export { ComboboxComponent } from './lib/combobox/combobox.component';
-export type { ComboboxOption } from './lib/combobox/combobox.model';
+export type { ComboboxOption, ComboboxVariant } from './lib/combobox/combobox.model';
 export { SecretFieldComponent } from './lib/secret-field/secret-field.component';
 export type { SecretFieldLabels } from './lib/secret-field/secret-field.model';
 export { BarChartComponent } from './lib/bar-chart/bar-chart.component';
