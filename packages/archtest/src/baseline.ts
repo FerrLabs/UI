@@ -1,3 +1,4 @@
+import { compareText } from './compare-text.js';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -42,11 +43,11 @@ export async function compareWithBaseline(
 }
 
 export async function writeBaseline(root: string, violations: readonly Violation[]): Promise<void> {
-  const rules = [...new Set(violations.map(({ rule }) => rule))].sort();
+  const rules = [...new Set(violations.map(({ rule }) => rule))].sort(compareText);
   const content = Object.fromEntries(
     rules.map((rule) => {
       const keys = violations.filter((item) => item.rule === rule).map(({ key }) => key);
-      return [rule, [...new Set(keys)].sort()];
+      return [rule, [...new Set(keys)].sort(compareText)];
     }),
   );
   await writeFile(join(root, FILE), `${JSON.stringify(content, null, 2)}\n`);

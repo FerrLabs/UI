@@ -1,3 +1,4 @@
+import { compareText } from './compare-text.js';
 import { join } from 'node:path';
 import { EmptyTestViolation, ImportKind } from 'archunit/dist/src/common/index.js';
 import { clearGraphCache, extractGraph } from 'archunit/dist/src/common/extraction/index.js';
@@ -42,7 +43,9 @@ function graphOf(root: string) {
 export async function loadProject(root: string): Promise<Project> {
   clearGraphCache();
   const graph = await graphOf(root);
-  const files = [...new Set(graph.map((edge) => edge.source))].filter(isProductionSource).sort();
+  const files = [...new Set(graph.map((edge) => edge.source))]
+    .filter(isProductionSource)
+    .sort(compareText);
   if (files.length === 0) {
     throw new ArchitectureError(`No source file found under ${join(root, 'src')} by tsconfig.json`);
   }
