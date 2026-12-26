@@ -24,13 +24,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build workspace dependencies of the tested packages
-        run: pnpm --filter "@ferrlabs/ui-ng^..." --filter "@ferrlabs/telemetry^..." build
+        run: pnpm --filter "@ferrlabs/ui-ng^..." --filter "@ferrlabs/telemetry^..." --filter "@ferrlabs/archtest^..." build
       - name: Unit tests with coverage
-        run: pnpm --filter @ferrlabs/ui-ng --filter @ferrlabs/telemetry test:coverage
+        run: pnpm --filter @ferrlabs/ui-ng --filter @ferrlabs/telemetry --filter @ferrlabs/archtest test:coverage
       - name: Rebase lcov paths to the repo root
         run: |
           mkdir -p .sonarcov
-          for pkg in ui-ng telemetry; do
+          for pkg in ui-ng telemetry archtest; do
             sed "s|^SF:|SF:packages/${pkg}/|" "packages/${pkg}/coverage/lcov.info"
           done > .sonarcov/sonar-coverage-ui.lcov
       - name: Upload coverage for SonarQube
