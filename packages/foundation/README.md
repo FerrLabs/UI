@@ -133,4 +133,6 @@ should target `@ferrlabs/ui-foundation` directly.
 
 Licensed under either of [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
 
+The `languages` icon is taken from [Lucide](https://lucide.dev) (ISC License, Copyright (c) Lucide Contributors) and the `github` icon is the GitHub mark from [Octicons](https://primer.style/octicons) (MIT License, Copyright (c) GitHub Inc.). The GitHub mark is a trademark of GitHub and is only meant to link to GitHub.
+
 The Fraunces, DM Mono and Geist fonts are not covered by this license. They are pulled in through the `@fontsource/fraunces`, `@fontsource/dm-mono` and `@fontsource/geist-sans` dependencies and stay under the SIL Open Font License 1.1, whose text ships in each of those packages.
