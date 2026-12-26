@@ -17,8 +17,7 @@ import { FocusKeyManager } from '@angular/cdk/a11y';
 import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { GLYPHS } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
-import type { SiteLocale } from '../site-chrome/site-chrome.model';
-import { siteChromeStrings } from '../site-chrome/site-chrome-strings';
+import { localeEntry, type SiteLocale } from '../site-chrome/site-chrome.model';
 import { SiteLocaleLinkDirective } from './site-locale-link.directive';
 import type { SiteLocaleOption } from './site-locale-option';
 
@@ -71,7 +70,7 @@ let nextPanelId = 0;
               <span class="flr-locale-picker__option is-unavailable" aria-disabled="true">
                 <span class="flr-locale-picker__endonym">
                   <span [attr.lang]="option.code">{{ option.endonym }}</span>
-                  <span class="flr-locale-picker__note">{{ unavailableLabel() }}</span>
+                  <span class="flr-locale-picker__note">{{ unavailableText() }}</span>
                 </span>
                 <span class="flr-locale-picker__code">{{ option.code }}</span>
               </span>
@@ -233,6 +232,7 @@ export class SiteLocalePickerComponent {
   readonly options = input.required<readonly SiteLocaleOption[]>();
   readonly current = input.required<SiteLocale>();
   readonly label = input.required<string>();
+  readonly unavailableLabel = input<string>();
 
   protected readonly open = signal(false);
   protected readonly icon = GLYPHS.languages;
@@ -240,8 +240,8 @@ export class SiteLocalePickerComponent {
     const current = this.options().find((option) => option.code === this.current());
     return `${this.label()}: ${current?.endonym ?? this.current()}`;
   });
-  protected readonly unavailableLabel = computed(
-    () => siteChromeStrings(this.current()).localeUnavailable,
+  protected readonly unavailableText = computed(
+    () => this.unavailableLabel() ?? localeEntry(this.current()).localeUnavailable,
   );
   protected readonly positions = POSITIONS;
   protected readonly panelId = `flr-locale-picker-panel-${nextPanelId++}`;

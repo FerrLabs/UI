@@ -22,7 +22,6 @@ import {
 } from '../site-chrome/site-chrome.model';
 import { isGithubUrl } from '../site-chrome/github-url';
 import { injectSitePath } from '../site-chrome/site-path';
-import { siteChromeStrings } from '../site-chrome/site-chrome-strings';
 import { SiteLocaleLinkDirective } from '../site-locale-picker/site-locale-link.directive';
 import {
   toLocaleOptions,
@@ -77,6 +76,7 @@ let nextMenuId = 0;
               [options]="localeOptions()"
               [current]="locale"
               [label]="languageLabel"
+              [unavailableLabel]="unavailableLabel"
             />
           }
 
@@ -119,7 +119,7 @@ let nextMenuId = 0;
           {{ labels.close }}
         </button>
       </div>
-      <nav class="nav__container nav__mobile-list" [attr.aria-label]="labels.menu">
+      <nav class="nav__container nav__mobile-list">
         @for (link of links; track link.href; let i = $index) {
           <a [href]="link.href" class="nav__mobile-link" (click)="menu.close()">
             <span class="mono">{{ pad(i + 1) }}</span>{{ link.label }}
@@ -498,7 +498,8 @@ export class SiteNavbarComponent {
   protected readonly localeOptions = computed(() =>
     toLocaleOptions(this.locales, this.path(), this.localeAlternates()),
   );
-  protected readonly unavailableLabel = siteChromeStrings(this.locale).localeUnavailable;
+  protected readonly unavailableLabel =
+    this.labels.localeUnavailable ?? localeEntry(this.locale).localeUnavailable;
   protected readonly menuId = `flr-site-menu-${nextMenuId++}`;
 
   private openedMenu: HTMLDialogElement | null = null;

@@ -147,6 +147,26 @@ describe('SiteShellComponent', () => {
       expect(link('canonical')?.attrs['href']).toBe('https://site.test/');
     });
 
+    it('agrees with the alternates when the origin ends with a slash', () => {
+      const { harness, link, tags } = setup({
+        config: chromeConfig({ origin: 'https://site.test/' }),
+        path: '/pricing',
+      });
+      harness.flush();
+      expect(link('canonical')?.attrs['href']).toBe('https://site.test/pricing/');
+      expect(link('alternate', 'en')?.attrs['href']).toBe('https://site.test/pricing/');
+      expect(tags()).toContainEqual({ property: 'og:url', content: 'https://site.test/pricing/' });
+    });
+
+    it('agrees with the alternates when the origin has a path', () => {
+      const { harness, link } = setup({
+        config: chromeConfig({ origin: 'https://site.test/base' }),
+        path: '/pricing',
+      });
+      harness.flush();
+      expect(link('canonical')?.attrs['href']).toBe(link('alternate', 'en')?.attrs['href']);
+    });
+
     it('prefers an explicit canonical input', () => {
       const { shell, harness, link, tags } = setup();
       setInput(shell.canonical, 'https://other.test/x');
@@ -243,6 +263,13 @@ describe('SiteShellComponent', () => {
     it('is labelled in the language of the page', () => {
       expect(setup({ localeId: 'fr' }).shell.skipText).toBe('Aller au contenu');
       expect(setup().shell.skipText).toBe('Skip to content');
+    });
+
+    it('prefers the configured label', () => {
+      const config = chromeConfig({
+        labels: { menu: 'm', close: 'c', openMenu: 'o', skipToContent: 'Jump to content' },
+      });
+      expect(setup({ config }).shell.skipText).toBe('Jump to content');
     });
 
     it('moves focus to the main landmark without navigating', () => {

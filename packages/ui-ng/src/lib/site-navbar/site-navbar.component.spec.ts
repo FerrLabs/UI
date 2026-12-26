@@ -222,6 +222,13 @@ describe('SiteNavbarComponent', () => {
       );
       expect(setup().nav.unavailable).toBe('Not available in this language');
     });
+
+    it('prefers the configured explanation', () => {
+      const config = chromeConfig({
+        labels: { menu: 'm', close: 'c', openMenu: 'o', localeUnavailable: 'Not yet translated' },
+      });
+      expect(setup(config).nav.unavailable).toBe('Not yet translated');
+    });
   });
 
   describe('mobile menu', () => {

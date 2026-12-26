@@ -31,7 +31,7 @@ class Probe extends SiteLocalePickerComponent {
     return this.triggerLabel();
   }
   get unavailable(): string {
-    return this.unavailableLabel();
+    return this.unavailableText();
   }
   focusSelected(): void {
     this.focusCurrent();
@@ -125,6 +125,12 @@ describe('SiteLocalePickerComponent', () => {
       expect(picker.unavailable).toBe('Indisponible dans cette langue');
       setInput(picker.current, 'en');
       expect(picker.unavailable).toBe('Not available in this language');
+    });
+
+    it('prefers the label it is given', () => {
+      const { picker } = setup();
+      setInput(picker.unavailableLabel, 'Pas encore traduit');
+      expect(picker.unavailable).toBe('Pas encore traduit');
     });
 
     it('focuses the current locale when an unavailable one precedes it', () => {

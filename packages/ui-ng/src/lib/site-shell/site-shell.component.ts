@@ -14,13 +14,13 @@ import { SiteFooterComponent } from '../site-footer/site-footer.component';
 import { SiteLocaleBannerComponent } from '../site-locale-banner/site-locale-banner.component';
 import {
   DEFAULT_LOCALE,
+  localeEntry,
   SITE_CHROME,
   siteLocales,
   localeSwitchHref,
   resolveSiteLocale,
 } from '../site-chrome/site-chrome.model';
 import { injectSitePath } from '../site-chrome/site-path';
-import { siteChromeStrings } from '../site-chrome/site-chrome-strings';
 import {
   toLocaleOptions,
   type SiteLocaleAlternates,
@@ -92,7 +92,8 @@ export class SiteShellComponent {
 
   protected readonly hasLocaleChoice = siteLocales(this.chrome).length > 1;
   protected readonly path = injectSitePath();
-  protected readonly skipLabel = siteChromeStrings(this.locale).skipToContent;
+  protected readonly skipLabel =
+    this.chrome.labels.skipToContent ?? localeEntry(this.locale).skipToContent;
   protected readonly skipHref = computed(
     () => `${localeSwitchHref(this.locale, this.barePath(), siteLocales(this.chrome))}#main`,
   );
@@ -106,7 +107,7 @@ export class SiteShellComponent {
       const path = this.barePath();
       const canonical =
         this.canonical() ??
-        `${this.chrome.origin}${localeSwitchHref(this.locale, path, siteLocales(this.chrome))}`;
+        this.absolute(localeSwitchHref(this.locale, path, siteLocales(this.chrome)));
 
       if (title) {
         this.titleService.setTitle(title);

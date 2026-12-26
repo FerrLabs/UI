@@ -11,6 +11,8 @@ export interface LocaleEntry {
   readonly code: string;
   readonly endonym: string;
   readonly language: string;
+  readonly skipToContent: string;
+  readonly localeUnavailable: string;
   readonly suggestion: LocaleSuggestionStrings;
 }
 
@@ -19,6 +21,8 @@ export const LOCALE_CATALOG = [
     code: 'en',
     endonym: 'English',
     language: 'Language',
+    skipToContent: 'Skip to content',
+    localeUnavailable: 'Not available in this language',
     suggestion: {
       label: 'Language suggestion',
       message: 'This page is also available in English.',
@@ -30,6 +34,8 @@ export const LOCALE_CATALOG = [
     code: 'fr',
     endonym: 'Français',
     language: 'Langue',
+    skipToContent: 'Aller au contenu',
+    localeUnavailable: 'Indisponible dans cette langue',
     suggestion: {
       label: 'Suggestion de langue',
       message: 'Cette page est aussi disponible en français.',
@@ -41,6 +47,8 @@ export const LOCALE_CATALOG = [
     code: 'de',
     endonym: 'Deutsch',
     language: 'Sprache',
+    skipToContent: 'Zum Inhalt springen',
+    localeUnavailable: 'In dieser Sprache nicht verfügbar',
     suggestion: {
       label: 'Sprachvorschlag',
       message: 'Diese Seite ist auch auf Deutsch verfügbar.',
@@ -52,6 +60,8 @@ export const LOCALE_CATALOG = [
     code: 'es',
     endonym: 'Español',
     language: 'Idioma',
+    skipToContent: 'Saltar al contenido',
+    localeUnavailable: 'No disponible en este idioma',
     suggestion: {
       label: 'Sugerencia de idioma',
       message: 'Esta página también está disponible en español.',
@@ -63,6 +73,8 @@ export const LOCALE_CATALOG = [
     code: 'it',
     endonym: 'Italiano',
     language: 'Lingua',
+    skipToContent: 'Vai al contenuto',
+    localeUnavailable: 'Non disponibile in questa lingua',
     suggestion: {
       label: 'Suggerimento lingua',
       message: 'Questa pagina è disponibile anche in italiano.',
@@ -74,6 +86,8 @@ export const LOCALE_CATALOG = [
     code: 'pt',
     endonym: 'Português',
     language: 'Idioma',
+    skipToContent: 'Saltar para o conteúdo',
+    localeUnavailable: 'Não disponível neste idioma',
     suggestion: {
       label: 'Sugestão de idioma',
       message: 'Esta página também está disponível em português.',
@@ -85,6 +99,8 @@ export const LOCALE_CATALOG = [
     code: 'nl',
     endonym: 'Nederlands',
     language: 'Taal',
+    skipToContent: 'Naar de inhoud',
+    localeUnavailable: 'Niet beschikbaar in deze taal',
     suggestion: {
       label: 'Taalsuggestie',
       message: 'Deze pagina is ook beschikbaar in het Nederlands.',
@@ -96,6 +112,8 @@ export const LOCALE_CATALOG = [
     code: 'ja',
     endonym: '日本語',
     language: '言語',
+    skipToContent: 'コンテンツへスキップ',
+    localeUnavailable: 'この言語では利用できません',
     suggestion: {
       label: '言語の提案',
       message: 'このページは日本語でもご覧いただけます。',
@@ -160,6 +178,8 @@ export interface SiteChromeLabels {
   readonly close: string;
   readonly openMenu: string;
   readonly language?: string;
+  readonly skipToContent?: string;
+  readonly localeUnavailable?: string;
 }
 
 export interface SiteChromeConfig {

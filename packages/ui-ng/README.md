@@ -126,6 +126,10 @@ banner does not suggest it. Locales left out keep the default.
 **Skip link.** The shell starts with a "Skip to content" link, translated for the active locale,
 that moves focus to `<main id="main">`.
 
+**Built-in strings.** The language label, the skip link and the "not available" note come from
+`LOCALE_CATALOG`, in the active locale. `labels.language`, `labels.skipToContent` and
+`labels.localeUnavailable` replace them.
+
 ## Sidebar switchers
 
 `flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The panels

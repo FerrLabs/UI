@@ -8,7 +8,7 @@ import type { SiteLocale } from '../site-chrome/site-chrome.model';
   host: {
     '[attr.data-lang]': 'locale()',
     '(click)': 'remember()',
-    '(auxclick)': 'remember()',
+    '(auxclick)': 'rememberMiddleClick($event)',
   },
 })
 export class SiteLocaleLinkDirective implements FocusableOption {
@@ -27,5 +27,9 @@ export class SiteLocaleLinkDirective implements FocusableOption {
 
   protected remember(): void {
     rememberLocale(this.locale());
+  }
+
+  protected rememberMiddleClick(event: MouseEvent): void {
+    if (event.button === 1) this.remember();
   }
 }
