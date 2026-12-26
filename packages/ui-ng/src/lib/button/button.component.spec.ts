@@ -77,12 +77,12 @@ describe('ButtonComponent click handling', () => {
 });
 
 describe('ButtonComponent styles', () => {
-  it('primary fills with the accent token and white text', () => {
+  it('primary fills with the accent token and on-accent text', () => {
     const style = createButton().style();
     expect(style['background']).toBe(
       'var(--color-accent, var(--color-fg, var(--color-ink, #1e293b)))',
     );
-    expect(style['color']).toBe('#fff');
+    expect(style['color']).toBe('var(--color-on-accent, #ffffff)');
     expect(style['border']).toBe(`1px solid ${style['background']}`);
   });
 

@@ -164,7 +164,7 @@ export class ButtonComponent {
         break;
       default:
         bg = accent ?? 'var(--color-accent, var(--color-fg, var(--color-ink, #1e293b)))';
-        fg = '#fff';
+        fg = 'var(--color-on-accent, #ffffff)';
         border = bg;
     }
     const d = this.dim();

@@ -15,6 +15,8 @@ import {
 } from '@angular/core';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
+import { GLYPHS } from '../icon/glyphs';
+import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import type { SiteLocale } from '../site-chrome/site-chrome.model';
 import { SiteLocaleLinkDirective } from './site-locale-link.directive';
 import type { SiteLocaleOption } from './site-locale-option';
@@ -31,7 +33,7 @@ let nextPanelId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['../overlay/cdk-overlay.css'],
-  imports: [OverlayModule, SiteLocaleLinkDirective],
+  imports: [OverlayModule, SiteLocaleLinkDirective, IconMarkupDirective],
   template: `
     <button
       #trigger
@@ -42,39 +44,11 @@ let nextPanelId = 0;
       translate="no"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? panelId : null"
+      [attr.aria-label]="triggerLabel()"
+      [attr.title]="triggerLabel()"
       (click)="open.set(!open())"
     >
-      <svg
-        class="flr-locale-picker__icon"
-        viewBox="0 0 16 16"
-        width="14"
-        height="14"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="8" cy="8" r="6.25" />
-        <path
-          d="M1.75 8h12.5M8 1.75c1.8 1.7 2.7 3.8 2.7 6.25S9.8 12.55 8 14.25C6.2 12.55 5.3 10.45 5.3 8S6.2 3.45 8 1.75Z"
-        />
-      </svg>
-      <span class="flr-locale-picker__sr">{{ label() }}: </span><span>{{ current() }}</span>
-      <svg
-        class="flr-locale-picker__chevron"
-        viewBox="0 0 10 10"
-        width="10"
-        height="10"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m2 3.75 3 3 3-3" />
-      </svg>
+      <span class="flr-locale-picker__icon" aria-hidden="true" [flrIconMarkup]="icon"></span>
     </button>
 
     <ng-template
@@ -129,37 +103,19 @@ let nextPanelId = 0;
     flr-site-locale-picker {
       display: inline-flex;
     }
-    .flr-locale-picker__sr {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
     .flr-locale-picker__trigger {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
       box-sizing: border-box;
+      min-width: 44px;
       min-height: 44px;
-      padding: 6px 10px 6px 12px;
+      padding: 0;
       border: 0;
       border-radius: var(--radius-control, 8px);
       corner-shape: var(--corner-shape, round);
       background: transparent;
       color: var(--color-ink-2, #475569);
-      font-family: var(
-        --font-mono,
-        'DM Mono',
-        ui-monospace,
-        SFMono-Regular,
-        Menlo,
-        Consolas,
-        monospace
-      );
-      font-size: 12px;
-      text-transform: uppercase;
       cursor: pointer;
       transition:
         background 180ms,
@@ -175,11 +131,14 @@ let nextPanelId = 0;
       outline: 2px solid var(--accent, #1e293b);
       outline-offset: 2px;
     }
-    .flr-locale-picker__chevron {
-      transition: transform 180ms;
+    .flr-locale-picker__icon {
+      display: inline-flex;
+      line-height: 0;
     }
-    .flr-locale-picker__trigger[aria-expanded='true'] .flr-locale-picker__chevron {
-      transform: rotate(180deg);
+    .flr-locale-picker__icon svg {
+      display: block;
+      width: 20px;
+      height: 20px;
     }
     .flr-locale-picker__panel {
       list-style: none;
@@ -253,6 +212,11 @@ export class SiteLocalePickerComponent {
   readonly label = input.required<string>();
 
   protected readonly open = signal(false);
+  protected readonly icon = GLYPHS.languages;
+  protected readonly triggerLabel = computed(() => {
+    const current = this.options().find((option) => option.code === this.current());
+    return `${this.label()}: ${current?.endonym ?? this.current()}`;
+  });
   protected readonly positions = POSITIONS;
   protected readonly panelId = `flr-locale-picker-panel-${nextPanelId++}`;
 

@@ -6,7 +6,7 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
-import { GLYPHS_16 } from '../icon/glyphs';
+import { GLYPHS, GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import {
   localeEntry,
@@ -17,6 +17,7 @@ import {
   withLocaleBase,
   withTrailingSlash,
 } from '../site-chrome/site-chrome.model';
+import { isGithubUrl } from '../site-chrome/github-url';
 import { injectSitePath } from '../site-chrome/site-path';
 import { toLocaleOptions } from '../site-locale-picker/site-locale-option';
 import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-picker.component';
@@ -39,7 +40,17 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
 
         <nav class="nav__desktop">
           @for (link of links; track link.href) {
-            @if (link.external) {
+            @if (link.github) {
+              <a
+                [href]="link.href"
+                target="_blank"
+                rel="noreferrer"
+                class="nav__link nav__link--icon"
+                [attr.aria-label]="link.label"
+                [attr.title]="link.label"
+                ><span class="nav__link-icon" aria-hidden="true" [flrIconMarkup]="github"></span
+              ></a>
+            } @else if (link.external) {
               <a [href]="link.href" target="_blank" rel="noreferrer" class="nav__link mono">{{
                 link.label
               }}</a>
@@ -198,6 +209,32 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
     .nav__link:hover::after {
       transform: scaleX(1);
     }
+    .nav__link--icon {
+      justify-content: center;
+      min-width: 44px;
+      padding: 0;
+      border-radius: var(--radius-control, 8px);
+      corner-shape: var(--corner-shape, round);
+      transition:
+        background 180ms,
+        color 180ms;
+    }
+    .nav__link--icon::after {
+      content: none;
+    }
+    .nav__link--icon:hover {
+      background: var(--color-paper-2, rgba(30, 41, 59, 0.04));
+      color: var(--color-ink, #1e293b);
+    }
+    .nav__link-icon {
+      display: inline-flex;
+      line-height: 0;
+    }
+    .nav__link-icon ::ng-deep svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
     .nav__cta {
       display: inline-flex;
       align-items: center;
@@ -211,8 +248,7 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       border-radius: var(--radius-control, 8px);
       corner-shape: var(--corner-shape, round);
       background: var(--accent, #1e293b);
-      color: #fff;
-      color: oklch(from var(--accent, #1e293b) clamp(0, (0.564 - l) * 1000, 1) 0 0);
+      color: var(--color-on-accent, #ffffff);
       text-decoration: none;
       transition: opacity 180ms;
     }
@@ -319,6 +355,7 @@ export class SiteNavbarComponent {
 
   protected readonly logo = this.chrome.logoSvg;
   protected readonly arrow = GLYPHS_16.arrowRight;
+  protected readonly github = GLYPHS.github;
   protected readonly locale: SiteLocale = resolveSiteLocale(this.chrome, inject(LOCALE_ID));
   protected readonly wordmark = this.chrome.wordmark;
   protected readonly wordmarkAccent = this.chrome.wordmarkAccent ?? '';
@@ -329,6 +366,7 @@ export class SiteNavbarComponent {
     label: link.label,
     href: withTrailingSlash(withLocaleBase(this.locale, link.href)),
     external: link.external ?? false,
+    github: isGithubUrl(link.href),
   }));
   protected readonly cta = this.chrome.cta
     ? {

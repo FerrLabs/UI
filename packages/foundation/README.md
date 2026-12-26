@@ -115,7 +115,7 @@ Form labels, buttons, navigation links and tags are sentence case and do not use
 
 `.btn-primary` and `.btn-ghost` use `--radius-control` and `--corner-shape`.
 
-Both are at least 44px tall. `.btn-primary` fills with `--accent` and derives its text colour from it: white on dark accents, black on light ones, so every product accent clears 4.5:1 (slate 14.6, orange 6.9, emerald 8.3, indigo 4.7, violet 5.0, amber 9.8, teal 8.4). Browsers without relative colour syntax keep white text.
+Both are at least 44px tall. `.btn-primary` fills with `--accent` and sets its text in `--color-on-accent`, white by default. White on the light accents is below WCAG AA (4.5:1) for 13px text: slate 14.6, indigo 4.47, violet 4.23, orange 3.02, sky 2.77, emerald 2.54, teal 2.49, amber 2.15. Declare `--color-on-accent` on `:root` (for example `#000000`) to change it.
 
 ## Deprecated
 
@@ -132,5 +132,7 @@ should target `@ferrlabs/ui-foundation` directly.
 ## License
 
 Licensed under either of [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
+
+The `languages` icon is taken from [Lucide](https://lucide.dev) (ISC License, Copyright (c) Lucide Contributors) and the `github` icon is the GitHub mark from [Octicons](https://primer.style/octicons) (MIT License, Copyright (c) GitHub Inc.). The GitHub mark is a trademark of GitHub and is only meant to link to GitHub.
 
 The Fraunces, DM Mono and Geist fonts are not covered by this license. They are pulled in through the `@fontsource/fraunces`, `@fontsource/dm-mono` and `@fontsource/geist-sans` dependencies and stay under the SIL Open Font License 1.1, whose text ships in each of those packages.
