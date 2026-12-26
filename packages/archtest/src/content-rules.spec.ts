@@ -153,6 +153,26 @@ describe('content rules', () => {
     expect(message).toContain(`separate-component-files: ${PAGE}: inline styles`);
   });
 
+  it('only lets a local binding cover calls inside its scope', async () => {
+    const code = [
+      'export const covered = (confirm: () => void) => {',
+      '  for (const fetch of [() => 1]) fetch();',
+      '  return () => confirm();',
+      '};',
+      'export function other() {',
+      '  { const prompt = () => 1; prompt(); }',
+      "  return [confirm('?'), prompt('?'), fetch('/x')];",
+      '}',
+      'export type Alerting = (alert: string) => void;',
+      "export const last = () => alert('?');",
+    ].join('\n');
+    const message = await failure(createProject({ ...base, [PAGE]: code }), layers);
+    for (const finding of ['confirm', 'prompt', 'alert', 'fetch']) {
+      expect(message).toMatch(new RegExp(`${PAGE}: ${finding}$`, 'm'));
+    }
+    expect(message).not.toMatch(/ x\d/);
+  });
+
   it('lets core use HttpClient and fetch', async () => {
     const root = createProject({
       'src/app/core/a.ts':

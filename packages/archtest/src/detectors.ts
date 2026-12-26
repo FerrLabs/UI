@@ -2,9 +2,9 @@ import ts from 'typescript';
 import type { RuleName } from './rules.js';
 import {
   componentDecorator,
-  declaredNames,
   globalName,
   literalText,
+  localBindings,
   moduleSpecifier,
   unwrap,
   windowMember,
@@ -47,21 +47,21 @@ function angularHttpUses(nodes: readonly ts.Node[]): readonly string[] {
 
 function calledGlobal(
   node: ts.CallExpression,
-  local: ReadonlySet<string>,
+  isLocal: (use: ts.Identifier) => boolean,
 ): { readonly name: string; readonly bare: boolean } | undefined {
   const callee = unwrap(node.expression);
   if (ts.isIdentifier(callee)) {
-    return local.has(callee.text) ? undefined : { name: callee.text, bare: true };
+    return isLocal(callee) ? undefined : { name: callee.text, bare: true };
   }
   const member = windowMember(callee);
   return member === undefined ? undefined : { name: member, bare: false };
 }
 
 function rawConnections(nodes: readonly ts.Node[]): readonly string[] {
-  const local = declaredNames(nodes);
+  const isLocal = localBindings(nodes);
   return nodes.flatMap((node) => {
     if (ts.isCallExpression(node)) {
-      return calledGlobal(node, local)?.name === 'fetch' ? ['fetch'] : [];
+      return calledGlobal(node, isLocal)?.name === 'fetch' ? ['fetch'] : [];
     }
     if (ts.isNewExpression(node)) {
       const name = globalName(node.expression);
@@ -92,12 +92,12 @@ function grafanaImports(nodes: readonly ts.Node[]): readonly string[] {
 }
 
 function nativeDialogs(nodes: readonly ts.Node[]): readonly string[] {
-  const local = declaredNames(nodes);
+  const isLocal = localBindings(nodes);
   return nodes.flatMap((node) => {
     const member = windowMember(node);
     if (member !== undefined && DIALOGS.has(member)) return [`window.${member}`];
     if (!ts.isCallExpression(node)) return [];
-    const called = calledGlobal(node, local);
+    const called = calledGlobal(node, isLocal);
     return called?.bare && DIALOGS.has(called.name) ? [called.name] : [];
   });
 }

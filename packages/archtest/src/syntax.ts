@@ -57,12 +57,35 @@ function bindsName(node: ts.Node): node is ts.Node & { readonly name?: ts.Node }
   );
 }
 
-export function declaredNames(nodes: readonly ts.Node[]): ReadonlySet<string> {
-  return new Set(
-    nodes
-      .filter(bindsName)
-      .flatMap(({ name }) => (name && ts.isIdentifier(name) ? [name.text] : [])),
+function opensScope(node: ts.Node): boolean {
+  return (
+    ts.isSourceFile(node) ||
+    ts.isBlock(node) ||
+    ts.isModuleBlock(node) ||
+    ts.isCaseBlock(node) ||
+    ts.isCatchClause(node) ||
+    ts.isForStatement(node) ||
+    ts.isForInStatement(node) ||
+    ts.isForOfStatement(node) ||
+    ts.isFunctionLike(node)
   );
+}
+
+function scopeOf(declaration: ts.Node): ts.Node | undefined {
+  return ts.isFunctionExpression(declaration)
+    ? declaration
+    : ts.findAncestor(declaration.parent, opensScope);
+}
+
+export function localBindings(nodes: readonly ts.Node[]): (use: ts.Identifier) => boolean {
+  const scopes = new Map<string, Set<ts.Node>>();
+  for (const node of nodes.filter(bindsName)) {
+    const scope = scopeOf(node);
+    if (!scope || !node.name || !ts.isIdentifier(node.name)) continue;
+    scopes.set(node.name.text, (scopes.get(node.name.text) ?? new Set<ts.Node>()).add(scope));
+  }
+  return (use) =>
+    ts.findAncestor(use, (node) => scopes.get(use.text)?.has(node) ?? false) !== undefined;
 }
 
 export function bindsOnlyTypes(node: ts.Node): boolean {
