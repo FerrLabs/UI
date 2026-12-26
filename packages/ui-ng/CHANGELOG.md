@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.3.0] - 2026-12-26
+
+### Features
+
+- feat(ui-ng): icon-only GitHub link and language trigger, white text on accent buttons (#1069)
+
 ## [2.2.0] - 2026-12-16
 
 ### Features
