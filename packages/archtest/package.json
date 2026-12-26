@@ -1,6 +1,6 @@
 {
   "name": "@ferrlabs/archtest",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Architecture tests shared by FerrLabs Angular apps: layer boundaries, runtime cycles and design system conventions, with a ratcheting baseline.",
   "license": "MIT OR Apache-2.0",
   "homepage": "https://github.com/FerrLabs/UI#readme",
