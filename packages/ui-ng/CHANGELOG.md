@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.4.0] - 2026-12-26
+
+### Features
+
+- feat(ui-ng): site header parity with the product site headers (#1070)
+
 ## [2.3.1] - 2026-12-26
 
 ### Bug Fixes
