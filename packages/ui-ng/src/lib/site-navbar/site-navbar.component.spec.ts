@@ -107,6 +107,19 @@ describe('SiteNavbarComponent', () => {
       expect(nav.navLinks.map((l) => l.external)).toEqual([false, true]);
     });
 
+    it('flags links to github.com so they render as the GitHub mark', () => {
+      const { nav } = setup(
+        chromeConfig({
+          navLinks: [
+            { label: 'Docs', href: '/docs' },
+            { label: 'GitHub', href: 'https://github.com/acme/widget', external: true },
+            { label: 'Status', href: 'https://status.acme.test', external: true },
+          ],
+        }),
+      );
+      expect(nav.navLinks.map((l) => l.github)).toEqual([false, true, false]);
+    });
+
     it('localises the cta', () => {
       expect(setup(chromeConfig(), { localeId: 'fr' }).nav.cta$).toEqual({
         label: 'Start',

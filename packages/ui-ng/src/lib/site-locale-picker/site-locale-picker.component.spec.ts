@@ -27,6 +27,9 @@ class Probe extends SiteLocalePickerComponent {
   get placement() {
     return this.positions;
   }
+  get name(): string {
+    return this.triggerLabel();
+  }
   focusSelected(): void {
     this.focusCurrent();
   }
@@ -76,6 +79,18 @@ describe('SiteLocalePickerComponent', () => {
       ['bottom', 'top', 'end', 'end'],
       ['top', 'bottom', 'end', 'end'],
     ]);
+  });
+
+  describe('trigger name', () => {
+    it('names the trigger after the label and the endonym of the current locale', () => {
+      expect(setup().picker.name).toBe('Language: Français');
+    });
+
+    it('falls back to the locale code when the current locale is not in the options', () => {
+      const { picker } = setup();
+      setInput(picker.current, 'ja');
+      expect(picker.name).toBe('Language: ja');
+    });
   });
 
   describe('focusCurrent', () => {

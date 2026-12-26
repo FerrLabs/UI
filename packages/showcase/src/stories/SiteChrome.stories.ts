@@ -19,6 +19,7 @@ const CHROME: SiteChromeConfig = {
     { label: 'Docs', href: '/docs' },
     { label: 'Playground', href: '/playground' },
     { label: 'Changelog', href: 'https://ferrlabs.com/changelog/', external: true },
+    { label: 'GitHub', href: 'https://github.com/FerrLabs/FerrFlow', external: true },
   ],
   cta: { label: 'Get started', href: '/docs/getting-started' },
   footer: {
