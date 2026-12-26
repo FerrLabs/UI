@@ -65,6 +65,71 @@ are inputs, for translation:
 A standalone `flr-sidebar` gets the same drawer through `[(drawerOpen)]`; the
 trigger and the `inert` handling are then yours.
 
+## Site chrome
+
+`flr-site-shell` renders the marketing site header, `<main>`, the footer and the language
+suggestion banner from one `provideSiteChrome` config. `flr-site-navbar` is the header alone, for a
+site that keeps its own shell.
+
+```ts
+provideSiteChrome(() => ({
+  origin: 'https://example.com',
+  logoSvg: LOGO_SVG,
+  wordmark: 'example',
+  locales: ['en', 'fr'],
+  navLinks: [
+    { label: $localize`:@@nav.pricing:Pricing`, href: '/pricing' },
+    { label: 'GitHub', href: 'https://github.com/example', external: true },
+  ],
+  cta: { label: $localize`:@@nav.cta:Get started`, href: '/#cta' },
+  footer: FOOTER,
+  labels: {
+    menu: $localize`:@@nav.menu:Menu`,
+    close: $localize`:@@nav.close:Close`,
+    openMenu: $localize`:@@nav.openMenu:Open menu`,
+  },
+}));
+```
+
+The active locale comes from `LOCALE_ID`. Internal links and the CTA get the locale prefix and a
+trailing slash. A link to `github.com` renders as the GitHub mark, with its label as the accessible
+name.
+
+**Logo.** The logo is 28px high. Its width follows the `viewBox`, so a 48x28 mark stays 48x28. An
+SVG without a `viewBox` is drawn 28x28.
+
+**Menu on narrow viewports.** At `max-width: 880px` the links move into a modal `<dialog>`: focus
+is trapped, Escape closes it, focus returns to the menu button and page scroll is locked while it
+is open. It holds the links, the languages and the CTA. It closes by itself when the viewport
+grows back to the desktop layout.
+
+**Language choice.** Choosing a language, in the picker, in the menu or in the suggestion banner,
+writes the locale code to `localStorage` under `lang-pref`. A site that redirects by browser
+language must read that key first, so a visitor who picked a language is not redirected again. A
+storage that refuses the write is ignored. Each language link also carries `data-lang`.
+
+**Pages that are not translated everywhere.** `localeAlternates` tells the shell, or the navbar,
+what a page has in each locale. A string replaces the computed address, for a translation that
+lives under another slug. `null` says the page does not exist in that locale: the language is
+listed as not available instead of linking to a 404, its `hreflang` alternate is removed and the
+banner does not suggest it. Locales left out keep the default.
+
+```html
+<flr-site-shell
+  [title]="post.title"
+  [localeAlternates]="{ fr: post.frenchSlug ? '/fr/journal/' + post.frenchSlug + '/' : null }"
+>
+  ...
+</flr-site-shell>
+```
+
+**Skip link.** The shell starts with a "Skip to content" link, translated for the active locale,
+that moves focus to `<main id="main">`.
+
+**Built-in strings.** The language label, the skip link and the "not available" note come from
+`LOCALE_CATALOG`, in the active locale. `labels.language`, `labels.skipToContent` and
+`labels.localeUnavailable` replace them.
+
 ## Sidebar switchers
 
 `flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The panels

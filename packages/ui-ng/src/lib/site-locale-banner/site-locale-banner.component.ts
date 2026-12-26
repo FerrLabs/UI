@@ -17,6 +17,8 @@ import {
   siteLocales,
   type SiteLocale,
 } from '../site-chrome/site-chrome.model';
+import { SiteLocaleLinkDirective } from '../site-locale-picker/site-locale-link.directive';
+import type { SiteLocaleAlternates } from '../site-locale-picker/site-locale-option';
 
 const DISMISSED_KEY = 'flr:locale-banner-dismissed';
 
@@ -53,11 +55,19 @@ function writeDismissed(locale: SiteLocale): void {
 @Component({
   selector: 'flr-site-locale-banner',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SiteLocaleLinkDirective],
   template: `
     @if (view(); as v) {
       <div class="banner" role="region" [attr.aria-label]="v.target.label" [attr.lang]="v.code">
         <p class="banner__text">{{ v.target.message }}</p>
-        <a class="banner__action" [href]="v.href" [attr.hreflang]="v.code">{{ v.target.read }}</a>
+        <a
+          class="banner__action"
+          [flrSiteLocaleLink]="v.endonym"
+          [locale]="v.code"
+          [href]="v.href"
+          [attr.hreflang]="v.code"
+          >{{ v.target.read }}</a
+        >
         <button
           type="button"
           class="banner__dismiss"
@@ -120,6 +130,7 @@ function writeDismissed(locale: SiteLocale): void {
 })
 export class SiteLocaleBannerComponent {
   readonly path = input.required<string>();
+  readonly localeAlternates = input<SiteLocaleAlternates>({});
 
   private readonly chrome = inject(SITE_CHROME);
   private readonly enabled = siteLocales(this.chrome);
@@ -131,11 +142,14 @@ export class SiteLocaleBannerComponent {
 
   protected readonly view = computed(() => {
     const code = this.suggestion();
-    if (!code) return null;
+    const alternate = code ? this.localeAlternates()[code] : null;
+    if (!code || alternate === null) return null;
+    const entry = localeEntry(code);
     return {
       code,
-      target: localeEntry(code).suggestion,
-      href: localeSwitchHref(code, this.path(), this.enabled),
+      endonym: entry.endonym,
+      target: entry.suggestion,
+      href: alternate ?? localeSwitchHref(code, this.path(), this.enabled),
     };
   });
 
