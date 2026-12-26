@@ -18,6 +18,7 @@ import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { GLYPHS } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
 import type { SiteLocale } from '../site-chrome/site-chrome.model';
+import { siteChromeStrings } from '../site-chrome/site-chrome-strings';
 import { SiteLocaleLinkDirective } from './site-locale-link.directive';
 import type { SiteLocaleOption } from './site-locale-option';
 
@@ -66,34 +67,45 @@ let nextPanelId = 0;
       <ul class="flr-locale-picker__panel" role="list" translate="no" [id]="panelId">
         @for (option of options(); track option.code) {
           <li>
-            <a
-              [flrSiteLocaleLink]="option.endonym"
-              class="flr-locale-picker__option"
-              [class.is-current]="option.code === current()"
-              [href]="option.href"
-              [attr.hreflang]="option.code"
-              [attr.lang]="option.code"
-              [attr.aria-current]="option.code === current() ? 'true' : null"
-            >
-              <span class="flr-locale-picker__endonym" [attr.lang]="option.code">{{
-                option.endonym
-              }}</span>
-              <span class="flr-locale-picker__code">{{ option.code }}</span>
-              <svg
-                class="flr-locale-picker__check"
-                viewBox="0 0 12 12"
-                width="12"
-                height="12"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+            @if (option.unavailable) {
+              <span class="flr-locale-picker__option is-unavailable" aria-disabled="true">
+                <span class="flr-locale-picker__endonym">
+                  <span [attr.lang]="option.code">{{ option.endonym }}</span>
+                  <span class="flr-locale-picker__note">{{ unavailableLabel() }}</span>
+                </span>
+                <span class="flr-locale-picker__code">{{ option.code }}</span>
+              </span>
+            } @else {
+              <a
+                [flrSiteLocaleLink]="option.endonym"
+                [locale]="option.code"
+                class="flr-locale-picker__option"
+                [class.is-current]="option.code === current()"
+                [href]="option.href"
+                [attr.hreflang]="option.code"
+                [attr.lang]="option.code"
+                [attr.aria-current]="option.code === current() ? 'true' : null"
               >
-                <path d="m2.5 6.25 2.4 2.4 4.6-5" />
-              </svg>
-            </a>
+                <span class="flr-locale-picker__endonym" [attr.lang]="option.code">{{
+                  option.endonym
+                }}</span>
+                <span class="flr-locale-picker__code">{{ option.code }}</span>
+                <svg
+                  class="flr-locale-picker__check"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.5 6.25 2.4 2.4 4.6-5" />
+                </svg>
+              </a>
+            }
           </li>
         }
       </ul>
@@ -178,8 +190,19 @@ let nextPanelId = 0;
     .flr-locale-picker__option.is-current {
       color: var(--color-ink, #1e293b);
     }
+    .flr-locale-picker__option.is-unavailable,
+    .flr-locale-picker__option.is-unavailable:hover {
+      background: transparent;
+      color: var(--color-ink-3, #64748b);
+      cursor: not-allowed;
+    }
     .flr-locale-picker__endonym {
       flex: 1;
+    }
+    .flr-locale-picker__note {
+      display: block;
+      font-size: 12px;
+      line-height: 1.35;
     }
     .flr-locale-picker__code {
       font-family: var(
@@ -217,6 +240,9 @@ export class SiteLocalePickerComponent {
     const current = this.options().find((option) => option.code === this.current());
     return `${this.label()}: ${current?.endonym ?? this.current()}`;
   });
+  protected readonly unavailableLabel = computed(
+    () => siteChromeStrings(this.current()).localeUnavailable,
+  );
   protected readonly positions = POSITIONS;
   protected readonly panelId = `flr-locale-picker-panel-${nextPanelId++}`;
 
@@ -227,7 +253,9 @@ export class SiteLocalePickerComponent {
   private readonly currentIndex = computed(() =>
     Math.max(
       0,
-      this.options().findIndex((option) => option.code === this.current()),
+      this.options()
+        .filter((option) => !option.unavailable)
+        .findIndex((option) => option.code === this.current()),
     ),
   );
 

@@ -1,7 +1,8 @@
 import '@angular/compiler';
+import { DOCUMENT } from '@angular/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SiteChromeConfig } from '../site-chrome/site-chrome.model';
-import { createHarness } from '../testing/component-harness';
+import { createHarness, setInput } from '../testing/component-harness';
 import {
   chromeConfig,
   FakeLocation,
@@ -44,21 +45,51 @@ class Probe extends SiteNavbarComponent {
   get enabledLocales() {
     return this.locales;
   }
+  get menu(): string {
+    return this.menuId;
+  }
+  get unavailable(): string {
+    return this.unavailableLabel;
+  }
   scroll(): void {
     this.onScroll();
+  }
+  open(dialog: FakeDialog): void {
+    this.openMenu(dialog as unknown as HTMLDialogElement);
+  }
+  closed(): void {
+    this.onMenuClose();
+  }
+  resize(): void {
+    this.closeMenuOnDesktop();
   }
   padded(n: number): string {
     return this.pad(n);
   }
 }
 
+class FakeDialog {
+  readonly showModal = vi.fn();
+  readonly close = vi.fn();
+}
+
 function setup(
   config: SiteChromeConfig = chromeConfig(),
-  options: { localeId?: string; path?: string } = {},
+  options: { localeId?: string; path?: string; overflow?: string } = {},
 ) {
   const location = new FakeLocation(options.path ?? '/');
-  const harness = createHarness(siteProviders(config, location, options.localeId));
-  return { nav: harness.create(() => new Probe()), location, harness };
+  const root = { style: { overflow: options.overflow ?? '' } };
+  const harness = createHarness([
+    ...siteProviders(config, location, options.localeId),
+    { provide: DOCUMENT, useValue: { documentElement: root } },
+  ]);
+  return { nav: harness.create(() => new Probe()), location, harness, root };
+}
+
+function stubViewport(desktop: boolean) {
+  const matchMedia = vi.fn(() => ({ matches: desktop }));
+  vi.stubGlobal('window', { matchMedia });
+  return matchMedia;
 }
 
 describe('SiteNavbarComponent', () => {
@@ -172,6 +203,93 @@ describe('SiteNavbarComponent', () => {
     });
   });
 
+  describe('page translations', () => {
+    it('links to the address the page gives and marks missing translations', () => {
+      const { nav } = setup(chromeConfig({ locales: ['en', 'fr', 'de'] }), {
+        path: '/journal/hello',
+      });
+      setInput(nav.localeAlternates, { fr: '/fr/journal/bonjour/', de: null });
+      expect(nav.options.map((o) => [o.code, o.href, o.unavailable])).toEqual([
+        ['en', '/journal/hello/', false],
+        ['fr', '/fr/journal/bonjour/', false],
+        ['de', '/de/journal/hello/', true],
+      ]);
+    });
+
+    it('explains a missing translation in the language of the page', () => {
+      expect(setup(chromeConfig(), { localeId: 'fr' }).nav.unavailable).toBe(
+        'Indisponible dans cette langue',
+      );
+      expect(setup().nav.unavailable).toBe('Not available in this language');
+    });
+  });
+
+  describe('mobile menu', () => {
+    it('starts closed', () => {
+      expect(setup().nav.mobile()).toBe(false);
+    });
+
+    it('gives each navbar its own menu id', () => {
+      expect(setup().nav.menu).not.toBe(setup().nav.menu);
+    });
+
+    it('opens as a modal dialog and locks page scroll', () => {
+      const { nav, root } = setup();
+      const dialog = new FakeDialog();
+      nav.open(dialog);
+      expect(dialog.showModal).toHaveBeenCalledOnce();
+      expect(nav.mobile()).toBe(true);
+      expect(root.style.overflow).toBe('hidden');
+    });
+
+    it('restores the page scroll it found once the dialog closes', () => {
+      const { nav, root } = setup(chromeConfig(), { overflow: 'clip' });
+      nav.open(new FakeDialog());
+      nav.closed();
+      expect(nav.mobile()).toBe(false);
+      expect(root.style.overflow).toBe('clip');
+    });
+
+    it('leaves page scroll alone when a close arrives without an open menu', () => {
+      const { nav, root } = setup(chromeConfig(), { overflow: 'scroll' });
+      nav.closed();
+      expect(root.style.overflow).toBe('scroll');
+    });
+
+    it('closes when the viewport grows to the desktop layout', () => {
+      const { nav } = setup();
+      const dialog = new FakeDialog();
+      nav.open(dialog);
+      const matchMedia = stubViewport(true);
+      nav.resize();
+      expect(matchMedia).toHaveBeenCalledWith('(min-width: 881px)');
+      expect(dialog.close).toHaveBeenCalledOnce();
+    });
+
+    it('stays open while the viewport is still narrow', () => {
+      const { nav } = setup();
+      const dialog = new FakeDialog();
+      nav.open(dialog);
+      stubViewport(false);
+      nav.resize();
+      expect(dialog.close).not.toHaveBeenCalled();
+    });
+
+    it('ignores a resize while closed', () => {
+      const { nav } = setup();
+      const matchMedia = stubViewport(true);
+      nav.resize();
+      expect(matchMedia).not.toHaveBeenCalled();
+    });
+
+    it('unlocks page scroll when destroyed while open', () => {
+      const { nav, root, harness } = setup();
+      nav.open(new FakeDialog());
+      harness.injector.destroy();
+      expect(root.style.overflow).toBe('');
+    });
+  });
+
   describe('scroll state', () => {
     it('is scrolled once past 8px', () => {
       const { nav } = setup();
@@ -195,10 +313,6 @@ describe('SiteNavbarComponent', () => {
       nav.scroll();
       expect(nav.isScrolled).toBe(false);
     });
-  });
-
-  it('starts with the mobile menu closed', () => {
-    expect(setup().nav.mobile()).toBe(false);
   });
 
   it.each([

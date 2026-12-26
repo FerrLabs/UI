@@ -1,8 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
+  input,
   LOCALE_ID,
   signal,
 } from '@angular/core';
@@ -19,15 +22,25 @@ import {
 } from '../site-chrome/site-chrome.model';
 import { isGithubUrl } from '../site-chrome/github-url';
 import { injectSitePath } from '../site-chrome/site-path';
-import { toLocaleOptions } from '../site-locale-picker/site-locale-option';
+import { siteChromeStrings } from '../site-chrome/site-chrome-strings';
+import { SiteLocaleLinkDirective } from '../site-locale-picker/site-locale-link.directive';
+import {
+  toLocaleOptions,
+  type SiteLocaleAlternates,
+} from '../site-locale-picker/site-locale-option';
 import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-picker.component';
+
+const DESKTOP_QUERY = '(min-width: 881px)';
+
+let nextMenuId = 0;
 
 @Component({
   selector: 'flr-site-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SiteLocalePickerComponent, IconMarkupDirective],
+  imports: [SiteLocalePickerComponent, SiteLocaleLinkDirective, IconMarkupDirective],
   host: {
     '(window:scroll)': 'onScroll()',
+    '(window:resize)': 'closeMenuOnDesktop()',
   },
   template: `
     <header class="nav" [class.nav--scrolled]="scrolled()">
@@ -78,35 +91,60 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
         <button
           class="nav__toggle mono"
           type="button"
+          aria-haspopup="dialog"
+          [attr.aria-controls]="menuId"
+          [attr.aria-expanded]="mobileOpen()"
           [attr.aria-label]="labels.openMenu"
-          (click)="mobileOpen.set(true)"
+          (click)="openMenu(menu)"
         >
           {{ labels.menu }}
         </button>
       </div>
+    </header>
 
-      @if (mobileOpen()) {
-        <div class="nav__mobile">
-          <div class="nav__container nav__mobile-bar">
-            <a [href]="homeHref" class="nav__brand" translate="no">
-              <span class="nav__logo" [flrIconMarkup]="logo"></span>
-              <!-- prettier-ignore -->
-              <span class="nav__wordmark">{{ wordmark }}@if (wordmarkAccent) {<span class="nav__wordmark-accent">{{ wordmarkAccent }}</span>}</span>
-            </a>
-            <button class="nav__toggle mono" type="button" (click)="mobileOpen.set(false)">
-              {{ labels.close }}
-            </button>
-          </div>
-          <div class="nav__container nav__mobile-list">
-            @for (link of links; track link.href; let i = $index) {
-              <a [href]="link.href" class="nav__mobile-link" (click)="mobileOpen.set(false)">
-                <span class="mono">{{ pad(i + 1) }}</span>{{ link.label }}
-              </a>
-            }
-            @if (locales.length > 1) {
-              <div class="nav__mobile-langs" translate="no">
-                @for (option of localeOptions(); track option.code) {
+    <dialog
+      #menu
+      class="nav__mobile"
+      [id]="menuId"
+      [attr.aria-label]="labels.menu"
+      (close)="onMenuClose()"
+    >
+      <div class="nav__container nav__mobile-bar">
+        <a [href]="homeHref" class="nav__brand" translate="no">
+          <span class="nav__logo" [flrIconMarkup]="logo"></span>
+          <!-- prettier-ignore -->
+          <span class="nav__wordmark">{{ wordmark }}@if (wordmarkAccent) {<span class="nav__wordmark-accent">{{ wordmarkAccent }}</span>}</span>
+        </a>
+        <button class="nav__toggle mono" type="button" autofocus (click)="menu.close()">
+          {{ labels.close }}
+        </button>
+      </div>
+      <nav class="nav__container nav__mobile-list" [attr.aria-label]="labels.menu">
+        @for (link of links; track link.href; let i = $index) {
+          <a [href]="link.href" class="nav__mobile-link" (click)="menu.close()">
+            <span class="mono">{{ pad(i + 1) }}</span>{{ link.label }}
+          </a>
+        }
+      </nav>
+      @if (locales.length > 1 || cta) {
+        <div class="nav__container nav__mobile-actions">
+          @if (locales.length > 1) {
+            <div
+              class="nav__mobile-langs"
+              role="group"
+              translate="no"
+              [attr.aria-label]="languageLabel"
+            >
+              @for (option of localeOptions(); track option.code) {
+                @if (option.unavailable) {
+                  <span class="nav__mobile-lang is-unavailable" aria-disabled="true">
+                    <span [attr.lang]="option.code">{{ option.endonym }}</span>
+                    <span class="nav__mobile-lang-note">{{ unavailableLabel }}</span>
+                  </span>
+                } @else {
                   <a
+                    [flrSiteLocaleLink]="option.endonym"
+                    [locale]="option.code"
                     [href]="option.href"
                     class="nav__mobile-lang"
                     [attr.lang]="option.code"
@@ -115,12 +153,18 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
                     >{{ option.endonym }}</a
                   >
                 }
-              </div>
-            }
-          </div>
+              }
+            </div>
+          }
+          @if (cta) {
+            <a [href]="cta.href" class="nav__cta nav__mobile-cta mono" (click)="menu.close()"
+              >{{ cta.label
+              }}<span class="nav__cta-icon" aria-hidden="true" [flrIconMarkup]="arrow"></span
+            ></a>
+          }
         </div>
       }
-    </header>
+    </dialog>
   `,
   styles: `
     :host {
@@ -167,6 +211,9 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       display: block;
       width: 28px;
       height: 28px;
+    }
+    .nav__logo ::ng-deep svg[viewBox] {
+      width: auto;
     }
     .nav__wordmark {
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
@@ -291,19 +338,74 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
     .nav__mobile {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0 0 env(safe-area-inset-bottom, 0px);
+      border: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--color-paper, #f8fafc);
+      color: var(--color-ink, #1e293b);
+      opacity: 0;
+      transition:
+        opacity 160ms ease-in,
+        transform 160ms ease-in,
+        display 160ms allow-discrete,
+        overlay 160ms allow-discrete;
+    }
+    .nav__mobile[open] {
+      opacity: 1;
+      transition-timing-function: ease-out;
+    }
+    @starting-style {
+      .nav__mobile[open] {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .nav__mobile {
+        transform: translateY(-8px);
+      }
+      .nav__mobile[open] {
+        transform: none;
+      }
+      @starting-style {
+        .nav__mobile[open] {
+          transform: translateY(-8px);
+        }
+      }
     }
     .nav__mobile-bar {
       justify-content: space-between;
+    }
+    .nav__mobile .nav__toggle {
+      display: inline-flex;
     }
     .nav__mobile-list {
       flex-direction: column;
       align-items: stretch;
       height: auto;
       padding-top: 40px;
-      padding-bottom: 40px;
+      padding-bottom: 8px;
       gap: 0;
+    }
+    .nav__mobile-actions {
+      flex-direction: column;
+      align-items: stretch;
+      height: auto;
+      padding-top: 24px;
+      padding-bottom: 40px;
+      gap: 24px;
+    }
+    .nav__mobile-cta {
+      justify-content: center;
+      min-height: 48px;
+      margin-left: 0;
+      font-size: 14px;
     }
     .nav__mobile-link {
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
@@ -320,7 +422,6 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       text-decoration: none;
     }
     .nav__mobile-langs {
-      margin-top: 32px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -337,6 +438,15 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
       font-size: 14px;
       text-decoration: none;
     }
+    .nav__mobile-lang.is-unavailable {
+      gap: 8px;
+      border-style: dashed;
+      color: var(--color-ink-3, #64748b);
+      cursor: not-allowed;
+    }
+    .nav__mobile-lang-note {
+      font-size: 12px;
+    }
     .nav__mobile-lang[aria-current='true'] {
       background: var(--color-ink, #1e293b);
       border-color: var(--color-ink, #1e293b);
@@ -351,7 +461,10 @@ import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-pic
   `,
 })
 export class SiteNavbarComponent {
+  readonly localeAlternates = input<SiteLocaleAlternates>({});
+
   private readonly chrome = inject(SITE_CHROME);
+  private readonly root = inject(DOCUMENT).documentElement;
 
   protected readonly logo = this.chrome.logoSvg;
   protected readonly arrow = GLYPHS_16.arrowRight;
@@ -382,7 +495,39 @@ export class SiteNavbarComponent {
   protected readonly languageLabel = this.labels.language ?? localeEntry(this.locale).language;
 
   protected readonly path = injectSitePath();
-  protected readonly localeOptions = computed(() => toLocaleOptions(this.locales, this.path()));
+  protected readonly localeOptions = computed(() =>
+    toLocaleOptions(this.locales, this.path(), this.localeAlternates()),
+  );
+  protected readonly unavailableLabel = siteChromeStrings(this.locale).localeUnavailable;
+  protected readonly menuId = `flr-site-menu-${nextMenuId++}`;
+
+  private openedMenu: HTMLDialogElement | null = null;
+  private overflowBeforeMenu = '';
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.onMenuClose());
+  }
+
+  protected openMenu(menu: HTMLDialogElement): void {
+    menu.showModal();
+    this.openedMenu = menu;
+    this.overflowBeforeMenu = this.root.style.overflow;
+    this.root.style.overflow = 'hidden';
+    this.mobileOpen.set(true);
+  }
+
+  protected onMenuClose(): void {
+    if (!this.openedMenu) return;
+    this.openedMenu = null;
+    this.root.style.overflow = this.overflowBeforeMenu;
+    this.mobileOpen.set(false);
+  }
+
+  protected closeMenuOnDesktop(): void {
+    if (this.openedMenu && window.matchMedia(DESKTOP_QUERY).matches) {
+      this.openedMenu.close();
+    }
+  }
 
   protected onScroll(): void {
     this.scrolled.set(typeof window !== 'undefined' && window.scrollY > 8);
