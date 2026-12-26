@@ -203,7 +203,7 @@ first and last option. Idle neighbours are separated by a short `--color-rule` h
 
 The selected option is filled with `--color-accent`, so each app gets its own accent with no
 override: an accent thumb with an accent border, and a label that turns black or white depending on
-the accent's lightness (the rule `.btn-primary` uses), which keeps it above 4.5:1 on every product
+the accent's lightness, which keeps it above 4.5:1 on every product
 accent. When the accent is too close to the track to be seen (the slate accent on a dark theme, a
 near-white accent on a light one), the thumb border shifts towards `--color-ink`. A theme that
 remaps `--color-accent`, `--color-app-bg-2`, `--color-ink`, `--color-ink-3` or `--color-rule` on the
