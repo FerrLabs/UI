@@ -10,11 +10,11 @@ export function report({ fresh, stale }: Comparison): string {
   });
   if (stale.length > 0) {
     const lines = stale.map(({ rule, key }) => `${rule}: ${key}`);
+    lines.sort(compareText);
     groups.push(
-      [
-        'stale baseline entries (fixed: run with ARCHTEST_UPDATE_BASELINE=1)',
-        ...lines.sort(compareText),
-      ].join('\n  '),
+      ['stale baseline entries (fixed: run with ARCHTEST_UPDATE_BASELINE=1)', ...lines].join(
+        '\n  ',
+      ),
     );
   }
   return ['Architecture check failed', ...groups].join('\n\n');

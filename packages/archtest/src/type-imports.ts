@@ -5,8 +5,8 @@ import { bindsOnlyTypes, descendants } from './syntax.js';
 
 export interface Position {
   readonly source: string;
-  readonly line?: number | undefined;
-  readonly column?: number | undefined;
+  readonly line?: number;
+  readonly column?: number;
 }
 
 export function positionKey({ source, line, column }: Position): string {

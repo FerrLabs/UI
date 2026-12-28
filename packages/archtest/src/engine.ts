@@ -24,7 +24,7 @@ function isProductionSource(file: string): boolean {
 }
 
 function productionUnder(folder: string): RegExp {
-  return new RegExp(`^${folder}(?!.*\\.(spec|test)\\.ts$)`);
+  return new RegExp(String.raw`^${folder}(?!.*\.(spec|test)\.ts$)`);
 }
 
 async function fromEngine<T>(run: () => Promise<T>): Promise<T> {
