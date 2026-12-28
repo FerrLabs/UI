@@ -18,7 +18,11 @@ const SUBSCRIPTIONS: readonly ProductSubscription[] = [
   { product: 'ferrvault', tier: 'pro', status: 'active' },
 ];
 
-const ENTITLED = entitledApps(DEFAULT_APPS, SUBSCRIPTIONS, 'ferrvault');
+const ENTITLED = entitledApps(DEFAULT_APPS, SUBSCRIPTIONS, 'ferrvault').map((app) =>
+  app.id === 'ferrgrowth'
+    ? { ...app, status: 'warning' as const, statusLabel: 'Payment past due' }
+    : app,
+);
 
 const meta: Meta<AppSwitcherComponent> = {
   title: 'App chrome/AppSwitcher',
@@ -46,16 +50,16 @@ export const Open: Story = {
     canvasElement.querySelector<HTMLButtonElement>('.flr-as__trigger')?.click();
     await waitFor(() => {
       const rows = [...document.querySelectorAll('.flr-as__item')].map((row) =>
-        [row.querySelector('.flr-as__name'), row.querySelector('.flr-as__meta')].map(
+        [row.querySelector('.flr-as__name'), row.querySelector('.flr-as__status')].map(
           (el) => el?.textContent?.trim() ?? null,
         ),
       );
       expect(rows).toEqual([
         ['FerrLabs', null],
-        ['FerrGrowth', 'Team'],
+        ['FerrGrowth', 'Payment past due'],
         ['FerrFleet', null],
         ['FerrTrack', null],
-        ['FerrVault', 'Pro'],
+        ['FerrVault', null],
       ]);
     });
   },
@@ -165,13 +169,13 @@ export const FromApi: Story = {
     expect(FROM_API_STATE.hubHref).toBe('https://app.ferrlabs.com');
     await openPanel(canvasElement);
     const rows = [...document.querySelectorAll('.flr-as__item')].map((row) =>
-      [row.querySelector('.flr-as__name'), row.querySelector('.flr-as__meta')].map(
+      [row.querySelector('.flr-as__name'), row.querySelector('.flr-as__status')].map(
         (el) => el?.textContent?.trim() ?? null,
       ),
     );
     expect(rows).toEqual([
       ['FerrLabs', null],
-      ['FerrVault', 'Enterprise'],
+      ['FerrVault', null],
     ]);
   },
 };

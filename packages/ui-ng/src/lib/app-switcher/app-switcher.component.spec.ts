@@ -5,6 +5,7 @@ import type { AppRailItem } from '../app-rail/app-rail.component';
 import { SHELL_CONTEXT } from '../shell/shell-context';
 import { createHarness, setInput } from '../testing/component-harness';
 import { AppSwitcherComponent } from './app-switcher.component';
+import template from './app-switcher.component.html?raw';
 
 const rowRefs = vi.hoisted(() => ({ signal: undefined as unknown as WritableSignal<unknown[]> }));
 
@@ -558,6 +559,28 @@ describe('AppSwitcherComponent', () => {
       const switcher = setup();
       expect(switcher.color(item('a', { accent: '#1e293b' }))).toBe('#ffffff');
       expect(switcher.color(item('a', { accent: '#f59e0b' }))).toBe('#f59e0b');
+    });
+  });
+
+  describe('rows', () => {
+    const row = /<a\s[^>]*#row[\s\S]*?<\/a>/.exec(template)?.[0] ?? '';
+    const dialog = /<flr-modal[\s\S]*<\/flr-modal>/.exec(template)?.[0] ?? '';
+
+    it('names the app and leaves the plan out', () => {
+      expect(row).toContain('{{ item.label }}');
+      expect(row).not.toContain('item.meta');
+    });
+
+    it('shows a state the user must notice as text read with the app name', () => {
+      const status = /<span[^>]*flr-as__status[\s\S]*?<\/span\s*>/.exec(row)?.[0] ?? '';
+      expect(status).toContain('{{ item.statusLabel }}');
+      expect(status).toContain(`item.status === 'warning'`);
+      expect(status).not.toContain('aria-hidden');
+      expect(row).not.toContain('aria-label');
+    });
+
+    it('keeps the plan in the customize dialog', () => {
+      expect(dialog).toContain('[hint]="item.meta ?? null"');
     });
   });
 });

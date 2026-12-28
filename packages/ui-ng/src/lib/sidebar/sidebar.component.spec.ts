@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { describe, expect, it, vi } from 'vitest';
 import { createHarness, setInput } from '../testing/component-harness';
 import { SidebarComponent, SidebarItemComponent } from './sidebar.component';
+import itemStyles from './sidebar-item.component.css?raw';
 
 class SidebarProbe extends SidebarComponent {
   get width$(): string {
@@ -84,6 +85,11 @@ describe('SidebarComponent', () => {
 });
 
 describe('SidebarItemComponent', () => {
+  it('keeps a 44px target on a coarse pointer', () => {
+    const coarse = /@media \(pointer: coarse\)\s*\{([\s\S]*?\})\s*\}/.exec(itemStyles)?.[1] ?? '';
+    expect(coarse).toMatch(/\.flr-sb-item[^{]*\{[^}]*min-height: 44px/);
+  });
+
   const create = () => {
     const item = createHarness().create(() => new ItemProbe());
     const selected = vi.fn();
