@@ -46,6 +46,11 @@ const meta: Meta<ShellComponent> = {
     layout: 'fullscreen',
     viewport: {
       options: {
+        veryShortDesktop: {
+          name: 'Very short desktop (1280 x 260)',
+          styles: { width: '1280px', height: '260px' },
+          type: 'desktop',
+        },
         shortDesktop: {
           name: 'Short desktop (1280 x 400)',
           styles: { width: '1280px', height: '400px' },
@@ -208,7 +213,7 @@ export const ShortViewportCollapsedKeepsAddAccountReachable: Story = {
 };
 
 export const ShortViewportKeepsManageSubscriptionsReachable: Story = {
-  globals: { viewport: { value: 'shortDesktop', isRotated: false } },
+  globals: { viewport: { value: 'veryShortDesktop', isRotated: false } },
   play: async ({ canvasElement, args }) => {
     await expectManageSubscriptionsReachable(canvasElement);
     const panel = find<HTMLElement>(document.body, '.flr-as__panel');

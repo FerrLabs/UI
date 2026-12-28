@@ -175,7 +175,7 @@ export const FromApi: Story = {
     );
     expect(rows).toEqual([
       ['FerrLabs', null],
-      ['FerrVault', 'Enterprise'],
+      ['FerrVault', null],
     ]);
   },
 };
