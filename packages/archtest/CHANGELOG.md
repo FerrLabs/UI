@@ -4,6 +4,12 @@ All notable changes to `archtest` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.1.2] - 2026-12-28
+
+### Bug Fixes
+
+- fix(archtest): resolve Sonar new-code issues (#1077)
+
 ## [0.1.1] - 2026-12-26
 
 ### Bug Fixes
