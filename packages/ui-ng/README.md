@@ -254,10 +254,11 @@ window resizes; min and max still apply. A px `defaultSize` stays in px until th
 
 Interaction: drag with mouse, touch or pen; arrow keys resize (Shift for bigger steps), Home and End
 jump to min and max, Enter collapses or expands a collapsible neighbour, double-click resets sizes
-and expands collapsed panes. The handle is a focusable `role="separator"` with `aria-valuenow`,
-`aria-valuemin`, `aria-valuemax` (percent of the container) and `aria-controls` pointing at the pane
-before it, with a 24px hit area. `aria-orientation` is the separator's own: a horizontal splitter has
-vertical separators. The new size is announced through the CDK `LiveAnnouncer` (polite). Right-to-left
+and expands collapsed panes. The handle is a native `<input type="range">` (role `slider`) whose
+value, `min` and `max` are the pane size and its bounds in percent of the container, with
+`aria-controls` pointing at the pane before it and a 24px hit area. Assistive technology can set the
+value directly. `aria-orientation` is the axis the handle moves along, the same as `orientation`.
+The new size is announced through the CDK `LiveAnnouncer` (polite). Right-to-left
 direction is read from CSS `direction`. Stored sizes are restored once per `storageKey`, so adding
 or removing a pane later keeps the live layout. A drag is cancelled if its handle goes away
 (for example when the splitter crosses `stackBelow`).

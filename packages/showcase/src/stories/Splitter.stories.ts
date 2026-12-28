@@ -1,6 +1,7 @@
 import { SplitterComponent, SplitterPaneComponent } from '@ferrlabs/ui-ng';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta<SplitterComponent> = {
   title: 'Layout/Splitter',
@@ -29,6 +30,35 @@ export const Horizontal: Story = {
         </flr-splitter>
       </div>`,
   }),
+};
+
+export const HandleKeyboard: Story = {
+  ...Horizontal,
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole('slider', { name: 'Resize Sidebar' });
+    await waitFor(() => expect(slider).toHaveValue('30'));
+    await expect(slider).toHaveAttribute('aria-valuetext', '30%');
+    await userEvent.tab();
+    await expect(slider).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect(slider).toHaveValue('60');
+    await userEvent.keyboard('{Home}');
+    await expect(slider).toHaveValue('15');
+    await userEvent.dblClick(slider);
+    await expect(slider).toHaveValue('30');
+  },
+};
+
+export const HandleAssistiveTechnology: Story = {
+  ...Horizontal,
+  play: async ({ canvasElement }) => {
+    const slider = within(canvasElement).getByRole('slider', { name: 'Resize Sidebar' });
+    await waitFor(() => expect(slider).toHaveValue('30'));
+    const splitter = canvasElement.querySelector('flr-splitter')!;
+    const pane = canvasElement.querySelector('flr-splitter-pane')!;
+    fireEvent.input(slider, { target: { value: '50' } });
+    await waitFor(() => expect(pane.clientWidth / splitter.clientWidth).toBeCloseTo(0.5, 2));
+  },
 };
 
 export const ThreePanes: Story = {
