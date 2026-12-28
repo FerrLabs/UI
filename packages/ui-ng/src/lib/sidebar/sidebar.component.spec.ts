@@ -84,6 +84,14 @@ describe('SidebarComponent', () => {
 });
 
 describe('SidebarItemComponent', () => {
+  it('keeps a 44px target on a coarse pointer', () => {
+    const styles = (
+      SidebarItemComponent as unknown as { ɵcmp: { styles: string[] } }
+    ).ɵcmp.styles.join('');
+    const coarse = /@media \(pointer: coarse\)\s*\{([\s\S]*?\})\s*\}/.exec(styles)?.[1] ?? '';
+    expect(coarse).toMatch(/\.flr-sb-item[^{]*\{[^}]*min-height: 44px/);
+  });
+
   const create = () => {
     const item = createHarness().create(() => new ItemProbe());
     const selected = vi.fn();

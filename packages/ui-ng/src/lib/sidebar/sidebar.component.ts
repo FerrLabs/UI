@@ -219,11 +219,11 @@ export class SidebarComponent {
       display: block;
     }
     .flr-sb-section {
-      margin-bottom: 24px;
+      margin-bottom: 14px;
     }
     .flr-sb-section__title {
       font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
-      padding: 4px 12px;
+      padding: 4px 10px;
       font-size: var(--label-size, 11px);
       letter-spacing: var(--label-tracking, 0.14em);
       text-transform: uppercase;
@@ -238,7 +238,7 @@ export class SidebarComponent {
         margin-bottom 220ms ease;
     }
     .flr-sb-section__title--collapsed {
-      padding: 0 12px;
+      padding: 0 10px;
       margin-bottom: 0;
       opacity: 0;
       max-height: 0;
@@ -307,18 +307,17 @@ export class SidebarSectionComponent {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 44px;
+      gap: 10px;
+      min-height: 32px;
       box-sizing: border-box;
-      padding: 10px 12px;
-      margin: 1px 0;
+      padding: 5px 10px;
       border-radius: var(--radius-card, 16px);
       corner-shape: var(--corner-shape, round);
       background: transparent;
       border: none;
       cursor: pointer;
       color: var(--color-ink-2, #475569);
-      font-size: 14px;
+      font-size: 13px;
       font-family: var(--font-display, 'Fraunces', Georgia, ui-serif, serif);
       transition: background 120ms;
       position: relative;
@@ -368,7 +367,7 @@ export class SidebarSectionComponent {
       );
     }
     .flr-sb-item--collapsed .flr-sb-item__icon {
-      transform: translateX(2px);
+      transform: translateX(4px);
     }
     .flr-sb-item__label {
       flex: 1;
@@ -401,6 +400,11 @@ export class SidebarSectionComponent {
       max-width: 0;
       padding: 0;
       overflow: hidden;
+    }
+    @media (pointer: coarse) {
+      .flr-sb-item {
+        min-height: 44px;
+      }
     }
   `,
 })

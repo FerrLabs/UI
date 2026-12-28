@@ -145,6 +145,11 @@ render in a CDK overlay attached to the body, so they sit above any page content
 - Both panels stay inside the viewport (8px margin): the list of apps or items scrolls and
   the footer (`switcher-footer` link, `viewAllLabel`, `createLabel`) stays visible, on short
   screens and at 200% zoom.
+- App switcher rows are one line: the mark and the name. The plan in `meta` shows only in the
+  customize dialog. For a state the user must notice, such as a past due payment, set
+  `statusLabel` (and `status: 'warning'`): it shows on the right of the row and is read with
+  the app name. Keep it short, two or three words: it is cut before the name is.
+- Rows are 32px high, and 44px on a coarse pointer.
 - `title` names the panel and the search field for assistive technology. It is not displayed.
 - `emptyState` shows when there are no items, `noResultsState` when the search matches
   nothing. Search looks in `label`, `meta` and `searchTerms`.
