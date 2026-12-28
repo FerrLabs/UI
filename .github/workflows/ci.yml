@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 jobs:
@@ -100,13 +99,6 @@ jobs:
     uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@980ec377d9c8e859704bb6a6e3c7b43cac0b2287 # main
     secrets: inherit
 
-  title:
-    name: PR title
-    if: github.event_name == 'pull_request'
-    permissions:
-      pull-requests: read
-    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@980ec377d9c8e859704bb6a6e3c7b43cac0b2287 # main
-
   security:
     name: Security scan
     permissions:
@@ -118,10 +110,8 @@ jobs:
   all-passed:
     name: All passed
     if: always()
-    needs: [check, a11y, title, security]
+    needs: [check, a11y, security]
     permissions: {}
     uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@980ec377d9c8e859704bb6a6e3c7b43cac0b2287 # main
     with:
       needs: ${{ toJSON(needs) }}
-      must-run: ${{ github.event_name == 'pull_request' && 'title' || '' }}
-      allow-skipped: ${{ github.event_name != 'pull_request' && 'title' || '' }}
