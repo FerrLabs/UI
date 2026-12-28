@@ -4,6 +4,16 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.5.0] - 2026-12-28
+
+### Features
+
+- feat(ui-ng): tighten the sidebar and the app switcher (#1082)
+
+### Bug Fixes
+
+- fix(ui-ng): rebuild splitter handle on a native range input (#1079)
+
 ## [2.4.0] - 2026-12-26
 
 ### Features
