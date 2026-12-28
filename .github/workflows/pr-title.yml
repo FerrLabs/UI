@@ -1,0 +1,14 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  title:
+    name: PR title
+    permissions:
+      pull-requests: read
+    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@980ec377d9c8e859704bb6a6e3c7b43cac0b2287 # main
