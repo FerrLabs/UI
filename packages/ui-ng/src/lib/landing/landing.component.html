@@ -16,7 +16,7 @@
       {{ content().features.title }}
     </h2>
     <div class="flr-landing__feature-list">
-      @for (feature of content().features.items; track feature.title) {
+      @for (feature of content().features.items; track $index) {
         <flr-landing-feature [feature]="feature" [flip]="$odd" />
       }
     </div>

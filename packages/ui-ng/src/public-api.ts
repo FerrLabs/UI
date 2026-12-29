@@ -244,6 +244,7 @@ export {
 export type { RuntimeEnv } from './lib/runtime-links/runtime-links';
 
 export { LandingComponent } from './lib/landing/landing.component';
+export { LANDING_SCREENSHOTS_PATH } from './lib/landing/landing.model';
 export type {
   LandingAction,
   LandingClosing,

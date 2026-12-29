@@ -3,7 +3,7 @@
     <h2 id="flr-landing-steps-title" class="flr-landing__title">{{ steps().title }}</h2>
     <div class="flr-landing-steps__grid">
       <ol class="flr-landing-steps__list">
-        @for (step of steps().items; track step.title) {
+        @for (step of steps().items; track $index) {
           <li class="flr-landing-steps__step">
             <div class="flr-landing-steps__copy">
               <h3 class="flr-landing__item-title">{{ step.title }}</h3>
@@ -14,8 +14,9 @@
       </ol>
       @if (steps().visual; as visual) {
         <flr-landing-visual [visual]="visual" [sizes]="visualSizes" />
+      } @else {
+        <div class="flr-landing-steps__slot"><ng-content /></div>
       }
-      <div class="flr-landing-steps__slot"><ng-content /></div>
     </div>
   </div>
 </section>

@@ -6,7 +6,7 @@
   <div class="flr-landing__container flr-landing-faq__grid">
     <h2 id="flr-landing-faq-title" class="flr-landing__title">{{ faq().title }}</h2>
     <div class="flr-landing-faq__list">
-      @for (item of faq().items; track item.question) {
+      @for (item of faq().items; track $index) {
         <details class="flr-landing-faq__item">
           <summary class="flr-landing-faq__question">
             <span>{{ item.question }}</span>

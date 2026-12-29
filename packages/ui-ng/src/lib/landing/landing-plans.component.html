@@ -8,7 +8,7 @@
       </a>
     </div>
     <ul class="flr-landing-plans__list">
-      @for (plan of plans().items; track plan.name) {
+      @for (plan of plans().items; track $index) {
         <li class="flr-landing-plans__plan">
           <flr-card variant="outlined" padding="lg">
             <h3 class="flr-landing__item-title">{{ plan.name }}</h3>

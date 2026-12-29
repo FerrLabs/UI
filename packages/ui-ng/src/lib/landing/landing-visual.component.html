@@ -29,10 +29,13 @@
   </div>
 } @else {
   <figure class="flr-landing-visual__code">
-    <figcaption class="flr-landing-visual__label">{{ item.label }}</figcaption>
+    <figcaption [id]="labelId" class="flr-landing-visual__label">{{ item.label }}</figcaption>
     <pre
+      #output
       class="flr-landing-visual__pre"
-      tabindex="0"
+      [attr.role]="scrollable() ? 'region' : null"
+      [attr.aria-labelledby]="scrollable() ? labelId : null"
+      [attr.tabindex]="scrollable() ? 0 : null"
     ><code>@for (line of item.lines; track $index) {<span class="flr-landing-visual__line">{{ line }}</span>}</code></pre>
   </figure>
 }

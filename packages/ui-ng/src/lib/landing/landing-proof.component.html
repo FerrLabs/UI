@@ -1,7 +1,7 @@
 <section class="flr-landing-proof" [attr.aria-label]="proof().label">
   <div class="flr-landing__container">
     <dl class="flr-landing-proof__facts">
-      @for (fact of proof().facts; track fact.value) {
+      @for (fact of proof().facts; track $index) {
         <div class="flr-landing-proof__fact">
           <dt class="flr-landing-proof__value">{{ fact.value }}</dt>
           <dd class="flr-landing-proof__label">{{ fact.label }}</dd>

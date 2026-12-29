@@ -188,7 +188,9 @@ A long action label wraps inside its button, centred, and the button grows with 
 
 **Visuals.** A visual is a screenshot or a block of text lines.
 
-- `kind: 'shot'` loads `/screenshots/<name>-<layout>-<theme>-<pixel width>.webp`. For a shot named
+- `kind: 'shot'` loads `/screenshots/<name>-<layout>-<theme>-<pixel width>.webp`. A site served
+  under a sub-path, or one that keeps the files on another host, provides the folder:
+  `{ provide: LANDING_SCREENSHOTS_PATH, useValue: 'https://cdn.example.com/shots' }`. For a shot named
   `board` that is 1440 wide and 390 narrow, the site serves six files: `board-wide-light-1440.webp`,
   `board-wide-light-2880.webp`, `board-narrow-light-780.webp` and the same three with `dark`. The
   narrow layout is used up to 640px. `width` and `height` are the CSS size of each layout and
@@ -196,7 +198,8 @@ A long action label wraps inside its button, centred, and the button grows with 
   The hero shot loads eagerly with a high fetch priority, the others load lazily, and the files of
   the theme that is not displayed are not fetched, except the light hero shot.
 - `kind: 'code'` shows `lines` in the mono font under `label`. Blank lines and indentation are
-  kept, and a long line scrolls inside the block.
+  kept, and a long line scrolls inside the block. While it overflows, the block is a tab stop and a
+  region named by its label, so the keyboard can scroll it.
 
 Use real screenshots of the running product, never a mock-up.
 
@@ -210,7 +213,7 @@ rendered.
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | `landing-hero`    | Under the hero actions, after the hero visual. Set `hero.visual` to `null` to show it alone                 |
 | `landing-proof`   | Under the facts of the proof strip                                                                          |
-| `landing-steps`   | Beside the steps, in place of `steps.visual` when that one is `null`                                        |
+| `landing-steps`   | Beside the steps when `steps.visual` is `null`. Not rendered while the steps have a visual                  |
 | `landing-closing` | In the closing band, beside the title and under the action. Set `closing.action` to `null` to show it alone |
 
 ```html

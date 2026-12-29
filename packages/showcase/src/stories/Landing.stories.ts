@@ -286,4 +286,11 @@ export const Phone: Story = {
 export const NarrowPhone: Story = {
   globals: { viewport: { value: 'phoneNarrow', isRotated: false } },
   parameters: { emulate: { touch: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const output = await waitFor(() => canvas.getByRole('region', { name: 'Terminal' }));
+    await expect(output.tagName).toBe('PRE');
+    await expect(output.tabIndex).toBe(0);
+    await expect(output.scrollWidth).toBeGreaterThan(output.clientWidth);
+  },
 };

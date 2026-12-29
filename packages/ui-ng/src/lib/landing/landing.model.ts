@@ -1,3 +1,5 @@
+import { InjectionToken } from '@angular/core';
+
 export interface LandingAction {
   readonly label: string;
   readonly href: string;
@@ -7,6 +9,11 @@ export interface LandingShotSize {
   readonly width: number;
   readonly height: number;
 }
+
+export const LANDING_SCREENSHOTS_PATH = new InjectionToken<string>('LANDING_SCREENSHOTS_PATH', {
+  providedIn: 'root',
+  factory: () => '/screenshots',
+});
 
 export interface LandingShot {
   readonly kind: 'shot';

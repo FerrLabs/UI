@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { Component, signal } from '@angular/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderFixture } from '../testing/dom-harness';
 import closingTemplate from './landing-closing.component.html?raw';
 import faqTemplate from './landing-faq.component.html?raw';
@@ -266,13 +266,37 @@ describe('LandingComponent closing', () => {
   });
 });
 
+describe('LandingComponent repeated content', () => {
+  it('renders two facts with the same value without a duplicate key warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const facts = [
+      { value: '$0', label: 'Free for one harbour' },
+      { value: '$0', label: 'Set-up fee' },
+    ];
+    const root = await render({ ...FULL, proof: { ...FULL.proof, facts } });
+    const labels = Array.from(root.querySelectorAll('.flr-landing-proof__label'));
+    expect(labels.map((label) => label.textContent)).toEqual([
+      'Free for one harbour',
+      'Set-up fee',
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
 describe('LandingComponent slots', () => {
   it('projects each named slot into its own section', async () => {
     const root = await render(FULL, SlottedHost);
     expect(root.querySelector('.flr-landing-hero__slot > .probe-hero')).not.toBeNull();
     expect(root.querySelector('.flr-landing-proof .probe-proof')).not.toBeNull();
-    expect(root.querySelector('.flr-landing-steps__slot > .probe-steps')).not.toBeNull();
     expect(root.querySelector('.flr-landing-closing__slot > .probe-closing')).not.toBeNull();
+  });
+
+  it('keeps the steps slot out while the steps have a visual', async () => {
+    const root = await render(FULL, SlottedHost);
+    expect(root.querySelector('.flr-landing-steps flr-landing-visual')).not.toBeNull();
+    expect(root.querySelector('.probe-steps')).toBeNull();
+    expect(root.querySelector('.flr-landing-steps__slot')).toBeNull();
   });
 
   it('keeps the hero slot next to the hero shot', async () => {
