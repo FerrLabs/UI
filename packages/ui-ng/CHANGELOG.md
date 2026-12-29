@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.6.0] - 2026-12-29
+
+### Features
+
+- feat(ui-ng): add flr-landing for the product homepages (#1100)
+
 ## [2.5.0] - 2026-12-28
 
 ### Features
