@@ -1,10 +1,10 @@
 <section
   class="flr-landing__section flr-landing-faq"
-  aria-labelledby="flr-landing-faq-title"
+  [attr.aria-labelledby]="titleId"
   [attr.id]="faq().anchor ?? null"
 >
   <div class="flr-landing__container flr-landing-faq__grid">
-    <h2 id="flr-landing-faq-title" class="flr-landing__title">{{ faq().title }}</h2>
+    <h2 [id]="titleId" class="flr-landing__title">{{ faq().title }}</h2>
     <div class="flr-landing-faq__list">
       @for (item of faq().items; track $index) {
         <details class="flr-landing-faq__item">

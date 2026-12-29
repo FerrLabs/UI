@@ -204,7 +204,8 @@ A long action label wraps inside its button, centred, and the button grows with 
 Use real screenshots of the running product, never a mock-up.
 
 **Anchors.** The features section has `id="features"` unless `features.anchor` names another id.
-The FAQ gets an id only from `faq.anchor`. The closing band is `id="cta"`.
+The FAQ gets an id only from `faq.anchor`. The closing band has `id="cta"` unless `closing.anchor`
+names another id. The ids of the section titles are generated, so they never meet an id of the site.
 
 **Slots.** Four attributes place your own content in a section. Content without one of them is not
 rendered.
@@ -253,9 +254,9 @@ The landing adjusts the lightness of that colour where it would not be legible, 
 everywhere else:
 
 - The label of a primary action is computed from the fill it sits on: white when white reaches
-  4.5:1, black when it does not. The landing does not read `--color-on-accent`: a site declares that
-  one for its own accent, and the fill of the landing can be another colour (a tuned accent, a fill
-  lightened for a dark surface). With no landing accent the result is the same as
+  4.5:1, black when it does not. The landing does not take it from `--color-on-accent`: a site
+  declares that one for its own accent, and the fill of the landing can be another colour (a tuned
+  accent, a fill lightened for a dark surface). With no landing accent the result is the same as
   `--color-on-accent` whenever the site picked the colour that reaches 4.5:1.
 - Step numbers, link underlines and focus rings are darkened on a light page and lightened on a
   dark one until they reach 3:1.
@@ -264,6 +265,10 @@ everywhere else:
 - On the closing band the fill is lightened or darkened further, as far as needed for the button to
   reach 3:1 against the band, in both themes. The button of the band can therefore differ slightly
   from the one of the hero.
+
+A browser without relative colour syntax (Safari before 18, Firefox before 128) skips these
+adjustments: fills and marks are the accent as set, and the label is `--flr-landing-on-accent`, then
+`--color-on-accent`, then white.
 
 `--flr-landing-on-accent` forces the label instead. It applies to every fill of the landing, in both
 themes, and its contrast is then yours to check.

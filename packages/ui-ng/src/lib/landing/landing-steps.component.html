@@ -1,8 +1,8 @@
-<section class="flr-landing__section flr-landing-steps" aria-labelledby="flr-landing-steps-title">
+<section class="flr-landing__section flr-landing-steps" [attr.aria-labelledby]="titleId">
   <div class="flr-landing__container">
-    <h2 id="flr-landing-steps-title" class="flr-landing__title">{{ steps().title }}</h2>
+    <h2 [id]="titleId" class="flr-landing__title">{{ steps().title }}</h2>
     <div class="flr-landing-steps__grid">
-      <ol class="flr-landing-steps__list">
+      <ol class="flr-landing-steps__list" role="list">
         @for (step of steps().items; track $index) {
           <li class="flr-landing-steps__step">
             <div class="flr-landing-steps__copy">

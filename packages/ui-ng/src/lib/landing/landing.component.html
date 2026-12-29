@@ -8,11 +8,11 @@
 
 <section
   class="flr-landing__section flr-landing__features"
-  aria-labelledby="flr-landing-features-title"
+  [attr.aria-labelledby]="titleId"
   [id]="content().features.anchor ?? 'features'"
 >
   <div class="flr-landing__container">
-    <h2 id="flr-landing-features-title" class="flr-landing__title">
+    <h2 [id]="titleId" class="flr-landing__title">
       {{ content().features.title }}
     </h2>
     <div class="flr-landing__feature-list">

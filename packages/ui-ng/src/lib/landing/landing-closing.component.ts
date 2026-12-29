@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
+import { landingTitleId } from './landing-id';
 import type { LandingClosing } from './landing.model';
 
 @Component({
@@ -11,4 +12,6 @@ import type { LandingClosing } from './landing.model';
 })
 export class LandingClosingComponent {
   readonly closing = input.required<LandingClosing>();
+
+  protected readonly titleId = landingTitleId('closing');
 }

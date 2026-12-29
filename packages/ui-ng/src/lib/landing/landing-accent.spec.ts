@@ -37,8 +37,9 @@ const contrast = (a: Rgb, b: Rgb): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const toOklab = (rgb: Rgb): Rgb => {
-  const [r, g, b] = rgb.map(linear);
+type GamutMap = (linearRgb: Rgb) => Rgb;
+
+const linearToOklab = ([r, g, b]: Rgb): Rgb => {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -49,7 +50,7 @@ const toOklab = (rgb: Rgb): Rgb => {
   ];
 };
 
-const fromOklab = ([lightness, a, b]: Rgb): Rgb => {
+const oklabToLinear = ([lightness, a, b]: Rgb): Rgb => {
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -57,12 +58,28 @@ const fromOklab = ([lightness, a, b]: Rgb): Rgb => {
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ].map((c) => Math.min(1, Math.max(0, encoded(c)))) as unknown as Rgb;
+  ];
 };
 
-const withLightness = (rgb: Rgb, clamp: (lightness: number) => number): Rgb => {
-  const [lightness, a, b] = toOklab(rgb);
-  return fromOklab([clamp(lightness), a, b]);
+const GAMUT_SLACK = 1e-4;
+const CHROMA_STEPS = 24;
+
+const inGamut = (rgb: Rgb) => rgb.every((c) => c >= -GAMUT_SLACK && c <= 1 + GAMUT_SLACK);
+
+const clipped: GamutMap = (rgb) =>
+  rgb.map((c) => encoded(Math.min(1, Math.max(0, c)))) as unknown as Rgb;
+
+const chromaReduced: GamutMap = (rgb) => {
+  if (inGamut(rgb)) return clipped(rgb);
+  const [lightness, a, b] = linearToOklab(rgb);
+  let kept = 0;
+  let dropped = 1;
+  for (let step = 0; step < CHROMA_STEPS; step++) {
+    const share = (kept + dropped) / 2;
+    if (inGamut(oklabToLinear([lightness, a * share, b * share]))) kept = share;
+    else dropped = share;
+  }
+  return clipped(oklabToLinear([lightness, a * kept, b * kept]));
 };
 
 const fillCap = constant(/--flr-landing-tint-on-light: oklch\(from [^)]+\) min\(l, ([\d.]+)\)/);
@@ -72,29 +89,41 @@ const labelSwitch = constant(/--flr-landing-on-fill:[^;]*?clamp\(0, \(([\d.]+) -
 const bandFloor = constant(/--flr-landing-band-tint-on-dark:[^;]*?max\(1, ([\d.]+) \/ y\)/);
 const bandCap = constant(/--flr-landing-band-tint-on-light:[^;]*?min\(1, ([\d.]+) \/ y\)/);
 
-const onLight = (accent: Rgb) => withLightness(accent, (l) => Math.min(l, fillCap));
-const onDark = (accent: Rgb) => withLightness(accent, (l) => Math.max(l, floor));
-const markOnLight = (accent: Rgb) => withLightness(accent, (l) => Math.min(l, markCap));
 const label = (fill: Rgb): Rgb => (luminance(fill) < labelSwitch ? WHITE : BLACK);
 
-const scaled = (rgb: Rgb, factor: number): Rgb =>
-  rgb.map((c) => Math.min(1, encoded(linear(c) * factor))) as unknown as Rgb;
-
-const onDarkBand = (accent: Rgb): Rgb => {
-  const fill = onDark(accent);
-  return scaled(fill, Math.max(1, bandFloor / luminance(fill)));
+const derivedWith = (toGamut: GamutMap) => {
+  const withLightness = (rgb: Rgb, clamp: (lightness: number) => number): Rgb => {
+    const [lightness, a, b] = linearToOklab(rgb.map(linear) as unknown as Rgb);
+    return toGamut(oklabToLinear([clamp(lightness), a, b]));
+  };
+  const scaled = (rgb: Rgb, factor: number): Rgb =>
+    toGamut(rgb.map((c) => linear(c) * factor) as unknown as Rgb);
+  const onLight = (accent: Rgb) => withLightness(accent, (l) => Math.min(l, fillCap));
+  const onDark = (accent: Rgb) => withLightness(accent, (l) => Math.max(l, floor));
+  const markOnLight = (accent: Rgb) => withLightness(accent, (l) => Math.min(l, markCap));
+  const onDarkBand = (accent: Rgb): Rgb => {
+    const fill = onDark(accent);
+    return scaled(fill, Math.max(1, bandFloor / luminance(fill)));
+  };
+  const onLightBand = (accent: Rgb): Rgb => {
+    const fill = onLight(accent);
+    const y = luminance(fill);
+    return y === 0 ? fill : scaled(fill, Math.min(1, bandCap / y));
+  };
+  return { onLight, onDark, markOnLight, onDarkBand, onLightBand };
 };
 
-const onLightBand = (accent: Rgb): Rgb => {
-  const fill = onLight(accent);
-  const y = luminance(fill);
-  return y === 0 ? fill : scaled(fill, Math.min(1, bandCap / y));
-};
+type Derived = ReturnType<typeof derivedWith>;
+
+const gamutMaps = [
+  { map: 'clipped channels', derived: derivedWith(clipped) },
+  { map: 'reduced chroma', derived: derivedWith(chromaReduced) },
+];
 
 const lightTheme = block(tokens, '@theme {');
 const darkTheme = block(tokens, "html[data-theme='dark'] {");
 
-const themes = [
+const themesOf = ({ onLight, onDark, markOnLight, onDarkBand, onLightBand }: Derived) => [
   {
     name: 'light',
     paper: token(lightTheme, '--color-paper'),
@@ -114,6 +143,10 @@ const themes = [
     bandFill: onLightBand,
   },
 ];
+
+const cases = gamutMaps.flatMap(({ map, derived }) =>
+  themesOf(derived).map((theme) => ({ ...theme, map })),
+);
 
 const productAccents = [...lightTheme.matchAll(/--color-(ferr[a-z]+-[a-z]+): (#[0-9a-f]{6})/g)].map(
   ([, name]) => [name, token(lightTheme, `--color-${name}`)] as const,
@@ -154,6 +187,28 @@ describe('landing accent', () => {
     expect(block(css, ':host {')).toMatch(new RegExp(`\\n\\s*${name}:`));
   });
 
+  it('gives every colour it derives a plain value for a browser without relative colours', () => {
+    const plain = css.slice(0, css.indexOf('@supports'));
+    expect(plain).not.toMatch(/\bfrom\b/);
+    expect(plain).toContain('--flr-landing-fill: var(--flr-landing-tint);');
+    expect(plain).toContain('--flr-landing-mark: var(--flr-landing-tint);');
+    expect(plain).toContain('--flr-landing-band-fill: var(--flr-landing-tint);');
+    expect(plain).toContain(
+      '--flr-landing-on-fill: var(--flr-landing-on-accent, var(--color-on-accent, #ffffff));',
+    );
+    expect(plain).toContain('--flr-landing-band-on-fill: var(--flr-landing-on-fill);');
+  });
+
+  it('derives colours only where the expressions it uses are supported', () => {
+    const guard = /@supports ([^{]+)\{/.exec(css)?.[1] ?? '';
+    expect(guard).toContain(`oklch(from red min(l, ${fillCap}) c h)`);
+    expect(guard).toContain(`max(1, ${bandFloor} / y)`);
+    expect(guard).toContain(`clamp(0, (${labelSwitch} - y) * 1000, 1)`);
+    const derivedRules = css.slice(css.indexOf('@supports'), css.indexOf(':host > *'));
+    expect(css.replace(derivedRules, '')).not.toMatch(/\bfrom\b/);
+    expect(derivedRules).toContain(":host-context(html[data-theme='dark']) {");
+  });
+
   it('computes the label of the page and of the band from their own fill, unless the site forces it', () => {
     expect(css).toMatch(
       /--flr-landing-on-fill: var\(\s*--flr-landing-on-accent,\s*color\(\s*from var\(--flr-landing-fill\)/,
@@ -163,7 +218,7 @@ describe('landing accent', () => {
     );
   });
 
-  describe.each(themes)('$name theme', (theme) => {
+  describe.each(cases)('$name theme, $map', (theme) => {
     it.each(accents)(
       '%s: the action label meets 4.5:1 on the page and on the band',
       (_n, accent) => {
@@ -184,14 +239,16 @@ describe('landing accent', () => {
     });
   });
 
-  it.each(accents)('%s: the action fill meets 3:1 on the dark page', (_n, accent) => {
-    const dark = themes[1];
-    expect(contrast(dark.fill(accent), dark.paper)).toBeGreaterThanOrEqual(3);
+  describe.each(cases.filter((theme) => theme.name === 'dark'))('dark page, $map', (dark) => {
+    it.each(accents)('%s: the action fill meets 3:1 on the page', (_n, accent) => {
+      expect(contrast(dark.fill(accent), dark.paper)).toBeGreaterThanOrEqual(3);
+    });
   });
 
   it('leaves an accent alone when it is already legible', () => {
     const indigo = token(lightTheme, '--color-ferrtrack-indigo');
     const tuned = indigo.map((c, i) => c * 0.86 + slate[i] * 0.14) as unknown as Rgb;
+    const { onLight, onDark, markOnLight } = gamutMaps[0].derived;
     for (const derive of [onLight, onDark, markOnLight]) {
       derive(tuned).forEach((channel, i) => expect(channel).toBeCloseTo(tuned[i], 2));
     }

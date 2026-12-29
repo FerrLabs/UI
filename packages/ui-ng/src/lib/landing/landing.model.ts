@@ -98,6 +98,7 @@ export interface LandingFaq {
 }
 
 export interface LandingClosing {
+  readonly anchor?: string;
   readonly title: string;
   readonly lead: string;
   readonly action: LandingAction | null;

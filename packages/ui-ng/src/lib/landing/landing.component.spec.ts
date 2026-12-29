@@ -266,6 +266,29 @@ describe('LandingComponent closing', () => {
   });
 });
 
+describe('LandingComponent ids', () => {
+  it('anchors the closing band on the id the site names', async () => {
+    const root = await render({ ...FULL, closing: { ...FULL.closing, anchor: 'start' } });
+    expect(root.querySelector('.flr-landing-closing')?.id).toBe('start');
+    expect(root.querySelector('#cta')).toBeNull();
+  });
+
+  it('gives two landings on one page different title ids', async () => {
+    const titleIds = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('h2')).map((title) => title.id);
+    const first = titleIds(await render());
+    const second = titleIds(await render());
+    expect(first).toHaveLength(5);
+    expect(new Set([...first, ...second]).size).toBe(10);
+  });
+
+  it('keeps the list role that a reset list style would drop', async () => {
+    const root = await render();
+    expect(root.querySelector('ol.flr-landing-steps__list')?.getAttribute('role')).toBe('list');
+    expect(root.querySelector('ul.flr-landing-plans__list')?.getAttribute('role')).toBe('list');
+  });
+});
+
 describe('LandingComponent repeated content', () => {
   it('renders two facts with the same value without a duplicate key warning', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

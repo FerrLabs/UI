@@ -1,12 +1,12 @@
 <section
-  id="cta"
+  [id]="closing().anchor ?? 'cta'"
   class="flr-landing__section flr-landing-closing"
-  aria-labelledby="flr-landing-closing-title"
+  [attr.aria-labelledby]="titleId"
 >
   <div class="flr-landing__container">
     <div class="flr-landing-closing__band">
       <div class="flr-landing-closing__copy">
-        <h2 id="flr-landing-closing-title" class="flr-landing__title flr-landing-closing__title">
+        <h2 [id]="titleId" class="flr-landing__title flr-landing-closing__title">
           {{ closing().title }}
         </h2>
         <p class="flr-landing-closing__lead">{{ closing().lead }}</p>

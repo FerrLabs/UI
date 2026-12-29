@@ -86,8 +86,14 @@ describe('landing tokens in a site that does not use them itself', () => {
     expect(new Set(uses.map((use) => use.sheet)).size).toBe(Object.keys(SHEETS).length);
   });
 
-  it('never reads the on-accent colour of the site, which is declared for another fill', () => {
-    expect(uses.filter((use) => use.name === '--color-on-accent')).toEqual([]);
+  it('reads the on-accent colour of the site only where it cannot compute the label', () => {
+    const derived = landing.slice(landing.indexOf('@supports'), landing.indexOf(':host > *'));
+    const reads = (css: string) =>
+      usesIn('landing', css).filter((use) => use.name === '--color-on-accent');
+    expect(reads(derived)).toEqual([]);
+    expect(uses.filter((use) => use.name === '--color-on-accent')).toEqual([
+      { sheet: 'landing', name: '--color-on-accent', fallback: '#ffffff' },
+    ]);
   });
 
   it('gives a fallback to every token that Tailwind leaves out of such a site', () => {

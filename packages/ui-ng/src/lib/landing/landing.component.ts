@@ -6,6 +6,7 @@ import { LandingHeroComponent } from './landing-hero.component';
 import { LandingPlansComponent } from './landing-plans.component';
 import { LandingProofComponent } from './landing-proof.component';
 import { LandingStepsComponent } from './landing-steps.component';
+import { landingTitleId } from './landing-id';
 import type { LandingContent } from './landing.model';
 
 @Component({
@@ -25,4 +26,6 @@ import type { LandingContent } from './landing.model';
 })
 export class LandingComponent {
   readonly content = input.required<LandingContent>();
+
+  protected readonly titleId = landingTitleId('features');
 }

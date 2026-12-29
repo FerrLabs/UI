@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { GLYPHS_16 } from '../icon/glyphs';
 import { IconMarkupDirective } from '../icon/icon-markup.directive';
+import { landingTitleId } from './landing-id';
 import type { LandingFaq } from './landing.model';
 
 @Component({
@@ -12,6 +13,8 @@ import type { LandingFaq } from './landing.model';
 })
 export class LandingFaqComponent {
   readonly faq = input.required<LandingFaq>();
+
+  protected readonly titleId = landingTitleId('faq');
 
   protected readonly chevron = GLYPHS_16.chevronDown;
 }
