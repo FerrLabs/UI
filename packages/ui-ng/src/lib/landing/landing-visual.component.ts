@@ -29,7 +29,7 @@ export class LandingVisualComponent {
   readonly sizes = input.required<string>();
   readonly priority = input(false);
 
-  private readonly screenshots = inject(LANDING_SCREENSHOTS_PATH).replace(/\/+$/, '');
+  private readonly screenshots = inject(LANDING_SCREENSHOTS_PATH).replace(/\/$/, '');
   private readonly output = viewChild<ElementRef<HTMLElement>>('output');
 
   protected readonly themes: readonly ShotTheme[] = ['light', 'dark'];
@@ -50,8 +50,8 @@ export class LandingVisualComponent {
     });
   }
 
-  protected loading(theme: ShotTheme): 'eager' | 'lazy' {
-    return this.priority() && theme === 'light' ? 'eager' : 'lazy';
+  protected loading(): 'eager' | 'lazy' {
+    return this.priority() ? 'eager' : 'lazy';
   }
 
   protected wideSrc(shot: LandingShot, theme: ShotTheme): string {
@@ -65,7 +65,7 @@ export class LandingVisualComponent {
   }
 
   protected narrowSrcset(shot: LandingShot, theme: ShotTheme): string {
-    return this.shotFile(shot, 'narrow', theme, shot.narrow.width * NARROW_DENSITY);
+    return `${this.shotFile(shot, 'narrow', theme, shot.narrow.width * NARROW_DENSITY)} ${NARROW_DENSITY}x`;
   }
 
   private shotFile(shot: LandingShot, layout: ShotLayout, theme: ShotTheme, width: number): string {

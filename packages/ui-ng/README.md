@@ -195,8 +195,8 @@ A long action label wraps inside its button, centred, and the button grows with 
   `board-wide-light-2880.webp`, `board-narrow-light-780.webp` and the same three with `dark`. The
   narrow layout is used up to 640px. `width` and `height` are the CSS size of each layout and
   reserve the space before the image arrives. The dark files show under `html[data-theme='dark']`.
-  The hero shot loads eagerly with a high fetch priority, the others load lazily, and the files of
-  the theme that is not displayed are not fetched, except the light hero shot.
+  The hero shot loads eagerly with a high fetch priority in both themes, so the displayed one is not
+  delayed. The other shots load lazily, and their files for the hidden theme are not fetched.
 - `kind: 'code'` shows `lines` in the mono font under `label`. Blank lines and indentation are
   kept, and a long line scrolls inside the block. While it overflows, the block is a tab stop and a
   region named by its label, so the keyboard can scroll it.

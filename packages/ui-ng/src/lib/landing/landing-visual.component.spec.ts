@@ -77,8 +77,8 @@ describe('LandingVisualComponent shot', () => {
     const root = await render(SHOT);
     const [light, dark] = Array.from(root.querySelectorAll('source'));
     expect(light.getAttribute('media')).toBe('(max-width: 640px)');
-    expect(light.getAttribute('srcset')).toBe('/screenshots/board-narrow-light-780.webp');
-    expect(dark.getAttribute('srcset')).toBe('/screenshots/board-narrow-dark-780.webp');
+    expect(light.getAttribute('srcset')).toBe('/screenshots/board-narrow-light-780.webp 2x');
+    expect(dark.getAttribute('srcset')).toBe('/screenshots/board-narrow-dark-780.webp 2x');
   });
 
   it('loads the files from the provided path, whatever its trailing slash', async () => {
@@ -91,7 +91,7 @@ describe('LandingVisualComponent shot', () => {
       'https://cdn.example.com/shots/board-wide-light-920.webp 920w, https://cdn.example.com/shots/board-wide-light-1840.webp 1840w',
     );
     expect(root.querySelector('source')?.getAttribute('srcset')).toBe(
-      'https://cdn.example.com/shots/board-narrow-light-780.webp',
+      'https://cdn.example.com/shots/board-narrow-light-780.webp 2x',
     );
   });
 
@@ -121,11 +121,11 @@ describe('LandingVisualComponent shot', () => {
     }
   });
 
-  it('with priority, loads the light image eagerly and keeps the dark one lazy', async () => {
+  it('with priority, loads the images of both themes eagerly', async () => {
     const root = await render(SHOT, true);
     const [light, dark] = Array.from(root.querySelectorAll('img'));
     expect(light.getAttribute('loading')).toBe('eager');
-    expect(dark.getAttribute('loading')).toBe('lazy');
+    expect(dark.getAttribute('loading')).toBe('eager');
     expect(light.getAttribute('fetchpriority')).toBe('high');
     expect(dark.getAttribute('fetchpriority')).toBe('high');
   });
