@@ -130,6 +130,181 @@ that moves focus to `<main id="main">`.
 `LOCALE_CATALOG`, in the active locale. `labels.language`, `labels.skipToContent` and
 `labels.localeUnavailable` replace them.
 
+## Landing page
+
+`flr-landing` renders a product home page from one content object, between the site header and
+footer. The sections come in a fixed order: hero, proof strip, features, steps, plans, FAQ, closing
+band. `steps`, `plans` and `faq` are left out when they are `null`.
+
+```ts
+import { LandingComponent, type LandingContent } from '@ferrlabs/ui-ng';
+
+const content: LandingContent = {
+  hero: {
+    title: 'Berth planning that follows the tide table.',
+    lead: 'Plan arrivals on one board and share it with the harbour office.',
+    primary: { label: 'Create a harbour', href: 'https://app.example.com/signup' },
+    secondary: { label: 'See how it works', href: '#features' },
+    visual: {
+      kind: 'shot',
+      name: 'board',
+      alt: 'The berth board with the arrivals of the day.',
+      wide: { width: 1440, height: 800 },
+      narrow: { width: 390, height: 780 },
+    },
+  },
+  proof: { label: 'Quaylog in four facts', facts: [{ value: '42 harbours', label: '...' }] },
+  features: {
+    title: 'What Quaylog does',
+    items: [
+      {
+        title: 'Arrivals from the command line',
+        body: 'The CLI books a berth from a script.',
+        link: { label: 'Read the CLI guide', href: 'https://docs.example.com/cli' },
+        visual: { kind: 'code', label: 'Terminal', lines: ['quaylog berth list', '', 'B4 free'] },
+      },
+    ],
+  },
+  steps: null,
+  plans: null,
+  faq: null,
+  closing: {
+    title: 'Plan your first week today.',
+    lead: 'Create a harbour and add your berths.',
+    action: { label: 'Create a harbour', href: 'https://app.example.com/signup' },
+  },
+};
+```
+
+```html
+<flr-site-shell [title]="title" [description]="description">
+  <flr-landing [content]="content" />
+</flr-site-shell>
+```
+
+Every visible string comes from the content object, so a translated site builds one object per
+locale. The page has one `h1`, the hero title. The other sections are named by their own title.
+A long action label wraps inside its button, centred, and the button grows with it.
+
+**Visuals.** A visual is a screenshot or a block of text lines.
+
+- `kind: 'shot'` loads `/screenshots/<name>-<layout>-<theme>-<pixel width>.webp`. A site served
+  under a sub-path, or one that keeps the files on another host, provides the folder:
+  `{ provide: LANDING_SCREENSHOTS_PATH, useValue: 'https://cdn.example.com/shots' }`. For a shot named
+  `board` that is 1440 wide and 390 narrow, the site serves six files: `board-wide-light-1440.webp`,
+  `board-wide-light-2880.webp`, `board-narrow-light-780.webp` and the same three with `dark`. The
+  narrow layout is used up to 640px. `width` and `height` are the CSS size of each layout and
+  reserve the space before the image arrives. The dark files show under `html[data-theme='dark']`.
+  The hero shot loads eagerly with a high fetch priority in both themes, so the displayed one is not
+  delayed. The other shots load lazily, and their files for the hidden theme are not fetched.
+- `kind: 'code'` shows `lines` in the mono font under `label`. Blank lines and indentation are
+  kept, and a long line scrolls inside the block. While it overflows, the block is a tab stop and a
+  region named by its label, so the keyboard can scroll it.
+
+Use real screenshots of the running product, never a mock-up.
+
+**Anchors.** The features section has `id="features"` unless `features.anchor` names another id.
+The FAQ gets an id only from `faq.anchor`. The closing band has `id="cta"` unless `closing.anchor`
+names another id. The ids of the section titles are generated, so they never meet an id of the site.
+
+**Slots.** Four attributes place your own content in a section. Content without one of them is not
+rendered.
+
+| Attribute         | Where it goes                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `landing-hero`    | Under the hero actions, after the hero visual. Set `hero.visual` to `null` to show it alone                 |
+| `landing-proof`   | Under the facts of the proof strip                                                                          |
+| `landing-steps`   | Beside the steps when `steps.visual` is `null`. Not rendered while the steps have a visual                  |
+| `landing-closing` | In the closing band, beside the title and under the action. Set `closing.action` to `null` to show it alone |
+
+```html
+<flr-landing [content]="content">
+  <app-tool-picker landing-hero />
+  <app-contact-form landing-closing class="contact" />
+</flr-landing>
+```
+
+The closing band is the inverse of the page: its background is `--color-ink` and its text
+`--color-paper`. Content projected there should bring its own surface, for example
+`background: var(--color-paper); color: var(--color-ink)`.
+
+The projected content sits beside the title when the band can give it at least 400px next to a
+360px title column, which is a viewport of about 990px or more, and the two share the width almost
+evenly. Narrower than that it goes under the title at full width, so a form never gets a cramped
+column. This follows the room in the band, not a per-site setting. With only the action, the button
+sits to the right of the title from 900px and under it below, at full width under 480px like the
+hero actions. Projected content fills its column:
+give it a `max-width` to keep it narrower.
+
+**Accent.** The landing takes its accent from `--color-accent` and needs no setting. To tune it,
+declare `--flr-landing-accent` on `flr-landing` or an ancestor:
+
+| Custom property           | Applies to                                                         | Default                       |
+| ------------------------- | ------------------------------------------------------------------ | ----------------------------- |
+| `--flr-landing-accent`    | Primary actions, step numbers, link underlines and the focus rings | `--color-accent`              |
+| `--flr-landing-on-accent` | Label of the primary actions, on the page and on the closing band  | Black or white, from the fill |
+
+```css
+flr-landing {
+  --flr-landing-accent: color-mix(in srgb, var(--color-accent) 86%, var(--color-ferrlabs-slate));
+}
+```
+
+The landing adjusts the lightness of that colour where it would not be legible, and leaves it alone
+everywhere else:
+
+- The label of a primary action is computed from the fill it sits on: white when white reaches
+  4.5:1, black when it does not. The landing does not take it from `--color-on-accent`: a site
+  declares that one for its own accent, and the fill of the landing can be another colour (a tuned
+  accent, a fill lightened for a dark surface). With no landing accent the result is the same as
+  `--color-on-accent` whenever the site picked the colour that reaches 4.5:1.
+- Step numbers, link underlines and focus rings are darkened on a light page and lightened on a
+  dark one until they reach 3:1.
+- A fill that is too dark for a dark surface is lightened. This covers the dark theme and the
+  closing band of the light theme, where a slate accent would otherwise disappear.
+- On the closing band the fill is lightened or darkened further, as far as needed for the button to
+  reach 3:1 against the band, in both themes. The button of the band can therefore differ slightly
+  from the one of the hero.
+
+A browser without relative colour syntax (Safari before 18, Firefox before 128) skips these
+adjustments: fills and marks are the accent as set, and the label is `--flr-landing-on-accent`, then
+`--color-on-accent`, then white.
+
+`--flr-landing-on-accent` forces the label instead. It applies to every fill of the landing, in both
+themes, and its contrast is then yours to check.
+
+**Colours for projected content.** `flr-landing` computes the adjusted colours once and projected
+content inherits them. Read them instead of deriving your own from the accent, so a link or a focus
+ring in a slot matches the ones of the landing. They are outputs: set `--flr-landing-accent` only.
+
+| Custom property              | Value                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `--flr-landing-mark`         | Link underlines, focus rings and step numbers, at least 3:1 on the page |
+| `--flr-landing-fill`         | Background of a primary action on the page                              |
+| `--flr-landing-on-fill`      | Text on `--flr-landing-fill`: at least 4.5:1, or the forced label       |
+| `--flr-landing-band-fill`    | Background of a primary action placed directly on the closing band      |
+| `--flr-landing-band-on-fill` | Text on `--flr-landing-band-fill`: at least 4.5:1, or the forced label  |
+
+```css
+.install__link {
+  text-decoration-color: var(--flr-landing-mark);
+}
+.install__link:focus-visible {
+  outline: 2px solid var(--flr-landing-mark);
+  outline-offset: 3px;
+}
+```
+
+An `flr-button` in projected content takes `accent="var(--flr-landing-fill)"`, with
+`--color-on-accent: var(--flr-landing-on-fill)` declared on an element around it.
+
+**Shape and weight.** Cards use `--radius-card` up to 12px and frames `--radius-modal` up to 16px,
+so the Precision preset keeps its square corners. Titles use `--font-display-weight`.
+
+**Tokens.** The landing needs no Tailwind setup in the site. Tailwind leaves a theme token out of a
+site's stylesheet when the site does not use it, and it does not read this package. Every token the
+landing reads that can be left out this way carries the light value of the foundation as a fallback.
+
 ## Sidebar switchers
 
 `flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The panels
