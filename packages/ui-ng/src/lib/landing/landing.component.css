@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  --flr-landing-tint: var(--flr-landing-accent, var(--color-accent));
+  --flr-landing-tint-on-light: oklch(from var(--flr-landing-tint) min(l, 0.82) c h);
+  --flr-landing-tint-on-dark: oklch(from var(--flr-landing-tint) max(l, 0.54) c h);
+  --flr-landing-mark-on-light: oklch(from var(--flr-landing-tint) min(l, 0.575) c h);
+  --flr-landing-fill: var(--flr-landing-tint-on-light);
+  --flr-landing-mark: var(--flr-landing-mark-on-light);
+  --flr-landing-band-tint-on-dark: color(
+    from var(--flr-landing-tint-on-dark) xyz-d65 calc(x * max(1, 0.168 / y))
+      calc(y * max(1, 0.168 / y)) calc(z * max(1, 0.168 / y))
+  );
+  --flr-landing-band-tint-on-light: color(
+    from var(--flr-landing-tint-on-light) xyz-d65 calc(x * min(1, 0.265 / y))
+      calc(y * min(1, 0.265 / y)) calc(z * min(1, 0.265 / y))
+  );
+  --flr-landing-band-fill: var(--flr-landing-band-tint-on-dark);
+  --flr-landing-on-fill: var(
+    --flr-landing-on-accent,
+    color(
+      from var(--flr-landing-fill) xyz-d65 calc(0.9505 * clamp(0, (0.183 - y) * 1000, 1))
+        clamp(0, (0.183 - y) * 1000, 1) calc(1.089 * clamp(0, (0.183 - y) * 1000, 1))
+    )
+  );
+  --flr-landing-band-on-fill: var(
+    --flr-landing-on-accent,
+    color(
+      from var(--flr-landing-band-fill) xyz-d65 calc(0.9505 * clamp(0, (0.183 - y) * 1000, 1))
+        clamp(0, (0.183 - y) * 1000, 1) calc(1.089 * clamp(0, (0.183 - y) * 1000, 1))
+    )
+  );
+  --flr-landing-radius-card: min(var(--radius-card), 12px);
+  --flr-landing-radius-modal: min(var(--radius-modal), 16px);
+}
+
+:host-context(html[data-theme='dark']) {
+  --flr-landing-fill: var(--flr-landing-tint-on-dark);
+  --flr-landing-mark: var(--flr-landing-tint-on-dark);
+  --flr-landing-band-fill: var(--flr-landing-band-tint-on-light);
+}
+
+:host > * {
+  --radius-card: var(--flr-landing-radius-card);
+  --radius-modal: var(--flr-landing-radius-modal);
+}
+
+.flr-landing__features {
+  scroll-margin-top: 72px;
+}
+
+.flr-landing__feature-list {
+  display: grid;
+  gap: 96px;
+  margin-top: 64px;
+}
+
+@media (max-width: 768px) {
+  .flr-landing__feature-list {
+    gap: 64px;
+    margin-top: 40px;
+  }
+}

@@ -243,6 +243,28 @@ export {
 } from './lib/runtime-links/runtime-links';
 export type { RuntimeEnv } from './lib/runtime-links/runtime-links';
 
+export { LandingComponent } from './lib/landing/landing.component';
+export type {
+  LandingAction,
+  LandingClosing,
+  LandingCode,
+  LandingContent,
+  LandingFact,
+  LandingFaq,
+  LandingFeature,
+  LandingFeatures,
+  LandingHero,
+  LandingPlan,
+  LandingPlans,
+  LandingProof,
+  LandingQuestion,
+  LandingShot,
+  LandingShotSize,
+  LandingStep,
+  LandingSteps,
+  LandingVisual,
+} from './lib/landing/landing.model';
+
 export { SegmentedComponent } from './lib/segmented/segmented.component';
 export type { SegmentedOption } from './lib/segmented/segmented.component';
 

@@ -15,6 +15,7 @@ export default defineConfig({
         /global\.css/,
         /status-bars\.component\.css/,
         /sidebar-item\.component\.css/,
+        /\/landing\/landing[a-z.-]*\.css/,
       ],
     },
     coverage: {

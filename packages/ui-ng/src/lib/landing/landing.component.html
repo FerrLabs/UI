@@ -1,0 +1,42 @@
+<flr-landing-hero [hero]="content().hero">
+  <ng-content select="[landing-hero]" />
+</flr-landing-hero>
+
+<flr-landing-proof [proof]="content().proof">
+  <ng-content select="[landing-proof]" />
+</flr-landing-proof>
+
+<section
+  class="flr-landing__section flr-landing__features"
+  aria-labelledby="flr-landing-features-title"
+  [id]="content().features.anchor ?? 'features'"
+>
+  <div class="flr-landing__container">
+    <h2 id="flr-landing-features-title" class="flr-landing__title">
+      {{ content().features.title }}
+    </h2>
+    <div class="flr-landing__feature-list">
+      @for (feature of content().features.items; track feature.title) {
+        <flr-landing-feature [feature]="feature" [flip]="$odd" />
+      }
+    </div>
+  </div>
+</section>
+
+@if (content().steps; as steps) {
+  <flr-landing-steps [steps]="steps">
+    <ng-content select="[landing-steps]" />
+  </flr-landing-steps>
+}
+
+@if (content().plans; as plans) {
+  <flr-landing-plans [plans]="plans" />
+}
+
+@if (content().faq; as faq) {
+  <flr-landing-faq [faq]="faq" />
+}
+
+<flr-landing-closing [closing]="content().closing">
+  <ng-content select="[landing-closing]" />
+</flr-landing-closing>

@@ -1,0 +1,13 @@
+<article class="flr-landing-feature">
+  <div class="flr-landing-feature__copy">
+    <h3 class="flr-landing-feature__title">{{ feature().title }}</h3>
+    <p class="flr-landing__item-body">{{ feature().body }}</p>
+    @if (feature().link; as link) {
+      <a class="flr-landing__link flr-landing-feature__link" [href]="link.href">
+        {{ link.label }}
+        <span class="flr-landing__link-icon" aria-hidden="true" [flrIconMarkup]="arrow"></span>
+      </a>
+    }
+  </div>
+  <flr-landing-visual [visual]="feature().visual" [sizes]="visualSizes" />
+</article>
