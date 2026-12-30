@@ -16,7 +16,7 @@
   gap: 16px;
   margin: 48px 0 0;
   padding: 0;
-  list-style: none;
+  list-style: '';
 }
 
 .flr-landing-plans__plan {

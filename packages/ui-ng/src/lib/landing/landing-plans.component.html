@@ -7,7 +7,7 @@
         <span class="flr-landing__link-icon" aria-hidden="true" [flrIconMarkup]="arrow"></span>
       </a>
     </div>
-    <ul class="flr-landing-plans__list" role="list">
+    <ul class="flr-landing-plans__list">
       @for (plan of plans().items; track $index) {
         <li class="flr-landing-plans__plan">
           <flr-card variant="outlined" padding="lg">

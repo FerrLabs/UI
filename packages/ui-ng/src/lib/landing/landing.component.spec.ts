@@ -6,8 +6,10 @@ import closingTemplate from './landing-closing.component.html?raw';
 import faqTemplate from './landing-faq.component.html?raw';
 import featureTemplate from './landing-feature.component.html?raw';
 import heroTemplate from './landing-hero.component.html?raw';
+import plansStyles from './landing-plans.component.css?raw';
 import plansTemplate from './landing-plans.component.html?raw';
 import proofTemplate from './landing-proof.component.html?raw';
+import stepsStyles from './landing-steps.component.css?raw';
 import stepsTemplate from './landing-steps.component.html?raw';
 import visualTemplate from './landing-visual.component.html?raw';
 import { LandingComponent } from './landing.component';
@@ -282,10 +284,11 @@ describe('LandingComponent ids', () => {
     expect(new Set([...first, ...second]).size).toBe(10);
   });
 
-  it('keeps the list role that a reset list style would drop', async () => {
-    const root = await render();
-    expect(root.querySelector('ol.flr-landing-steps__list')?.getAttribute('role')).toBe('list');
-    expect(root.querySelector('ul.flr-landing-plans__list')?.getAttribute('role')).toBe('list');
+  it('hides list markers without the reset that drops list semantics in Safari', () => {
+    for (const styles of [stepsStyles, plansStyles]) {
+      expect(styles).toContain("list-style: '';");
+      expect(styles).not.toMatch(/list-style(-type)?:\s*none/);
+    }
   });
 });
 
