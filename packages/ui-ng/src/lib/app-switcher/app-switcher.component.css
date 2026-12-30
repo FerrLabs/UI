@@ -10,10 +10,10 @@ flr-app-switcher {
 .flr-as__trigger {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   box-sizing: border-box;
-  padding: 8px 10px;
+  padding: 5px 8px;
   border-radius: var(--radius-modal, 24px);
   corner-shape: var(--corner-shape, round);
   border: 1px solid var(--color-app-rail-rule, rgba(255, 255, 255, 0.1));
@@ -39,10 +39,14 @@ flr-app-switcher {
   background: color-mix(in srgb, var(--flr-as-accent, #ffffff) 10%, transparent);
 }
 
-.flr-as__trigger:focus-visible,
-.flr-as__item:focus-visible {
+.flr-as__trigger:focus-visible {
   outline: 2px solid var(--color-app-rail-focus, #ffffff);
   outline-offset: 2px;
+}
+
+.flr-as__item:focus-visible {
+  outline: 2px solid var(--color-app-rail-focus, #ffffff);
+  outline-offset: -2px;
 }
 
 .flr-as--collapsed .flr-as__trigger {
@@ -85,8 +89,8 @@ flr-app-switcher {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   flex: none;
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
@@ -109,8 +113,8 @@ flr-app-switcher {
 }
 
 .flr-as__item .flr-as__mark {
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
 }
@@ -135,9 +139,14 @@ flr-app-switcher {
 }
 
 .flr-as__item .flr-as__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: inherit;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13px;
   color: rgba(255, 255, 255, 0.86);
 }
 
@@ -145,16 +154,11 @@ flr-app-switcher {
   color: #ffffff;
 }
 
-.flr-as__caption,
-.flr-as__meta {
+.flr-as__caption {
   display: block;
   margin-top: 1px;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.56);
-}
-
-.flr-as__caption {
-  font-size: 11px;
   letter-spacing: 0.04em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -197,9 +201,9 @@ flr-app-switcher {
   flex: none;
   flex-direction: column;
   max-width: 100%;
-  margin-top: 8px;
+  margin-top: 4px;
   box-sizing: border-box;
-  padding: 8px;
+  padding: 5px;
   border-radius: var(--radius-modal, 24px);
   corner-shape: var(--corner-shape, round);
   border: 1px solid var(--color-app-rail-rule, rgba(255, 255, 255, 0.12));
@@ -255,7 +259,7 @@ flr-app-switcher {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 4px 4px 0;
+  padding: 0 2px 2px 0;
 }
 
 .flr-as__customize {
@@ -304,7 +308,7 @@ flr-app-switcher {
 
 .flr-as__panel-title {
   margin: 0;
-  padding: 6px 10px 6px;
+  padding: 3px 8px;
   font-size: var(--label-size, 11px);
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.56);
@@ -314,8 +318,10 @@ flr-app-switcher {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
+  gap: 10px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 4px 8px;
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
   text-decoration: none;
@@ -334,14 +340,24 @@ flr-app-switcher {
   background: color-mix(in srgb, var(--flr-as-accent, #ffffff) 22%, transparent);
 }
 
-.flr-as__item--current .flr-as__meta {
+.flr-as__status {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.72);
+}
+
+.flr-as__status--warning {
+  color: var(--color-warning, #f59e0b);
 }
 
 .flr-as__footer:not(:empty) {
   flex: none;
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 4px;
+  padding-top: 4px;
   border-top: 1px solid var(--color-app-rail-rule, rgba(255, 255, 255, 0.1));
 }
 
@@ -349,7 +365,9 @@ flr-app-switcher {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 5px 8px;
   border-radius: var(--radius-card, 16px);
   corner-shape: var(--corner-shape, round);
   color: rgba(255, 255, 255, 0.72);
@@ -365,7 +383,19 @@ flr-app-switcher {
 
 .flr-as__footer a:focus-visible {
   outline: 2px solid var(--color-app-rail-focus, #ffffff);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  .flr-as__item,
+  .flr-as__footer a {
+    min-height: 44px;
+  }
+
+  .flr-as__customize {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

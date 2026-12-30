@@ -1,0 +1,23 @@
+<section class="flr-landing-hero">
+  <div class="flr-landing__container">
+    <h1 class="flr-landing-hero__title">{{ hero().title }}</h1>
+    <p class="flr-landing-hero__lead">{{ hero().lead }}</p>
+    <div class="flr-landing-hero__actions">
+      <flr-button size="lg" accent="var(--flr-landing-fill)" [href]="hero().primary.href">
+        <span class="flr-landing__action-label">{{ hero().primary.label }}</span>
+      </flr-button>
+      <flr-button size="lg" variant="ghost" [href]="hero().secondary.href">
+        <span class="flr-landing__action-label">{{ hero().secondary.label }}</span>
+      </flr-button>
+    </div>
+    @if (hero().visual; as visual) {
+      <flr-landing-visual
+        class="flr-landing-hero__visual"
+        [visual]="visual"
+        [sizes]="visualSizes"
+        [priority]="true"
+      />
+    }
+    <div class="flr-landing-hero__visual flr-landing-hero__slot"><ng-content /></div>
+  </div>
+</section>

@@ -24,11 +24,28 @@ function* strings(alphabet: string, maxLength: number): Generator<string> {
   }
 }
 
+function* selections(value: string): Generator<EditState> {
+  for (let start = 0; start <= value.length; start++) {
+    for (let end = start; end <= value.length; end++) yield { value, start, end };
+  }
+}
+
 function* states(alphabet: string, maxLength: number): Generator<EditState> {
+  for (const value of strings(alphabet, maxLength)) yield* selections(value);
+}
+
+function* distinctResults(
+  alphabet: string,
+  maxLength: number,
+  action: (s: EditState) => EditState,
+): Generator<[EditState, EditState]> {
   for (const value of strings(alphabet, maxLength)) {
-    for (let start = 0; start <= value.length; start++) {
-      for (let end = start; end <= value.length; end++) yield { value, start, end };
+    const seen = new Map<string, [EditState, EditState]>();
+    for (const s of selections(value)) {
+      const out = action(s);
+      if (!seen.has(out.value)) seen.set(out.value, [s, out]);
     }
+    yield* seen.values();
   }
 }
 
@@ -119,9 +136,8 @@ describe('exhaustive small-alphabet checks', () => {
 
   it('heading cycles over multi-line selections keep text and share one level', () => {
     const parse = (line: string) => /^(#{1,6}) (.*)$/.exec(line);
-    for (const s of states('a# \n', 7)) {
+    for (const [s, before] of distinctResults('a# \n', 7, cycleHeading)) {
       const lines = s.value.split('\n');
-      const before = cycleHeading(s);
       const outLines = before.value.split('\n');
       if (outLines.length !== lines.length) expect.fail(`count ${JSON.stringify(s)}`);
       const levels = new Set<number>();

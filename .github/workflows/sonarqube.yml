@@ -24,13 +24,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build workspace dependencies of the tested packages
-        run: pnpm --filter "@ferrlabs/ui-ng^..." --filter "@ferrlabs/telemetry^..." build
+        run: pnpm --filter "@ferrlabs/ui-ng^..." --filter "@ferrlabs/telemetry^..." --filter "@ferrlabs/archtest^..." build
       - name: Unit tests with coverage
-        run: pnpm --filter @ferrlabs/ui-ng --filter @ferrlabs/telemetry test:coverage
+        run: pnpm --filter @ferrlabs/ui-ng --filter @ferrlabs/telemetry --filter @ferrlabs/archtest test:coverage
       - name: Rebase lcov paths to the repo root
         run: |
           mkdir -p .sonarcov
-          for pkg in ui-ng telemetry; do
+          for pkg in ui-ng telemetry archtest; do
             sed "s|^SF:|SF:packages/${pkg}/|" "packages/${pkg}/coverage/lcov.info"
           done > .sonarcov/sonar-coverage-ui.lcov
       - name: Upload coverage for SonarQube
@@ -47,7 +47,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: FerrLabs/.github/.github/workflows/reusable-sonarqube-scan.yml@4859e6fb0542c3f85a4fdb3419e6935f0d8eed65 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-sonarqube-scan.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
     with:
       project-key: UI
       exclusions: '**/node_modules/**,**/dist/**,**/build/**,**/target/**,**/coverage/**,**/.next/**,**/out/**,**/vendor/**,**/*.min.js,**/*.min.css,**/*.spec.ts'

@@ -67,7 +67,9 @@ export const Default: Story = {
     expect(page.getByRole('menu')).toBeInTheDocument();
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'System' }));
 
-    await userEvent.click(within(menu).getByRole('menuitem', { name: /Language/ }));
+    const languageRow = within(menu).getByRole('menuitem', { name: /Language/ });
+    expect(languageRow.querySelector('path[d="m22 22-5-10-5 10"]')).not.toBeNull();
+    await userEvent.click(languageRow);
     const english = await within(menu).findByRole('menuitemradio', { name: 'English' });
     expect(english).toBeChecked();
     await waitFor(() => expect(english).toHaveFocus());

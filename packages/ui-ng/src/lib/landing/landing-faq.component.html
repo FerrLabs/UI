@@ -1,0 +1,22 @@
+<section
+  class="flr-landing__section flr-landing-faq"
+  [attr.aria-labelledby]="titleId"
+  [attr.id]="faq().anchor ?? null"
+>
+  <div class="flr-landing__container flr-landing-faq__grid">
+    <h2 [id]="titleId" class="flr-landing__title">{{ faq().title }}</h2>
+    <div class="flr-landing-faq__list">
+      @for (item of faq().items; track $index) {
+        <details class="flr-landing-faq__item">
+          <summary class="flr-landing-faq__question">
+            <span>{{ item.question }}</span>
+            <span class="flr-landing-faq__icon" aria-hidden="true" [flrIconMarkup]="chevron"></span>
+          </summary>
+          <div class="flr-landing-faq__reveal">
+            <p class="flr-landing__item-body flr-landing-faq__answer">{{ item.answer }}</p>
+          </div>
+        </details>
+      }
+    </div>
+  </div>
+</section>

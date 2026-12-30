@@ -21,6 +21,7 @@ export interface SplitterHost {
   moveDrag(event: PointerEvent): void;
   endDrag(event: PointerEvent): void;
   handleKeydown(index: number, event: KeyboardEvent): void;
+  resizeTo(index: number, percent: number): void;
   reset(): void;
 }
 

@@ -195,7 +195,10 @@ export { SiteFooterComponent } from './lib/site-footer/site-footer.component';
 export { SiteLocalePickerComponent } from './lib/site-locale-picker/site-locale-picker.component';
 export { SiteLocaleBannerComponent } from './lib/site-locale-banner/site-locale-banner.component';
 export { toLocaleOptions } from './lib/site-locale-picker/site-locale-option';
-export type { SiteLocaleOption } from './lib/site-locale-picker/site-locale-option';
+export type {
+  SiteLocaleAlternates,
+  SiteLocaleOption,
+} from './lib/site-locale-picker/site-locale-option';
 export { SiteShellComponent } from './lib/site-shell/site-shell.component';
 export {
   SITE_CHROME,
@@ -239,6 +242,29 @@ export {
   userMenuItems,
 } from './lib/runtime-links/runtime-links';
 export type { RuntimeEnv } from './lib/runtime-links/runtime-links';
+
+export { LandingComponent } from './lib/landing/landing.component';
+export { LANDING_SCREENSHOTS_PATH } from './lib/landing/landing.model';
+export type {
+  LandingAction,
+  LandingClosing,
+  LandingCode,
+  LandingContent,
+  LandingFact,
+  LandingFaq,
+  LandingFeature,
+  LandingFeatures,
+  LandingHero,
+  LandingPlan,
+  LandingPlans,
+  LandingProof,
+  LandingQuestion,
+  LandingShot,
+  LandingShotSize,
+  LandingStep,
+  LandingSteps,
+  LandingVisual,
+} from './lib/landing/landing.model';
 
 export { SegmentedComponent } from './lib/segmented/segmented.component';
 export type { SegmentedOption } from './lib/segmented/segmented.component';
