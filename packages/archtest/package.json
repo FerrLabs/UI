@@ -39,7 +39,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "archunit": "2.6.0",
+    "archunit": "2.7.2",
     "typescript": "^6.0.0",
     "zod": "^4.6.0"
   },
