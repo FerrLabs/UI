@@ -515,8 +515,10 @@ component. On close, focus returns to the list row marked `aria-current` or `ari
 the row last used. Under `stackBelow` the panel replaces the list, the header shows a back button
 instead of expand and close, and the placeholder is not shown.
 
-The component fills its parent like the splitter, so give the parent a definite size. To let the
-page scroll instead on small screens, set `height: auto` on `.flr-list-detail--narrow`.
+The component fills its parent like the splitter, so give the parent a definite size. Under
+`stackBelow` it takes its natural height instead and scrolls with the page, like a stacked splitter,
+so sticky elements in the list or the panel stick to the page scroller. To keep a fixed height there,
+set `height: 100%` and `overflow: auto` on `.flr-list-detail--narrow`.
 
 ## Segmented
 
