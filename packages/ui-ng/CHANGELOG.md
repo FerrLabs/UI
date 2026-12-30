@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.7.0] - 2026-12-30
+
+### Features
+
+- feat(ui-ng): animate the landing FAQ open and close (#1107)
+
 ## [2.6.1] - 2026-12-30
 
 ### Bug Fixes
