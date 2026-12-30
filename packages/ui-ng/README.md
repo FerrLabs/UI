@@ -630,6 +630,14 @@ Use it where the label already says the value can be edited, such as a property 
   the two up, pull the field back in your own layout (`margin-inline-start: -12px`); the
   components do not do it for you.
 
+## Combobox: roles
+
+The trigger is a native `button` (`aria-haspopup="grid"`) named after `ariaLabel` and the current
+value. The panel follows the ARIA combobox with grid popup pattern: the search input has the
+`combobox` role and drives `aria-activedescendant` over a one column `<table role="grid">`, where
+each option is a `gridcell` with `aria-selected`. In tests, query `button`, `grid` and `gridcell`;
+`flr-multi-select` in `dropdown` mode keeps `listbox` and `option`.
+
 ## Combobox: unavailable options and paging
 
 An option with `disabled: true` stays in the list and reachable with the arrow keys, so its

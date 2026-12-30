@@ -316,10 +316,10 @@ export const Combobox: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    const trigger = canvas.getByRole('combobox', { name: /^Target:/ });
+    const trigger = canvas.getByRole('button', { name: /^Target:/ });
     const value = canvas.getByTestId('value');
     await expect(trigger).toHaveTextContent('Release train');
-    await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'grid');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(canvas.getByTestId('write'));
@@ -328,59 +328,59 @@ export const Combobox: Story = {
     await expect(trigger).toHaveTextContent('Pick a target');
 
     await userEvent.click(trigger);
-    const listbox = await overlay.findByRole('listbox');
+    const grid = await overlay.findByRole('grid');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(listbox).not.toHaveAttribute('aria-multiselectable');
-    await expect(within(listbox).getAllByRole('option')).toHaveLength(4);
+    await expect(grid).not.toHaveAttribute('aria-multiselectable');
+    await expect(within(grid).getAllByRole('gridcell')).toHaveLength(4);
     await waitFor(() =>
       expect(overlay.getByRole('combobox', { name: 'Search targets' })).toHaveFocus(),
     );
 
     await userEvent.keyboard('agent');
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(2));
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(2));
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await waitFor(() => expect(value).toHaveTextContent('ag-review'));
     await expect(trigger).toHaveTextContent('Review agent');
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
     await expect(trigger).toHaveFocus();
 
     await userEvent.click(trigger);
-    const reopened = await overlay.findByRole('listbox');
-    await expect(within(reopened).getAllByRole('option')).toHaveLength(4);
-    await expect(within(reopened).getByRole('option', { name: /Review agent/ })).toHaveAttribute(
+    const reopened = await overlay.findByRole('grid');
+    await expect(within(reopened).getAllByRole('gridcell')).toHaveLength(4);
+    await expect(within(reopened).getByRole('gridcell', { name: /Review agent/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
     await expect(trigger).toHaveFocus();
     await expect(value).toHaveTextContent('ag-review');
 
     await userEvent.click(trigger);
-    await overlay.findByRole('listbox');
+    await overlay.findByRole('grid');
     await userEvent.keyboard('zzz');
     await waitFor(() => expect(overlay.getByRole('status')).toHaveTextContent('No match.'));
     await expect(canvasElement.ownerDocument.querySelector('.flr-ms__empty')).toBeVisible();
     await userEvent.click(canvas.getByTestId('outside'));
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
 
     await userEvent.click(trigger);
-    const last = await overlay.findByRole('listbox');
-    await expect(last).toHaveAttribute('tabindex', '-1');
+    const last = await overlay.findByRole('grid');
+    await expect(last.parentElement).toHaveAttribute('tabindex', '-1');
     await waitFor(() =>
       expect(overlay.getByRole('combobox', { name: 'Search targets' })).toHaveFocus(),
     );
     await userEvent.tab();
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
     await expect(trigger).toHaveFocus();
 
     await userEvent.keyboard('{ArrowDown}');
-    await overlay.findByRole('listbox');
+    await overlay.findByRole('grid');
     await waitFor(() =>
       expect(overlay.getByRole('combobox', { name: 'Search targets' })).toHaveFocus(),
     );
     await userEvent.tab({ shift: true });
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
     await expect(trigger).toHaveFocus();
   },
 };
@@ -456,21 +456,21 @@ export const ComboboxQuiet: Story = {
     const card = resolved(canvasElement, '--color-card');
     await expect(tint).not.toBe(TRANSPARENT);
 
-    const target = canvas.getByRole('combobox', { name: /^Target:/ });
+    const target = canvas.getByRole('button', { name: /^Target:/ });
     await expect(target).toHaveClass('flr-ms__trigger--quiet');
     await expect(getComputedStyle(target).backgroundColor).toBe(TRANSPARENT);
     await expect(getComputedStyle(target).borderTopColor).toBe(TRANSPARENT);
 
-    const reviewer = canvas.getByRole('combobox', { name: /^Reviewer:/ });
+    const reviewer = canvas.getByRole('button', { name: /^Reviewer:/ });
     await expect(getComputedStyle(reviewer).borderTopColor).toBe(danger);
     await expect(getComputedStyle(reviewer).backgroundColor).toBe(TRANSPARENT);
 
-    const schedule = canvas.getByRole('combobox', { name: /^Schedule:/ });
+    const schedule = canvas.getByRole('button', { name: /^Schedule:/ });
     await expect(schedule).toBeDisabled();
     await expect(getComputedStyle(schedule).backgroundColor).toBe(TRANSPARENT);
 
     await userEvent.click(target);
-    const listbox = await overlay.findByRole('listbox');
+    const grid = await overlay.findByRole('grid');
     await expect(target).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() =>
       expect(overlay.getByRole('combobox', { name: 'Search targets' })).toHaveFocus(),
@@ -478,16 +478,16 @@ export const ComboboxQuiet: Story = {
     await waitFor(() => expect(getComputedStyle(target).backgroundColor).toBe(tint));
     await expect(getComputedStyle(target).borderTopColor).toBe(TRANSPARENT);
     await expect(getComputedStyle(target).boxShadow).toBe('none');
-    const panel = listbox.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
+    const panel = grid.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
     await expect(getComputedStyle(panel).backgroundColor).toBe(card);
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
 
     await userEvent.click(reviewer);
-    await overlay.findByRole('listbox');
+    await overlay.findByRole('grid');
     await expect(getComputedStyle(reviewer).borderTopColor).toBe(danger);
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
   },
 };
 
@@ -529,25 +529,25 @@ export const ComboboxAsync: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    const trigger = canvas.getByRole('combobox', { name: /^Target:/ });
+    const trigger = canvas.getByRole('button', { name: /^Target:/ });
     const queries = canvas.getByTestId('queries');
 
     await userEvent.click(trigger);
-    const listbox = await overlay.findByRole('listbox');
+    const grid = await overlay.findByRole('grid');
     const status = overlay.getByRole('status');
     await expect(status).toHaveTextContent('Nothing to choose from.');
 
     await userEvent.keyboard('wf-r');
-    await expect(listbox).toHaveAttribute('aria-busy', 'false');
+    await expect(grid).toHaveAttribute('aria-busy', 'false');
     await waitFor(() => expect(queries).toHaveTextContent('wf-r'));
     await waitFor(() => expect(status).toHaveTextContent('Loading…'));
-    await expect(listbox).toHaveAttribute('aria-busy', 'true');
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(1));
+    await expect(grid).toHaveAttribute('aria-busy', 'true');
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(1));
     await expect(queries).not.toHaveTextContent('w|');
 
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('wf-release'));
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
     await expect(trigger).toHaveTextContent('Release train');
     await waitFor(() => expect(queries).toHaveTextContent('wf-r|'));
   },
@@ -564,7 +564,7 @@ export const ComboboxLoading: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('combobox'));
+    await userEvent.click(canvas.getByRole('button'));
     await expect(await overlay.findByRole('status')).toHaveTextContent('Loading…');
   },
 };
@@ -587,36 +587,36 @@ export const ComboboxDisabledOption: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    const trigger = canvas.getByRole('combobox', { name: /^SonarQube project:/ });
+    const trigger = canvas.getByRole('button', { name: /^SonarQube project:/ });
     const value = canvas.getByTestId('value');
 
     await userEvent.click(trigger);
-    const listbox = await overlay.findByRole('listbox');
+    const grid = await overlay.findByRole('grid');
     const search = overlay.getByRole('combobox', { name: 'Search projects' });
-    const linked = within(listbox).getByRole('option', { name: /Backend API.*Linked to Mobile/ });
+    const linked = within(grid).getByRole('gridcell', { name: /Backend API.*Linked to Mobile/ });
     await expect(linked).toHaveAttribute('aria-disabled', 'true');
-    await expect(within(listbox).getByRole('option', { name: /Web app/ })).not.toHaveAttribute(
+    await expect(within(grid).getByRole('gridcell', { name: /Web app/ })).not.toHaveAttribute(
       'aria-disabled',
     );
     await waitFor(() => expect(search).toHaveFocus());
     await expect(search).toHaveAttribute(
       'aria-activedescendant',
-      within(listbox).getByRole('option', { name: /Web app/ }).id,
+      within(grid).getByRole('gridcell', { name: /Web app/ }).id,
     );
 
     await userEvent.click(linked);
     await expect(value.textContent?.trim()).toBe('');
-    await expect(overlay.getByRole('listbox')).toBeVisible();
+    await expect(overlay.getByRole('grid')).toBeVisible();
 
     await userEvent.keyboard('{ArrowUp}');
     await expect(search).toHaveAttribute('aria-activedescendant', linked.id);
     await userEvent.keyboard('{Enter}');
     await expect(value.textContent?.trim()).toBe('');
-    await expect(overlay.getByRole('listbox')).toBeVisible();
+    await expect(overlay.getByRole('grid')).toBeVisible();
 
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await waitFor(() => expect(value).toHaveTextContent('ferr_web'));
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
     await expect(trigger).toHaveFocus();
   },
 };
@@ -705,28 +705,28 @@ export const ComboboxLoadMore: Story = {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     const requests = canvas.getByTestId('requests');
-    await userEvent.click(canvas.getByRole('combobox', { name: /^SonarQube project:/ }));
-    const listbox = await overlay.findByRole('listbox');
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(10));
+    await userEvent.click(canvas.getByRole('button', { name: /^SonarQube project:/ }));
+    const grid = await overlay.findByRole('grid');
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(10));
 
     const status = overlay.getByRole('status');
     await expect(status.textContent).toBe('');
-    await expect(listbox).toHaveAttribute('tabindex', '-1');
+    await expect(grid.parentElement).toHaveAttribute('tabindex', '-1');
     await userEvent.tab();
     await expect(overlay.getByRole('button', { name: 'Load more' })).toHaveFocus();
 
     await userEvent.click(overlay.getByRole('button', { name: 'Load more' }));
     await waitFor(() => expect(status).toHaveTextContent('Loading more…'));
-    await expect(listbox).toHaveAttribute('aria-busy', 'false');
+    await expect(grid).toHaveAttribute('aria-busy', 'false');
     await expect(overlay.queryByRole('button', { name: 'Load more' })).toBeNull();
     await expect(overlay.getByRole('combobox', { name: 'Search projects' })).toHaveFocus();
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(20));
-    await expect(within(listbox).getAllByRole('option')[0]).toHaveTextContent('Service 1');
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(20));
+    await expect(within(grid).getAllByRole('gridcell')[0]).toHaveTextContent('Service 1');
     await waitFor(() => expect(status).toHaveTextContent('20 results loaded.'));
     await expect(overlay.getByRole('status')).toBe(status);
 
     await userEvent.keyboard('{ArrowDown}'.repeat(20));
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(23));
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(23));
     await expect(requests).toHaveTextContent('2');
     await expect(overlay.queryByRole('button', { name: 'Load more' })).toBeNull();
     await waitFor(() => expect(status).toHaveTextContent('23 results loaded. No more results.'));
@@ -754,9 +754,9 @@ export const ComboboxLoadingMore: Story = {
   }),
   play: async ({ canvasElement }) => {
     const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(within(canvasElement).getByRole('combobox'));
+    await userEvent.click(within(canvasElement).getByRole('button'));
     await expect(await overlay.findByRole('status')).toHaveTextContent('Loading more…');
-    await expect(overlay.getByRole('listbox')).toHaveAttribute('aria-busy', 'false');
+    await expect(overlay.getByRole('grid')).toHaveAttribute('aria-busy', 'false');
   },
 };
 
@@ -765,16 +765,16 @@ export const ComboboxSearchKeepsRows: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('combobox', { name: /^SonarQube project:/ }));
-    const listbox = await overlay.findByRole('listbox');
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(10));
-    const panel = listbox.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
+    await userEvent.click(canvas.getByRole('button', { name: /^SonarQube project:/ }));
+    const grid = await overlay.findByRole('grid');
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(10));
+    const panel = grid.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
     const settled = panel.getBoundingClientRect().height;
 
     await userEvent.keyboard('service 2');
-    await waitFor(() => expect(listbox).toHaveAttribute('aria-busy', 'true'));
-    await expect(within(listbox).getAllByRole('option')).toHaveLength(10);
-    await expect(listbox).toHaveClass('flr-cb__list--dimmed');
+    await waitFor(() => expect(grid).toHaveAttribute('aria-busy', 'true'));
+    await expect(within(grid).getAllByRole('gridcell')).toHaveLength(10);
+    await expect(grid.parentElement).toHaveClass('flr-cb__list--dimmed');
     await expect(panel.getBoundingClientRect().height).toBe(settled);
     await expect(overlay.getByRole('status')).toHaveTextContent('Loading SonarQube projects…');
     await expect(panel.querySelector('.flr-ms__empty')).toBeNull();
@@ -782,9 +782,9 @@ export const ComboboxSearchKeepsRows: Story = {
       'aria-activedescendant',
     );
 
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(5));
-    await expect(listbox).toHaveAttribute('aria-busy', 'false');
-    await expect(listbox).not.toHaveClass('flr-cb__list--dimmed');
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(5));
+    await expect(grid).toHaveAttribute('aria-busy', 'false');
+    await expect(grid.parentElement).not.toHaveClass('flr-cb__list--dimmed');
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(canvas.getByTestId('value')).toHaveTextContent('ferr_2'));
   },
@@ -803,9 +803,9 @@ export const ComboboxThemeChange: Story = {
     const overlay = within(canvasElement.ownerDocument.body);
     const host = canvasElement.querySelector('flr-combobox') as HTMLElement;
     const initial = root.dataset['theme'];
-    await userEvent.click(within(canvasElement).getByRole('combobox'));
-    const listbox = await overlay.findByRole('listbox');
-    const panel = listbox.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
+    await userEvent.click(within(canvasElement).getByRole('button'));
+    const grid = await overlay.findByRole('grid');
+    const panel = grid.closest<HTMLElement>('.flr-cb__panel') as HTMLElement;
     const token = (element: HTMLElement, name: string) =>
       getComputedStyle(element).getPropertyValue(name).trim();
     const before = token(panel, '--color-card');
@@ -839,11 +839,11 @@ export const ComboboxEmpty: Story = {
   }),
   play: async ({ canvasElement }) => {
     const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(within(canvasElement).getByRole('combobox'));
+    await userEvent.click(within(canvasElement).getByRole('button'));
     await expect(await overlay.findByRole('status')).toHaveTextContent(
       'The service token cannot see any project.',
     );
-    await expect(overlay.queryByRole('option')).toBeNull();
+    await expect(overlay.queryByRole('gridcell')).toBeNull();
   },
 };
 
@@ -852,19 +852,19 @@ export const ComboboxError: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('combobox', { name: /^SonarQube project:/ }));
-    const listbox = await overlay.findByRole('listbox');
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(10));
+    await userEvent.click(canvas.getByRole('button', { name: /^SonarQube project:/ }));
+    const grid = await overlay.findByRole('grid');
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(10));
     await userEvent.click(overlay.getByRole('button', { name: 'Load more' }));
 
     const alert = await overlay.findByRole('alert');
     await expect(alert).toHaveTextContent('Could not load projects from SonarQube.');
-    await expect(within(listbox).getAllByRole('option')).toHaveLength(10);
+    await expect(within(grid).getAllByRole('gridcell')).toHaveLength(10);
     await expect(overlay.queryByRole('button', { name: 'Load more' })).toBeNull();
 
     const search = overlay.getByRole('combobox', { name: 'Search projects' });
     const retry = overlay.getByRole('button', { name: 'Try again' });
-    await expect(listbox).toHaveAttribute('tabindex', '-1');
+    await expect(grid.parentElement).toHaveAttribute('tabindex', '-1');
     await userEvent.keyboard('{ArrowDown}'.repeat(10));
     await expect(retry).toHaveFocus();
     await userEvent.keyboard('{ArrowUp}');
@@ -872,11 +872,11 @@ export const ComboboxError: Story = {
     await userEvent.tab();
     await expect(retry).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(20));
+    await waitFor(() => expect(within(grid).getAllByRole('gridcell')).toHaveLength(20));
     await expect(overlay.queryByRole('alert')).toBeNull();
     await expect(overlay.getByRole('combobox', { name: 'Search projects' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(overlay.queryByRole('listbox')).toBeNull());
+    await waitFor(() => expect(overlay.queryByRole('grid')).toBeNull());
   },
 };
 
@@ -902,14 +902,14 @@ export const ComboboxLoadFailed: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole('combobox'));
+    await userEvent.click(canvas.getByRole('button'));
     await expect(await overlay.findByRole('alert')).toHaveTextContent(
       'Could not load projects from SonarQube.',
     );
     await expect(overlay.queryByText('Nothing to choose from.')).toBeNull();
     await userEvent.click(overlay.getByRole('button', { name: 'Try again' }));
     await expect(canvas.getByTestId('retries')).toHaveTextContent('1');
-    await expect(overlay.getByRole('listbox')).toBeVisible();
+    await expect(overlay.getByRole('grid')).toBeVisible();
   },
 };
 

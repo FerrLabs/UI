@@ -42,7 +42,7 @@ interface Internals {
   toggleOpen(): void;
   onTriggerKeydown(event: KeyboardEvent): void;
   onSearchKeydown(event: KeyboardEvent): void;
-  onListClick(event: MouseEvent): void;
+  onRowClick(option: ComboboxOption): void;
   onOutsideClick(event: MouseEvent): void;
   onFocusOut(event: FocusEvent): void;
   close(restoreFocus: boolean): void;
@@ -68,12 +68,6 @@ function keyEvent(key: string, shiftKey = false) {
 
 function typed(value: string): Event {
   return { target: { value } } as unknown as Event;
-}
-
-function rowClick(index: number): MouseEvent {
-  return {
-    target: { closest: () => ({ dataset: { index: String(index) } }) },
-  } as unknown as MouseEvent;
 }
 
 function focusable() {
@@ -169,7 +163,7 @@ describe('ComboboxComponent selection', () => {
   it('keeps the picked label when the option list no longer contains the value', () => {
     const { internals, component } = setup();
     internals.toggleOpen();
-    internals.onListClick(rowClick(2));
+    internals.onRowClick(OPTIONS[2]);
     const options = (component as unknown as { options: WritableSignal<readonly ComboboxOption[]> })
       .options;
     options.set([]);
@@ -179,7 +173,7 @@ describe('ComboboxComponent selection', () => {
   it('clicking a row selects it, reports the value, marks touched and closes', () => {
     const { internals, change, touched } = setup();
     internals.toggleOpen();
-    internals.onListClick(rowClick(1));
+    internals.onRowClick(OPTIONS[1]);
     expect(change).toHaveBeenCalledWith('wf-2');
     expect(touched).toHaveBeenCalledTimes(1);
     expect(internals.open()).toBe(false);
@@ -187,17 +181,10 @@ describe('ComboboxComponent selection', () => {
     expect(internals.isSelected(OPTIONS[0])).toBe(false);
   });
 
-  it('ignores clicks that miss a row or point past the list', () => {
-    const { internals, change } = setup();
-    internals.onListClick({ target: { closest: () => null } } as unknown as MouseEvent);
-    internals.onListClick(rowClick(7));
-    expect(change).not.toHaveBeenCalled();
-  });
-
   it('does not select while disabled', () => {
     const { component, internals, change } = setup();
     component.setDisabledState(true);
-    internals.onListClick(rowClick(0));
+    internals.onRowClick(OPTIONS[0]);
     expect(change).not.toHaveBeenCalled();
     expect(internals.disabled()).toBe(true);
   });
@@ -371,7 +358,7 @@ describe('ComboboxComponent disabled options', () => {
   it('a click on a disabled option selects nothing and leaves the panel open', () => {
     const { internals, change } = setup({ options: LINKED });
     internals.toggleOpen();
-    internals.onListClick(rowClick(0));
+    internals.onRowClick(LINKED[0]);
     expect(change).not.toHaveBeenCalled();
     expect(internals.open()).toBe(true);
     expect(internals.isSelected(LINKED[0])).toBe(false);
@@ -604,7 +591,7 @@ describe('ComboboxComponent rows while a search loads', () => {
     internals.loading.set(true);
     internals.options.set([]);
     expect(internals.rows()).toHaveLength(3);
-    internals.onListClick(rowClick(0));
+    internals.onRowClick(OPTIONS[0]);
     internals.onSearchKeydown(keyEvent('Enter'));
     expect(change).not.toHaveBeenCalled();
     expect(internals.open()).toBe(true);
