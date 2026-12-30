@@ -319,3 +319,10 @@ export { SplitterComponent } from './lib/splitter/splitter.component';
 export type { SplitterResizeEvent } from './lib/splitter/splitter.component';
 export { SplitterPaneComponent } from './lib/splitter/splitter-pane.component';
 export type { SplitterOrientation, SplitterSize } from './lib/splitter/splitter-model';
+
+export { ListDetailComponent } from './lib/list-detail/list-detail.component';
+export {
+  ListDetailHeaderDirective,
+  ListDetailPanelDirective,
+  ListDetailPlaceholderDirective,
+} from './lib/list-detail/list-detail-slots';
