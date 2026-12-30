@@ -117,7 +117,7 @@ export class ComboboxComponent implements ControlValueAccessor {
   private readonly injector = inject(Injector);
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
-  private readonly listbox = viewChild<ElementRef<HTMLElement>>('listbox');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly action = viewChild<ElementRef<HTMLButtonElement>>('action');
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -273,10 +273,8 @@ export class ComboboxComponent implements ControlValueAccessor {
     }
   }
 
-  protected onListClick(event: MouseEvent): void {
-    const row = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]');
-    const option = this.visible()[Number(row?.dataset['index'])];
-    if (option) this.select(option);
+  protected onRowClick(option: ComboboxOption): void {
+    if (!this.stale()) this.select(option);
   }
 
   protected onListScroll(event: Event): void {
@@ -357,7 +355,7 @@ export class ComboboxComponent implements ControlValueAccessor {
 
   private moveActive(index: number): void {
     this.cursor.set(index);
-    this.listbox()
+    this.list()
       ?.nativeElement.querySelector(`#${this.optionId(index)}`)
       ?.scrollIntoView({ block: 'nearest' });
   }

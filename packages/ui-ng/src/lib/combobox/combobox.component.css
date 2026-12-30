@@ -2,6 +2,28 @@ flr-combobox {
   display: block;
 }
 
+.flr-cb__grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.flr-cb__cell {
+  padding: 0;
+}
+
+:where(.flr-cb__option) {
+  background: transparent;
+}
+
+.flr-ms__panel .flr-cb__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  border: 0;
+  color: inherit;
+  text-align: left;
+}
+
 .flr-cb__panel .flr-ms__row--on .flr-ms__label {
   font-weight: 600;
 }
@@ -112,6 +134,6 @@ flr-combobox {
   color: var(--color-danger-text);
 }
 
-.flr-ms__list:empty ~ .flr-cb__error {
+.flr-cb__list--empty ~ .flr-cb__error {
   border-top: 0;
 }

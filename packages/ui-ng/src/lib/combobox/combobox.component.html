@@ -3,14 +3,13 @@
   cdkOverlayOrigin
   #origin="cdkOverlayOrigin"
   type="button"
-  role="combobox"
   class="flr-ms__trigger"
   [class.flr-ms__trigger--invalid]="invalid()"
   [class.flr-ms__trigger--quiet]="quiet()"
   [class.flr-ms__trigger--placeholder]="selectedLabel() === null"
   [attr.id]="triggerId()"
   [attr.aria-label]="triggerLabel()"
-  aria-haspopup="listbox"
+  aria-haspopup="grid"
   [attr.aria-expanded]="open()"
   [attr.aria-controls]="open() ? uid + '-list' : null"
   [attr.aria-invalid]="invalid() || null"
@@ -46,7 +45,7 @@
       type="search"
       role="combobox"
       aria-autocomplete="list"
-      aria-haspopup="listbox"
+      aria-haspopup="grid"
       aria-expanded="true"
       [attr.aria-label]="searchPlaceholder()"
       [attr.aria-controls]="uid + '-list'"
@@ -57,43 +56,64 @@
       (keydown)="onSearchKeydown($event)"
     />
 
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
     <div
-      #listbox
+      #list
       class="flr-ms__list"
-      role="listbox"
-      [attr.id]="uid + '-list'"
-      [attr.aria-label]="ariaLabel()"
       tabindex="-1"
       [class.flr-cb__list--dimmed]="dimmed()"
       [class.flr-cb__list--stale]="stale()"
-      [attr.aria-busy]="loading()"
-      (click)="onListClick($event)"
+      [class.flr-cb__list--empty]="rows().length === 0"
       (scroll)="onListScroll($event)"
     >
-      @for (o of rows(); track o.value; let i = $index) {
-        <div
-          class="flr-ms__row"
-          role="option"
-          [attr.id]="optionId(i)"
-          [attr.aria-selected]="isSelected(o)"
-          [attr.aria-disabled]="o.disabled || null"
-          [class.flr-cb__row--disabled]="o.disabled"
-          [class.flr-ms__row--on]="isSelected(o)"
-          [class.flr-cb__row--active]="!stale() && i === active()"
-          [attr.data-index]="i"
-        >
-          <span class="flr-ms__text">
-            <span class="flr-ms__label">{{ o.label }}</span>
-            @if (o.hint) {
-              <span class="flr-ms__hint">{{ o.hint }}</span>
-            }
-            @if (o.disabled && o.disabledReason) {
-              <span class="flr-cb__reason">{{ o.disabledReason }}</span>
-            }
-          </span>
-        </div>
-      }
+      <table
+        class="flr-cb__grid"
+        role="grid"
+        [attr.id]="uid + '-list'"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-busy]="loading()"
+      >
+        <thead>
+          <tr>
+            <th scope="col" class="flr-cb__cell">
+              <span class="flr-cb__sr">{{ ariaLabel() }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of rows(); track o.value; let i = $index) {
+            <tr>
+              <td
+                role="gridcell"
+                class="flr-cb__cell"
+                [attr.id]="optionId(i)"
+                [attr.aria-selected]="isSelected(o)"
+                [attr.aria-disabled]="o.disabled || null"
+              >
+                <button
+                  type="button"
+                  class="flr-ms__row flr-cb__option"
+                  tabindex="-1"
+                  [attr.aria-disabled]="o.disabled || null"
+                  [class.flr-cb__row--disabled]="o.disabled"
+                  [class.flr-ms__row--on]="isSelected(o)"
+                  [class.flr-cb__row--active]="!stale() && i === active()"
+                  (click)="onRowClick(o)"
+                >
+                  <span class="flr-ms__text">
+                    <span class="flr-ms__label">{{ o.label }}</span>
+                    @if (o.hint) {
+                      <span class="flr-ms__hint">{{ o.hint }}</span>
+                    }
+                    @if (o.disabled && o.disabledReason) {
+                      <span class="flr-cb__reason">{{ o.disabledReason }}</span>
+                    }
+                  </span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     @if (!stale()) {

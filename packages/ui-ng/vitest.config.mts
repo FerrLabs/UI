@@ -1,14 +1,15 @@
 import { defineConfig } from 'vitest/config';
 import { angularJit } from './vitest.angular-jit.mts';
 
+const specs = ['src/**/*.spec.ts', 'markdown/**/*.spec.ts', 'docs/**/*.spec.ts'];
+const domSpecs = ['src/**/*.dom.spec.ts'];
+
 export default defineConfig({
   plugins: [angularJit()],
   oxc: {
     decorator: { legacy: true },
   },
   test: {
-    include: ['src/**/*.spec.ts', 'markdown/**/*.spec.ts', 'docs/**/*.spec.ts'],
-    environment: 'node',
     css: {
       include: [
         /tokens\.css/,
@@ -18,6 +19,16 @@ export default defineConfig({
         /\/landing\/landing[a-z.-]*\.css/,
       ],
     },
+    projects: [
+      {
+        extends: true,
+        test: { name: 'unit', environment: 'node', include: specs, exclude: domSpecs },
+      },
+      {
+        extends: true,
+        test: { name: 'dom', environment: 'jsdom', include: domSpecs },
+      },
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['lcov'],
