@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.8.2] - 2026-12-30
+
+### Bug Fixes
+
+- fix(ui-ng): show the shell topbar border only once the content is scrolled (#1111)
+
 ## [2.8.1] - 2026-12-30
 
 ### Bug Fixes
