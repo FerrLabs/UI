@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.8.1] - 2026-12-30
+
+### Bug Fixes
+
+- fix(ui-ng): let the page scroll a narrow list detail (#1109)
+
 ## [2.8.0] - 2026-12-30
 
 ### Features
