@@ -119,7 +119,7 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
         </flr-sidebar>
 
         <div class="flr-shell__body" [attr.inert]="navOpen() ? '' : null">
-          <header class="flr-shell__topbar">
+          <header class="flr-shell__topbar" [class.flr-shell__topbar--scrolled]="scrolled()">
             <button
               #navToggle
               type="button"
@@ -189,7 +189,9 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
             <div class="flr-shell__slot"><ng-content select="[shell-actions]" /></div>
             <div class="flr-shell__slot"><ng-content select="[shell-topbar-right]" /></div>
           </header>
-          <main class="flr-shell__main" tabindex="0"><ng-content /></main>
+          <main class="flr-shell__main" tabindex="0" (scroll)="onMainScroll($event)">
+            <ng-content />
+          </main>
         </div>
       </div>
     </div>
@@ -274,11 +276,20 @@ const NARROW_VIEWPORT = '(max-width: 880px)';
       align-items: center;
       padding: 0 28px;
       gap: 16px;
-      border-bottom: 1px solid var(--color-rule, rgba(30, 41, 59, 0.14));
+      border-bottom: 1px solid transparent;
       background: var(--color-app-bg, #f8fafc);
       position: sticky;
       top: 0;
       z-index: 5;
+      transition: border-color 150ms ease-out;
+    }
+    .flr-shell__topbar--scrolled {
+      border-bottom-color: var(--color-rule, rgba(30, 41, 59, 0.14));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flr-shell__topbar {
+        transition: none;
+      }
     }
     .flr-shell__rail-toggle {
       margin-left: -8px;
@@ -446,6 +457,7 @@ export class ShellComponent implements ShellContext {
   private readonly narrow = computed(() => this.viewport()?.matches ?? false);
   readonly railCollapsed = computed(() => this.collapsed() && !this.narrow());
   protected readonly navOpen = signal(false);
+  protected readonly scrolled = signal(false);
   private readonly navToggle = viewChild.required<ElementRef<HTMLButtonElement>>('navToggle');
   protected readonly sidebar = viewChild.required(SidebarComponent);
   private readonly overlayContainer = inject(OverlayContainer);
@@ -497,6 +509,10 @@ export class ShellComponent implements ShellContext {
     if (!isPlainLeftClick(event)) return;
     event.preventDefault();
     this.navigate.emit(href);
+  }
+
+  protected onMainScroll(event: Event): void {
+    this.scrolled.set((event.target as HTMLElement).scrollTop > 0);
   }
 
   protected readonly isIcon = isTrustedIconMarkup;
