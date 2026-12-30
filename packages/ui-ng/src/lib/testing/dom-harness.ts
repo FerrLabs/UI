@@ -40,8 +40,8 @@ export async function renderBrowserFixture<T>(
 }
 
 export function fire(target: Element, type: string, properties: object = {}): Event {
-  const event = target.ownerDocument.createEvent('Event');
-  event.initEvent(type, true, true);
+  const view = target.ownerDocument.defaultView as typeof globalThis;
+  const event = new view.Event(type, { bubbles: true, cancelable: true });
   target.dispatchEvent(Object.assign(event, properties));
   return event;
 }
