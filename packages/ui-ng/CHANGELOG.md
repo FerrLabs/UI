@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.8.3] - 2026-12-30
+
+### Bug Fixes
+
+- fix(ui-ng): drop the redundant list role from the landing lists (#1113)
+
 ## [2.8.2] - 2026-12-30
 
 ### Bug Fixes
