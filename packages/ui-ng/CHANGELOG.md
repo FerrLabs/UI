@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.7.1] - 2026-12-30
+
+### Bug Fixes
+
+- fix(ui-ng): rebuild combobox popup on Sonar-accepted structure (#1078)
+
 ## [2.7.0] - 2026-12-30
 
 ### Features
