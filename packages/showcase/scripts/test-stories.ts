@@ -136,7 +136,7 @@ async function openPreview(browser: Browser): Promise<Preview> {
   return { page, cdp: await page.context().newCDPSession(page) };
 }
 
-async function readParameters(page: Page, storyId: string): Promise<StoryParameters> {
+function readParameters(page: Page, storyId: string): Promise<StoryParameters> {
   return page.evaluate(async (id) => {
     const store = (window as unknown as PreviewWindow).__STORYBOOK_PREVIEW__?.storyStoreValue;
     if (!store) throw new Error('Storybook preview is not ready');
@@ -227,19 +227,23 @@ async function main(): Promise<void> {
   const total = queue.length;
   const failures: string[] = [];
   const browser = await chromium.launch();
-  const worker = async (): Promise<void> => {
-    let preview = await openPreview(browser);
-    for (let storyId = queue.shift(); storyId; storyId = queue.shift()) {
-      const failure = await testStory(preview, storyId).catch(async (error: unknown) => {
-        await preview.page.close();
-        preview = await openPreview(browser);
-        return `  ${error instanceof Error ? error.message : String(error)}`;
-      });
-      if (failure) {
-        failures.push(`FAIL ${storyId}\n${failure}`);
-        console.error(`FAIL ${storyId}`);
-      }
+  const drain = async (preview: Preview): Promise<Preview> => {
+    const storyId = queue.shift();
+    if (!storyId) return preview;
+    let next = preview;
+    const failure = await testStory(preview, storyId).catch(async (error: unknown) => {
+      await preview.page.close();
+      next = await openPreview(browser);
+      return `  ${error instanceof Error ? error.message : String(error)}`;
+    });
+    if (failure) {
+      failures.push(`FAIL ${storyId}\n${failure}`);
+      console.error(`FAIL ${storyId}`);
     }
+    return drain(next);
+  };
+  const worker = async (): Promise<void> => {
+    const preview = await drain(await openPreview(browser));
     await preview.page.close();
   };
   try {
