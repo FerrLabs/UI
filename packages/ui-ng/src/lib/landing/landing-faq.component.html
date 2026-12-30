@@ -12,7 +12,9 @@
             <span>{{ item.question }}</span>
             <span class="flr-landing-faq__icon" aria-hidden="true" [flrIconMarkup]="chevron"></span>
           </summary>
-          <p class="flr-landing__item-body flr-landing-faq__answer">{{ item.answer }}</p>
+          <div class="flr-landing-faq__reveal">
+            <p class="flr-landing__item-body flr-landing-faq__answer">{{ item.answer }}</p>
+          </div>
         </details>
       }
     </div>
