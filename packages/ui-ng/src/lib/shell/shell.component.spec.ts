@@ -24,6 +24,12 @@ class Probe extends ShellComponent {
   crumbClick(event: Partial<MouseEvent>, href: string): void {
     this.onCrumbClick(event as MouseEvent, href);
   }
+  get isScrolled(): boolean {
+    return this.scrolled();
+  }
+  mainScroll(scrollTop: number): void {
+    this.onMainScroll({ target: { scrollTop } } as unknown as Event);
+  }
   icon(markup: string): boolean {
     return this.isIcon(markup);
   }
@@ -177,6 +183,30 @@ describe('ShellComponent', () => {
       shell.isNavOpen = false;
       harness.flush();
       expect(scrollBlock.disable).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('topbar border', () => {
+    it('is not marked scrolled while the content is at the top', () => {
+      const { shell } = setup();
+      expect(shell.isScrolled).toBe(false);
+      shell.mainScroll(0);
+      expect(shell.isScrolled).toBe(false);
+    });
+
+    it('is marked scrolled once the content leaves the top', () => {
+      const { shell } = setup();
+      shell.mainScroll(1);
+      expect(shell.isScrolled).toBe(true);
+      shell.mainScroll(480);
+      expect(shell.isScrolled).toBe(true);
+    });
+
+    it('clears the scrolled mark when the content returns to the top', () => {
+      const { shell } = setup();
+      shell.mainScroll(480);
+      shell.mainScroll(0);
+      expect(shell.isScrolled).toBe(false);
     });
   });
 
