@@ -48,6 +48,15 @@ const SECRETS: readonly Secret[] = [
     versions: 3,
     note: 'Signs session cookies.',
   },
+  ...['REDIS_URL', 'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'OAUTH_CLIENT_SECRET', 'CRON_TOKEN'].map(
+    (name) => ({ name, updated: '6 months ago', versions: 1, note: 'Rotated twice a year.' }),
+  ),
+  ...['METRICS_TOKEN', 'SEARCH_API_KEY', 'PUSH_CERTIFICATE'].map((name) => ({
+    name,
+    updated: '8 months ago',
+    versions: 2,
+    note: 'Owned by the platform team.',
+  })),
 ];
 
 @Component({
@@ -66,8 +75,19 @@ const SECRETS: readonly Secret[] = [
       height: 420px;
       border: 1px solid var(--color-rule);
       border-radius: 8px;
-      overflow: hidden;
+      overflow: auto;
       color: var(--color-ink);
+    }
+    .group {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--color-rule);
+      background: var(--color-paper-2);
+      font-size: 12px;
+      color: var(--color-ink-2);
     }
     ul {
       margin: 0;
@@ -141,6 +161,7 @@ const SECRETS: readonly Secret[] = [
       [open]="selected() !== null"
       (closed)="selectedName.set(null)"
     >
+      <p class="group">Production</p>
       <ul aria-label="Secrets">
         @for (secret of secrets; track secret.name) {
           <li>
@@ -276,6 +297,22 @@ export const Phone: Story = {
     await expect(canvas.queryByRole('button', { name: /SENTRY_DSN/ })).toBeNull();
     await userEvent.click(back);
     await waitFor(() => expect(canvas.getByRole('button', { name: /SENTRY_DSN/ })).toBeVisible());
+  },
+};
+
+export const PhonePageScroll: Story = {
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  tags: ['test'],
+  play: async ({ canvasElement }) => {
+    const page = canvasElement.querySelector<HTMLElement>('story-list-detail')!;
+    const group = within(canvasElement).getByText('Production');
+    await waitFor(() => expect(page.scrollHeight).toBeGreaterThan(page.clientHeight + 200));
+    page.scrollTop = 200;
+    await waitFor(() =>
+      expect(Math.round(group.getBoundingClientRect().top)).toBe(
+        Math.round(page.getBoundingClientRect().top + page.clientTop),
+      ),
+    );
   },
 };
 

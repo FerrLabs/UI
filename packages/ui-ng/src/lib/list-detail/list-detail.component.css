@@ -10,6 +10,23 @@
   height: 100%;
 }
 
+:host(.flr-list-detail--narrow) {
+  --flr-pane-overflow: visible;
+  height: auto;
+}
+
+:host(.flr-list-detail--narrow) .flr-list-detail__splitter {
+  height: auto;
+}
+
+:host(.flr-list-detail--narrow) .flr-list-detail__clip {
+  overflow: clip visible;
+}
+
+:host(.flr-list-detail--narrow) .flr-list-detail__body {
+  overflow: visible;
+}
+
 .flr-list-detail__list--hidden {
   display: none;
 }
