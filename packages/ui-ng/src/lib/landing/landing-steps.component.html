@@ -1,0 +1,22 @@
+<section class="flr-landing__section flr-landing-steps" [attr.aria-labelledby]="titleId">
+  <div class="flr-landing__container">
+    <h2 [id]="titleId" class="flr-landing__title">{{ steps().title }}</h2>
+    <div class="flr-landing-steps__grid">
+      <ol class="flr-landing-steps__list" role="list">
+        @for (step of steps().items; track $index) {
+          <li class="flr-landing-steps__step">
+            <div class="flr-landing-steps__copy">
+              <h3 class="flr-landing__item-title">{{ step.title }}</h3>
+              <p class="flr-landing__item-body">{{ step.body }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+      @if (steps().visual; as visual) {
+        <flr-landing-visual [visual]="visual" [sizes]="visualSizes" />
+      } @else {
+        <div class="flr-landing-steps__slot"><ng-content /></div>
+      }
+    </div>
+  </div>
+</section>

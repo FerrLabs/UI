@@ -65,6 +65,246 @@ are inputs, for translation:
 A standalone `flr-sidebar` gets the same drawer through `[(drawerOpen)]`; the
 trigger and the `inert` handling are then yours.
 
+## Site chrome
+
+`flr-site-shell` renders the marketing site header, `<main>`, the footer and the language
+suggestion banner from one `provideSiteChrome` config. `flr-site-navbar` is the header alone, for a
+site that keeps its own shell.
+
+```ts
+provideSiteChrome(() => ({
+  origin: 'https://example.com',
+  logoSvg: LOGO_SVG,
+  wordmark: 'example',
+  locales: ['en', 'fr'],
+  navLinks: [
+    { label: $localize`:@@nav.pricing:Pricing`, href: '/pricing' },
+    { label: 'GitHub', href: 'https://github.com/example', external: true },
+  ],
+  cta: { label: $localize`:@@nav.cta:Get started`, href: '/#cta' },
+  footer: FOOTER,
+  labels: {
+    menu: $localize`:@@nav.menu:Menu`,
+    close: $localize`:@@nav.close:Close`,
+    openMenu: $localize`:@@nav.openMenu:Open menu`,
+  },
+}));
+```
+
+The active locale comes from `LOCALE_ID`. Internal links and the CTA get the locale prefix and a
+trailing slash. A link to `github.com` renders as the GitHub mark, with its label as the accessible
+name.
+
+**Logo.** The logo is 28px high. Its width follows the `viewBox`, so a 48x28 mark stays 48x28. An
+SVG without a `viewBox` is drawn 28x28.
+
+**Menu on narrow viewports.** At `max-width: 880px` the links move into a modal `<dialog>`: focus
+is trapped, Escape closes it, focus returns to the menu button and page scroll is locked while it
+is open. It holds the links, the languages and the CTA. It closes by itself when the viewport
+grows back to the desktop layout.
+
+**Language choice.** Choosing a language, in the picker, in the menu or in the suggestion banner,
+writes the locale code to `localStorage` under `lang-pref`. A site that redirects by browser
+language must read that key first, so a visitor who picked a language is not redirected again. A
+storage that refuses the write is ignored. Each language link also carries `data-lang`.
+
+**Pages that are not translated everywhere.** `localeAlternates` tells the shell, or the navbar,
+what a page has in each locale. A string replaces the computed address, for a translation that
+lives under another slug. `null` says the page does not exist in that locale: the language is
+listed as not available instead of linking to a 404, its `hreflang` alternate is removed and the
+banner does not suggest it. Locales left out keep the default.
+
+```html
+<flr-site-shell
+  [title]="post.title"
+  [localeAlternates]="{ fr: post.frenchSlug ? '/fr/journal/' + post.frenchSlug + '/' : null }"
+>
+  ...
+</flr-site-shell>
+```
+
+**Skip link.** The shell starts with a "Skip to content" link, translated for the active locale,
+that moves focus to `<main id="main">`.
+
+**Built-in strings.** The language label, the skip link and the "not available" note come from
+`LOCALE_CATALOG`, in the active locale. `labels.language`, `labels.skipToContent` and
+`labels.localeUnavailable` replace them.
+
+## Landing page
+
+`flr-landing` renders a product home page from one content object, between the site header and
+footer. The sections come in a fixed order: hero, proof strip, features, steps, plans, FAQ, closing
+band. `steps`, `plans` and `faq` are left out when they are `null`.
+
+```ts
+import { LandingComponent, type LandingContent } from '@ferrlabs/ui-ng';
+
+const content: LandingContent = {
+  hero: {
+    title: 'Berth planning that follows the tide table.',
+    lead: 'Plan arrivals on one board and share it with the harbour office.',
+    primary: { label: 'Create a harbour', href: 'https://app.example.com/signup' },
+    secondary: { label: 'See how it works', href: '#features' },
+    visual: {
+      kind: 'shot',
+      name: 'board',
+      alt: 'The berth board with the arrivals of the day.',
+      wide: { width: 1440, height: 800 },
+      narrow: { width: 390, height: 780 },
+    },
+  },
+  proof: { label: 'Quaylog in four facts', facts: [{ value: '42 harbours', label: '...' }] },
+  features: {
+    title: 'What Quaylog does',
+    items: [
+      {
+        title: 'Arrivals from the command line',
+        body: 'The CLI books a berth from a script.',
+        link: { label: 'Read the CLI guide', href: 'https://docs.example.com/cli' },
+        visual: { kind: 'code', label: 'Terminal', lines: ['quaylog berth list', '', 'B4 free'] },
+      },
+    ],
+  },
+  steps: null,
+  plans: null,
+  faq: null,
+  closing: {
+    title: 'Plan your first week today.',
+    lead: 'Create a harbour and add your berths.',
+    action: { label: 'Create a harbour', href: 'https://app.example.com/signup' },
+  },
+};
+```
+
+```html
+<flr-site-shell [title]="title" [description]="description">
+  <flr-landing [content]="content" />
+</flr-site-shell>
+```
+
+Every visible string comes from the content object, so a translated site builds one object per
+locale. The page has one `h1`, the hero title. The other sections are named by their own title.
+A long action label wraps inside its button, centred, and the button grows with it.
+
+**Visuals.** A visual is a screenshot or a block of text lines.
+
+- `kind: 'shot'` loads `/screenshots/<name>-<layout>-<theme>-<pixel width>.webp`. A site served
+  under a sub-path, or one that keeps the files on another host, provides the folder:
+  `{ provide: LANDING_SCREENSHOTS_PATH, useValue: 'https://cdn.example.com/shots' }`. For a shot named
+  `board` that is 1440 wide and 390 narrow, the site serves six files: `board-wide-light-1440.webp`,
+  `board-wide-light-2880.webp`, `board-narrow-light-780.webp` and the same three with `dark`. The
+  narrow layout is used up to 640px. `width` and `height` are the CSS size of each layout and
+  reserve the space before the image arrives. The dark files show under `html[data-theme='dark']`.
+  The hero shot loads eagerly with a high fetch priority in both themes, so the displayed one is not
+  delayed. The other shots load lazily, and their files for the hidden theme are not fetched.
+- `kind: 'code'` shows `lines` in the mono font under `label`. Blank lines and indentation are
+  kept, and a long line scrolls inside the block. While it overflows, the block is a tab stop and a
+  region named by its label, so the keyboard can scroll it.
+
+Use real screenshots of the running product, never a mock-up.
+
+**Anchors.** The features section has `id="features"` unless `features.anchor` names another id.
+The FAQ gets an id only from `faq.anchor`. The closing band has `id="cta"` unless `closing.anchor`
+names another id. The ids of the section titles are generated, so they never meet an id of the site.
+
+**Slots.** Four attributes place your own content in a section. Content without one of them is not
+rendered.
+
+| Attribute         | Where it goes                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `landing-hero`    | Under the hero actions, after the hero visual. Set `hero.visual` to `null` to show it alone                 |
+| `landing-proof`   | Under the facts of the proof strip                                                                          |
+| `landing-steps`   | Beside the steps when `steps.visual` is `null`. Not rendered while the steps have a visual                  |
+| `landing-closing` | In the closing band, beside the title and under the action. Set `closing.action` to `null` to show it alone |
+
+```html
+<flr-landing [content]="content">
+  <app-tool-picker landing-hero />
+  <app-contact-form landing-closing class="contact" />
+</flr-landing>
+```
+
+The closing band is the inverse of the page: its background is `--color-ink` and its text
+`--color-paper`. Content projected there should bring its own surface, for example
+`background: var(--color-paper); color: var(--color-ink)`.
+
+The projected content sits beside the title when the band can give it at least 400px next to a
+360px title column, which is a viewport of about 990px or more, and the two share the width almost
+evenly. Narrower than that it goes under the title at full width, so a form never gets a cramped
+column. This follows the room in the band, not a per-site setting. With only the action, the button
+sits to the right of the title from 900px and under it below, at full width under 480px like the
+hero actions. Projected content fills its column:
+give it a `max-width` to keep it narrower.
+
+**Accent.** The landing takes its accent from `--color-accent` and needs no setting. To tune it,
+declare `--flr-landing-accent` on `flr-landing` or an ancestor:
+
+| Custom property           | Applies to                                                         | Default                       |
+| ------------------------- | ------------------------------------------------------------------ | ----------------------------- |
+| `--flr-landing-accent`    | Primary actions, step numbers, link underlines and the focus rings | `--color-accent`              |
+| `--flr-landing-on-accent` | Label of the primary actions, on the page and on the closing band  | Black or white, from the fill |
+
+```css
+flr-landing {
+  --flr-landing-accent: color-mix(in srgb, var(--color-accent) 86%, var(--color-ferrlabs-slate));
+}
+```
+
+The landing adjusts the lightness of that colour where it would not be legible, and leaves it alone
+everywhere else:
+
+- The label of a primary action is computed from the fill it sits on: white when white reaches
+  4.5:1, black when it does not. The landing does not take it from `--color-on-accent`: a site
+  declares that one for its own accent, and the fill of the landing can be another colour (a tuned
+  accent, a fill lightened for a dark surface). With no landing accent the result is the same as
+  `--color-on-accent` whenever the site picked the colour that reaches 4.5:1.
+- Step numbers, link underlines and focus rings are darkened on a light page and lightened on a
+  dark one until they reach 3:1.
+- A fill that is too dark for a dark surface is lightened. This covers the dark theme and the
+  closing band of the light theme, where a slate accent would otherwise disappear.
+- On the closing band the fill is lightened or darkened further, as far as needed for the button to
+  reach 3:1 against the band, in both themes. The button of the band can therefore differ slightly
+  from the one of the hero.
+
+A browser without relative colour syntax (Safari before 18, Firefox before 128) skips these
+adjustments: fills and marks are the accent as set, and the label is `--flr-landing-on-accent`, then
+`--color-on-accent`, then white.
+
+`--flr-landing-on-accent` forces the label instead. It applies to every fill of the landing, in both
+themes, and its contrast is then yours to check.
+
+**Colours for projected content.** `flr-landing` computes the adjusted colours once and projected
+content inherits them. Read them instead of deriving your own from the accent, so a link or a focus
+ring in a slot matches the ones of the landing. They are outputs: set `--flr-landing-accent` only.
+
+| Custom property              | Value                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `--flr-landing-mark`         | Link underlines, focus rings and step numbers, at least 3:1 on the page |
+| `--flr-landing-fill`         | Background of a primary action on the page                              |
+| `--flr-landing-on-fill`      | Text on `--flr-landing-fill`: at least 4.5:1, or the forced label       |
+| `--flr-landing-band-fill`    | Background of a primary action placed directly on the closing band      |
+| `--flr-landing-band-on-fill` | Text on `--flr-landing-band-fill`: at least 4.5:1, or the forced label  |
+
+```css
+.install__link {
+  text-decoration-color: var(--flr-landing-mark);
+}
+.install__link:focus-visible {
+  outline: 2px solid var(--flr-landing-mark);
+  outline-offset: 3px;
+}
+```
+
+An `flr-button` in projected content takes `accent="var(--flr-landing-fill)"`, with
+`--color-on-accent: var(--flr-landing-on-fill)` declared on an element around it.
+
+**Shape and weight.** Cards use `--radius-card` up to 12px and frames `--radius-modal` up to 16px,
+so the Precision preset keeps its square corners. Titles use `--font-display-weight`.
+
+**Tokens.** The landing needs no Tailwind setup in the site. Tailwind leaves a theme token out of a
+site's stylesheet when the site does not use it, and it does not read this package. Every token the
+landing reads that can be left out this way carries the light value of the foundation as a fallback.
+
 ## Sidebar switchers
 
 `flr-app-switcher` and `flr-project-switcher` open a panel from the sidebar. The panels
@@ -80,6 +320,11 @@ render in a CDK overlay attached to the body, so they sit above any page content
 - Both panels stay inside the viewport (8px margin): the list of apps or items scrolls and
   the footer (`switcher-footer` link, `viewAllLabel`, `createLabel`) stays visible, on short
   screens and at 200% zoom.
+- App switcher rows are one line: the mark and the name. The plan in `meta` shows only in the
+  customize dialog. For a state the user must notice, such as a past due payment, set
+  `statusLabel` (and `status: 'warning'`): it shows on the right of the row and is read with
+  the app name. Keep it short, two or three words: it is cut before the name is.
+- Rows are 32px high, and 44px on a coarse pointer.
 - `title` names the panel and the search field for assistive technology. It is not displayed.
 - `emptyState` shows when there are no items, `noResultsState` when the search matches
   nothing. Search looks in `label`, `meta` and `searchTerms`.
@@ -184,10 +429,11 @@ window resizes; min and max still apply. A px `defaultSize` stays in px until th
 
 Interaction: drag with mouse, touch or pen; arrow keys resize (Shift for bigger steps), Home and End
 jump to min and max, Enter collapses or expands a collapsible neighbour, double-click resets sizes
-and expands collapsed panes. The handle is a focusable `role="separator"` with `aria-valuenow`,
-`aria-valuemin`, `aria-valuemax` (percent of the container) and `aria-controls` pointing at the pane
-before it, with a 24px hit area. `aria-orientation` is the separator's own: a horizontal splitter has
-vertical separators. The new size is announced through the CDK `LiveAnnouncer` (polite). Right-to-left
+and expands collapsed panes. The handle is a native `<input type="range">` (role `slider`) whose
+value, `min` and `max` are the pane size and its bounds in percent of the container, with
+`aria-controls` pointing at the pane before it and a 24px hit area. Assistive technology can set the
+value directly. `aria-orientation` is the axis the handle moves along, the same as `orientation`.
+The new size is announced through the CDK `LiveAnnouncer` (polite). Right-to-left
 direction is read from CSS `direction`. Stored sizes are restored once per `storageKey`, so adding
 or removing a pane later keeps the live layout. A drag is cancelled if its handle goes away
 (for example when the splitter crosses `stackBelow`).
@@ -203,7 +449,7 @@ first and last option. Idle neighbours are separated by a short `--color-rule` h
 
 The selected option is filled with `--color-accent`, so each app gets its own accent with no
 override: an accent thumb with an accent border, and a label that turns black or white depending on
-the accent's lightness (the rule `.btn-primary` uses), which keeps it above 4.5:1 on every product
+the accent's lightness, which keeps it above 4.5:1 on every product
 accent. When the accent is too close to the track to be seen (the slate accent on a dark theme, a
 near-white accent on a light one), the thumb border shifts towards `--color-ink`. A theme that
 remaps `--color-accent`, `--color-app-bg-2`, `--color-ink`, `--color-ink-3` or `--color-rule` on the

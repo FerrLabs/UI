@@ -32,8 +32,8 @@ class PaneProbe extends SplitterPaneComponent {
   get handleVisible() {
     return this.showHandle();
   }
-  get handleAxis() {
-    return this.handleOrientation();
+  get sliderValue() {
+    return this.rangeValue();
   }
   get handleName() {
     return this.handleAriaLabel();
@@ -71,6 +71,7 @@ function rig(): HostRig {
     moveDrag: () => {},
     endDrag: () => {},
     handleKeydown: () => {},
+    resizeTo: () => {},
     reset: () => {},
   };
   return { host, panes, orientation, stacked };
@@ -125,12 +126,14 @@ describe('SplitterPaneComponent', () => {
     expect(first.handleVisible).toBe(false);
   });
 
-  it('orients the handle across the splitter axis', () => {
+  it.each([
+    [12, 20],
+    [40, 40],
+    [95, 80],
+  ])('keeps the slider value inside its bounds when the size is %i%%', (valueNow, expected) => {
     const h = rig();
-    const p = pane(h);
-    expect(p.handleAxis).toBe('vertical');
-    h.orientation.set('vertical');
-    expect(p.handleAxis).toBe('horizontal');
+    h.host.handleState = () => ({ valueNow, valueMin: 20, valueMax: 80 });
+    expect(pane(h).sliderValue).toBe(expected);
   });
 
   it('names the handle from the pane label, with an override', () => {

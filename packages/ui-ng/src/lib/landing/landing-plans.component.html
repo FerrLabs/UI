@@ -1,0 +1,25 @@
+<section class="flr-landing__section flr-landing-plans" [attr.aria-labelledby]="titleId">
+  <div class="flr-landing__container">
+    <div class="flr-landing-plans__head">
+      <h2 [id]="titleId" class="flr-landing__title">{{ plans().title }}</h2>
+      <a class="flr-landing__link" [href]="plans().link.href">
+        {{ plans().link.label }}
+        <span class="flr-landing__link-icon" aria-hidden="true" [flrIconMarkup]="arrow"></span>
+      </a>
+    </div>
+    <ul class="flr-landing-plans__list" role="list">
+      @for (plan of plans().items; track $index) {
+        <li class="flr-landing-plans__plan">
+          <flr-card variant="outlined" padding="lg">
+            <h3 class="flr-landing__item-title">{{ plan.name }}</h3>
+            <p class="flr-landing-plans__price">
+              <span class="flr-landing-plans__amount">{{ plan.price }}</span>
+              <span class="flr-landing-plans__unit">{{ plan.unit }}</span>
+            </p>
+            <p class="flr-landing__item-body">{{ plan.tagline }}</p>
+          </flr-card>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

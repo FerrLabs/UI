@@ -9,6 +9,11 @@ import { SiteShellComponent } from './site-shell.component';
 
 class FakeLink {
   readonly attrs: Record<string, string> = {};
+  head: FakeHead | null = null;
+
+  remove(): void {
+    this.head?.links.splice(this.head.links.indexOf(this), 1);
+  }
 
   setAttribute(name: string, value: string): void {
     this.attrs[name] = value;
@@ -30,6 +35,7 @@ class FakeHead {
   }
 
   appendChild(link: FakeLink): void {
+    link.head = this;
     this.links.push(link);
   }
 }
@@ -40,6 +46,15 @@ class Probe extends SiteShellComponent {
   }
   get currentPath(): string {
     return this.path();
+  }
+  get skip(): string {
+    return this.skipHref();
+  }
+  get skipText(): string {
+    return this.skipLabel;
+  }
+  skipToMain(main: Partial<HTMLElement>, event: Partial<Event>): void {
+    this.skipTo(main as HTMLElement, event as Event);
   }
 }
 
@@ -132,6 +147,26 @@ describe('SiteShellComponent', () => {
       expect(link('canonical')?.attrs['href']).toBe('https://site.test/');
     });
 
+    it('agrees with the alternates when the origin ends with a slash', () => {
+      const { harness, link, tags } = setup({
+        config: chromeConfig({ origin: 'https://site.test/' }),
+        path: '/pricing',
+      });
+      harness.flush();
+      expect(link('canonical')?.attrs['href']).toBe('https://site.test/pricing/');
+      expect(link('alternate', 'en')?.attrs['href']).toBe('https://site.test/pricing/');
+      expect(tags()).toContainEqual({ property: 'og:url', content: 'https://site.test/pricing/' });
+    });
+
+    it('agrees with the alternates when the origin has a path', () => {
+      const { harness, link } = setup({
+        config: chromeConfig({ origin: 'https://site.test/base' }),
+        path: '/pricing',
+      });
+      harness.flush();
+      expect(link('canonical')?.attrs['href']).toBe(link('alternate', 'en')?.attrs['href']);
+    });
+
     it('prefers an explicit canonical input', () => {
       const { shell, harness, link, tags } = setup();
       setInput(shell.canonical, 'https://other.test/x');
@@ -171,6 +206,79 @@ describe('SiteShellComponent', () => {
       location.navigate('/b');
       harness.flush();
       expect(head.links.filter((l) => l.attrs['rel'] === 'alternate')).toHaveLength(3);
+    });
+  });
+
+  describe('page translations', () => {
+    it('uses the address the page gives for a translation', () => {
+      const { shell, harness, link } = setup({ path: '/journal/hello' });
+      setInput(shell.localeAlternates, { fr: '/fr/journal/bonjour/' });
+      harness.flush();
+      expect(link('alternate', 'en')?.attrs['href']).toBe('https://site.test/journal/hello/');
+      expect(link('alternate', 'fr')?.attrs['href']).toBe('https://site.test/fr/journal/bonjour/');
+      expect(link('alternate', 'x-default')?.attrs['href']).toBe(
+        'https://site.test/journal/hello/',
+      );
+    });
+
+    it('removes the alternate of a locale the page is not translated in', () => {
+      const { shell, harness, link } = setup({ path: '/journal/hello' });
+      harness.flush();
+      expect(link('alternate', 'fr')).toBeDefined();
+      setInput(shell.localeAlternates, { fr: null });
+      harness.flush();
+      expect(link('alternate', 'fr')).toBeUndefined();
+      expect(link('alternate', 'en')?.attrs['href']).toBe('https://site.test/journal/hello/');
+    });
+
+    it('points x-default at the first translated locale when the default is missing', () => {
+      const { shell, harness, link } = setup({ path: '/fr/journal/bonjour', localeId: 'fr' });
+      setInput(shell.localeAlternates, { en: null });
+      harness.flush();
+      expect(link('alternate', 'en')).toBeUndefined();
+      expect(link('alternate', 'x-default')?.attrs['href']).toBe(
+        'https://site.test/fr/journal/bonjour/',
+      );
+    });
+
+    it('keeps x-default on the unprefixed path for a site without the default locale', () => {
+      const { harness, link } = setup({
+        config: chromeConfig({ locales: ['fr', 'de'] }),
+        path: '/fr/pricing',
+        localeId: 'fr',
+      });
+      harness.flush();
+      expect(link('alternate', 'x-default')?.attrs['href']).toBe('https://site.test/pricing/');
+    });
+  });
+
+  describe('skip link', () => {
+    it('targets the main landmark of the current page', () => {
+      const { shell, location } = setup({ path: '/fr/pricing?ref=a', localeId: 'fr' });
+      expect(shell.skip).toBe('/fr/pricing/#main');
+      location.navigate('/fr');
+      expect(shell.skip).toBe('/fr/#main');
+    });
+
+    it('is labelled in the language of the page', () => {
+      expect(setup({ localeId: 'fr' }).shell.skipText).toBe('Aller au contenu');
+      expect(setup().shell.skipText).toBe('Skip to content');
+    });
+
+    it('prefers the configured label', () => {
+      const config = chromeConfig({
+        labels: { menu: 'm', close: 'c', openMenu: 'o', skipToContent: 'Jump to content' },
+      });
+      expect(setup({ config }).shell.skipText).toBe('Jump to content');
+    });
+
+    it('moves focus to the main landmark without navigating', () => {
+      const main = { focus: vi.fn(), scrollIntoView: vi.fn() };
+      const event = { preventDefault: vi.fn() };
+      setup().shell.skipToMain(main, event);
+      expect(event.preventDefault).toHaveBeenCalledOnce();
+      expect(main.focus).toHaveBeenCalledOnce();
+      expect(main.scrollIntoView).toHaveBeenCalledOnce();
     });
   });
 

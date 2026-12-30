@@ -4,6 +4,18 @@ All notable changes to `foundation` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [5.20.1] - 2026-12-30
+
+### Bug Fixes
+
+- fix(deps): update fontsource monorepo to v6 (#1098)
+
+## [5.20.0] - 2026-12-26
+
+### Features
+
+- feat(ui-ng): icon-only GitHub link and language trigger, white text on accent buttons (#1069)
+
 ## [5.19.0] - 2026-12-16
 
 ### Features

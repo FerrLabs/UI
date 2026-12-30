@@ -1,0 +1,41 @@
+@let item = visual();
+@if (item.kind === 'shot') {
+  <div class="flr-landing-visual__frame">
+    @for (theme of themes; track theme) {
+      <picture
+        class="flr-landing-visual__themed"
+        [class.flr-landing-visual__themed--dark]="theme === 'dark'"
+      >
+        <source
+          [attr.media]="narrowMedia"
+          [attr.srcset]="narrowSrcset(item, theme)"
+          [attr.width]="item.narrow.width"
+          [attr.height]="item.narrow.height"
+        />
+        <img
+          class="flr-landing-visual__shot"
+          [src]="wideSrc(item, theme)"
+          [attr.srcset]="wideSrcset(item, theme)"
+          [attr.sizes]="sizes()"
+          [attr.width]="item.wide.width"
+          [attr.height]="item.wide.height"
+          [alt]="item.alt"
+          [attr.loading]="loading()"
+          [attr.fetchpriority]="priority() ? 'high' : null"
+          decoding="async"
+        />
+      </picture>
+    }
+  </div>
+} @else {
+  <figure class="flr-landing-visual__code">
+    <figcaption [id]="labelId" class="flr-landing-visual__label">{{ item.label }}</figcaption>
+    <pre
+      #output
+      class="flr-landing-visual__pre"
+      [attr.role]="scrollable() ? 'region' : null"
+      [attr.aria-labelledby]="scrollable() ? labelId : null"
+      [attr.tabindex]="scrollable() ? 0 : null"
+    ><code>@for (line of item.lines; track $index) {<span class="flr-landing-visual__line">{{ line }}</span>}</code></pre>
+  </figure>
+}

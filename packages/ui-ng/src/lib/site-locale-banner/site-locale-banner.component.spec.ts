@@ -66,9 +66,22 @@ describe('SiteLocaleBannerComponent', () => {
     const { banner } = setup({ languages: ['ko', 'de-AT', 'fr'], path: '/pricing' });
     expect(banner.state).toEqual({
       code: 'de',
+      endonym: 'Deutsch',
       target: expect.objectContaining({ read: 'Auf Deutsch lesen' }),
       href: '/de/pricing/',
     });
+  });
+
+  it('stays hidden on a page that has no translation in the suggested language', () => {
+    const { banner } = setup({ languages: ['fr'] });
+    setInput(banner.localeAlternates, { fr: null });
+    expect(banner.state).toBeNull();
+  });
+
+  it('links to the address a page gives for its translation', () => {
+    const { banner } = setup({ languages: ['fr'], path: '/journal/hello' });
+    setInput(banner.localeAlternates, { fr: '/fr/journal/bonjour/' });
+    expect(banner.state?.href).toBe('/fr/journal/bonjour/');
   });
 
   it('builds the switch link from the current locale path', () => {

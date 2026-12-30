@@ -254,6 +254,14 @@ export class SplitterComponent implements SplitterHost {
     this.finish(index);
   }
 
+  resizeTo(index: number, percent: number): void {
+    const sizes = this.sizes();
+    if (sizes.length === 0) return;
+    const delta = (percent / 100) * this.total() - sizes[index];
+    this.commit(resizePair(sizes, index, delta, this.bounds()));
+    this.finish(index);
+  }
+
   reset(): void {
     this.panes().forEach((pane) => pane.collapsed.set(false));
     this.userRatios.set(null);

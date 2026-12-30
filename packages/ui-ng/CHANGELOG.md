@@ -4,6 +4,52 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.7.0] - 2026-12-30
+
+### Features
+
+- feat(ui-ng): animate the landing FAQ open and close (#1107)
+
+## [2.6.1] - 2026-12-30
+
+### Bug Fixes
+
+- fix(deps): update dependency @ferrlabs/ui-foundation to ^5.20.1 (#1106)
+
+## [2.6.0] - 2026-12-29
+
+### Features
+
+- feat(ui-ng): add flr-landing for the product homepages (#1100)
+
+## [2.5.0] - 2026-12-28
+
+### Features
+
+- feat(ui-ng): tighten the sidebar and the app switcher (#1082)
+
+### Bug Fixes
+
+- fix(ui-ng): rebuild splitter handle on a native range input (#1079)
+
+## [2.4.0] - 2026-12-26
+
+### Features
+
+- feat(ui-ng): site header parity with the product site headers (#1070)
+
+## [2.3.1] - 2026-12-26
+
+### Bug Fixes
+
+- fix(deps): update dependency @ferrlabs/ui-foundation to ^5.19.0 (#1054)
+
+## [2.3.0] - 2026-12-26
+
+### Features
+
+- feat(ui-ng): icon-only GitHub link and language trigger, white text on accent buttons (#1069)
+
 ## [2.2.0] - 2026-12-16
 
 ### Features

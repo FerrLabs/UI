@@ -253,8 +253,7 @@
 }
 .btn-primary {
   background: var(--accent);
-  color: #fff;
-  color: oklch(from var(--accent) clamp(0, (0.564 - l) * 1000, 1) 0 0);
+  color: var(--color-on-accent, #ffffff);
 }
 .btn-primary:hover {
   opacity: 0.92;
