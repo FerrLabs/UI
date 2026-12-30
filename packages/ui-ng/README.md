@@ -438,6 +438,86 @@ direction is read from CSS `direction`. Stored sizes are restored once per `stor
 or removing a pane later keeps the live layout. A drag is cancelled if its handle goes away
 (for example when the splitter crosses `stackBelow`).
 
+## List detail
+
+`flr-list-detail` is a list with a detail panel beside it, built on `flr-splitter`. The list takes the
+full width until an item is selected; the panel then slides in, can be expanded over the list and
+closed. The selection stays in the consumer: bind `open` to "something is selected" and clear the
+selection on `closed`, whether it lives in a signal or in the URL.
+
+```ts
+import {
+  ListDetailComponent,
+  ListDetailHeaderDirective,
+  ListDetailPanelDirective,
+  ListDetailPlaceholderDirective,
+} from '@ferrlabs/ui-ng';
+
+@Component({
+  imports: [
+    ListDetailComponent,
+    ListDetailHeaderDirective,
+    ListDetailPanelDirective,
+    ListDetailPlaceholderDirective,
+  ],
+  template: `
+    <flr-list-detail
+      storageKey="secrets"
+      listLabel="Secrets"
+      detailLabel="Secret"
+      [open]="selected() !== null"
+      (closed)="selected.set(null)"
+    >
+      @for (secret of secrets(); track secret.name) {
+        <button
+          type="button"
+          [attr.aria-current]="secret === selected() ? 'true' : null"
+          (click)="selected.set(secret)"
+        >
+          {{ secret.name }}
+        </button>
+      }
+      <ng-template flrListDetailHeader>{{ selected()?.name }}</ng-template>
+      <ng-template flrListDetailPanel>
+        <app-secret-detail [secret]="selected()!" />
+      </ng-template>
+      <ng-template flrListDetailPlaceholder>
+        <app-secrets-overview />
+      </ng-template>
+    </flr-list-detail>
+  `,
+})
+export class Demo {}
+```
+
+Slots: the default content is the list. `ng-template[flrListDetailPanel]` is the panel body, rendered
+only while `open`. `ng-template[flrListDetailHeader]` is optional text or links at the start of the
+panel header. `ng-template[flrListDetailPlaceholder]` is optional: without it nothing is shown
+beside the list while nothing is selected, with it the second pane stays and shows that content.
+Use it for content that is useful on its own (totals, an overview), not for a "select an item"
+hint. For a routed detail, put the `<router-outlet />` in the panel template, derive `open` from the
+URL and navigate back to the list on `closed`.
+
+Inputs: `open`, `[(expanded)]` (the panel covers the list; reset when the panel closes),
+`storageKey` (persists the list width, see the splitter), `stackBelow` (container width in px under
+which the detail replaces the list, default 720), `listSize` (default `'40%'`), `listMinSize`
+(default 280), `detailMinSize` (default 360), and the labels, English by default: `listLabel`,
+`detailLabel` (the panel region and the resize handle), `closeLabel`, `backLabel`, `expandLabel`,
+`restoreLabel`. Output: `closed`, a request to clear the selection, emitted by the close button, the
+back button and Escape. `narrow()` is a readable signal and the host carries
+`flr-list-detail--narrow` under `stackBelow`.
+
+Behaviour: the panel enters in 180ms and leaves in 140ms (opacity and transform, a plain fade under
+`prefers-reduced-motion`); moving from one item to another does not replay it, and the panel keeps
+its last content while it leaves. Escape restores an expanded panel, then closes it; it is ignored
+while typing in a field, when another handler already consumed it, and when focus is outside the
+component. On close, focus returns to the list row marked `aria-current` or `aria-selected`, or to
+the row last used. Under `stackBelow` the panel replaces the list, the header shows a back button
+instead of expand and close, and the placeholder is not shown.
+
+The component fills its parent like the splitter, so give the parent a definite size. To let the
+page scroll instead on small screens, set `height: auto` on `.flr-list-detail--narrow`.
+
 ## Segmented
 
 `flr-segmented` is a radio group drawn as a pill of options: `options` (`{ value, label, icon? }[]`),

@@ -21,6 +21,24 @@ export async function renderFixture<T>(
   return fixture;
 }
 
+export async function renderBrowserFixture<T>(
+  component: Type<T>,
+  templates: Readonly<Record<string, string>>,
+  animationsEnabled = false,
+): Promise<ComponentFixture<T>> {
+  await ɵresolveComponentResources((url) => Promise.resolve(templates[url] ?? ''));
+  TestBed.resetTestEnvironment();
+  TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+  TestBed.configureTestingModule({
+    providers: [provideZonelessChangeDetection()],
+    animationsEnabled,
+  });
+  const fixture = TestBed.createComponent(component);
+  document.body.append(fixture.nativeElement);
+  await fixture.whenStable();
+  return fixture;
+}
+
 export function fire(target: Element, type: string, properties: object = {}): Event {
   const event = target.ownerDocument.createEvent('Event');
   event.initEvent(type, true, true);
