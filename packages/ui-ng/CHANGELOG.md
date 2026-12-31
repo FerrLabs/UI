@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.8.4] - 2026-12-31
+
+### Bug Fixes
+
+- fix(ui-ng): animate the list detail expand and restore (#1120)
+
 ## [2.8.3] - 2026-12-30
 
 ### Bug Fixes
