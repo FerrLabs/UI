@@ -3,6 +3,6 @@ title = "FerrLabs UI"
 [extend]
 useDefault = true
 
-[[allowlists]]
+[allowlist]
 description = "Redaction fixtures: fake credentials the tests must scrub"
 paths = ['''packages/telemetry/src/.*\.(spec|fixture)\.ts''']

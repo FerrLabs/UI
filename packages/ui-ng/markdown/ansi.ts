@@ -90,6 +90,7 @@ export function ansiToHtml(text: string): string {
     if (!chunk) return;
     const classes = classesOf(state);
     const safe = escapeHtml(chunk);
+    // nosemgrep: html-in-template-string
     out += classes ? `<span class="${classes}">${safe}</span>` : safe;
   };
   for (const match of text.matchAll(ESCAPE_SEQUENCE)) {

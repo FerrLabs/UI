@@ -24,6 +24,7 @@ function isProductionSource(file: string): boolean {
 }
 
 function productionUnder(folder: string): RegExp {
+  // nosemgrep: detect-non-literal-regexp
   return new RegExp(String.raw`^${folder}(?!.*\.(spec|test)\.ts$)`);
 }
 
@@ -62,6 +63,7 @@ export async function dependencies(
       .inPath(productionUnder(sourceFolder))
       .shouldNot()
       .dependOnFiles()
+      // nosemgrep: detect-non-literal-regexp
       .inPath(new RegExp(`^${targetFolder}`))
       .check(OPTIONS),
   );

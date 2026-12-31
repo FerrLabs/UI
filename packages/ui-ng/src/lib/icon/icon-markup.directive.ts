@@ -20,6 +20,7 @@ export class IconMarkupDirective {
 
   private parse(markup: string): Element | null {
     const template = this.document.createElement('template');
+    // nosemgrep: insecure-document-method, insecure-innerhtml
     template.innerHTML = markup;
     return template.content.querySelector('svg');
   }

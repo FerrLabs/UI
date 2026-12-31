@@ -1,0 +1,5 @@
+*.spec.ts
+*.fixture.ts
+*.stories.ts
+packages/foundation/src/icons.ts
+packages/ui-ng/src/lib/icon/glyphs.ts

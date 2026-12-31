@@ -18,3 +18,8 @@ allowBuilds:
 # stories are typed against: every story's args then fail to typecheck.
 overrides:
   zone.js: 0.16.4
+  fork-ts-checker-webpack-plugin>minimatch: ^11.0.25
+  http-proxy-middleware@4.2.1: 4.2.2
+  renderkid>css-select: ^7.0.0
+  renderkid>htmlparser2: ^12.0.0
+  terser@5.51.2: 5.51.3

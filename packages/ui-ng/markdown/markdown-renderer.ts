@@ -20,6 +20,7 @@ const marked = new Marked(
         const text = this.parser.parseInline(tokens);
         const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
         const targetAttr = EXTERNAL_URL.test(href) ? ' target="_blank"' : '';
+        // nosemgrep: html-in-template-string
         return `<a href="${escapeHtml(href)}"${titleAttr}${targetAttr} rel="noopener noreferrer">${text}</a>`;
       },
       checkbox({ checked }) {

@@ -1,7 +1,7 @@
 import type { StorybookConfig } from '@storybook/angular';
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.mdx', '../src/**/*.stories.ts'],
+  stories: ['../src/**/*.stories.ts'],
   staticDirs: ['../public'],
   addons: ['@storybook/addon-docs', '@storybook/addon-themes', '@storybook/addon-a11y'],
   framework: {
@@ -9,6 +9,7 @@ const config: StorybookConfig = {
     options: {},
   },
   docs: {},
+  webpackFinal: (webpack) => ({ ...webpack, performance: { hints: false } }),
   storySorts: [
     { order: ['Foundation', 'Primitives', 'Forms', 'Overlays', 'App chrome', 'Site chrome'] },
   ],

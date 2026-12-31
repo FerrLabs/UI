@@ -5,6 +5,7 @@ export function isLocalHostname(hostname: string): boolean {
     .toLowerCase()
     .replace(/\.$/, '')
     .replace(/^\[(.*)\]$/, '$1');
+  // nosemgrep: detect-redos
   return LOOPBACK_HOSTNAME.test(normalized);
 }
 

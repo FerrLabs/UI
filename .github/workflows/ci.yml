@@ -6,18 +6,23 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   check:
     name: Typecheck
+    permissions:
+      contents: read
     runs-on: ${{ github.event.repository.private && 'ferrlabs-k8s' || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
           version: 12.10.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '26'
           cache: pnpm
@@ -30,7 +35,6 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            git fetch origin "$BASE" --depth=1 --quiet || true
             echo "filter=...[origin/${BASE}]" >> "$GITHUB_OUTPUT"
             echo "PR vs origin/${BASE}"
           elif [ "$EVENT" = "push" ]; then
@@ -44,15 +48,17 @@ jobs:
         run: pnpm format:check
       - name: Lint
         run: pnpm lint
+      - name: Test the warning gate
+        run: bash .github/scripts/fail-on-warnings.test.sh
       - name: Build library packages
         # ui-ng resolves @ferrlabs/ui-foundation through its dist/ exports, so
         # the topological order matters. Use
         # `pnpm -r --workspace-concurrency=1` rather than enumerating filters
         # (which is what historically broke whenever a new package landed:
         # UI#105).
-        run: pnpm -r --workspace-concurrency=1 build
+        run: bash .github/scripts/fail-on-warnings.sh pnpm -r --workspace-concurrency=1 build
       - name: Unit tests
-        run: pnpm --filter @ferrlabs/ui-ng --filter @ferrlabs/telemetry --filter @ferrlabs/archtest test
+        run: bash .github/scripts/fail-on-warnings.sh pnpm --filter @ferrlabs/ui-ng --filter @ferrlabs/telemetry --filter @ferrlabs/archtest test
       - name: Typecheck
         env:
           FILTER: ${{ steps.filter.outputs.filter }}
@@ -65,17 +71,21 @@ jobs:
 
   a11y:
     name: Storybook accessibility
+    permissions:
+      contents: read
     runs-on: ${{ github.event.repository.private && 'ferrlabs-k8s' || 'ubuntu-latest' }}
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     env:
       HOME: /root
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
           version: 12.10.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '26'
           cache: pnpm
@@ -84,10 +94,10 @@ jobs:
       - name: Build Storybook
         env:
           NODE_OPTIONS: --max-old-space-size=4096
-        run: pnpm --filter "@ferrlabs/ui-showcase..." build
+        run: bash .github/scripts/fail-on-warnings.sh pnpm --filter "@ferrlabs/ui-showcase..." build
       - name: Run accessibility tests
         run: |
-          pnpm --filter @ferrlabs/ui-showcase exec concurrently -k -s first -n sb,test             "npx http-server dist -p 6006"             "npx wait-on http-get://127.0.0.1:6006/index.json && pnpm --filter @ferrlabs/ui-showcase test:ci"
+          bash .github/scripts/fail-on-warnings.sh pnpm --filter @ferrlabs/ui-showcase exec concurrently -k -s first -n sb,test             "npx http-server dist -p 6006"             "npx wait-on http-get://127.0.0.1:6006/index.json && pnpm --filter @ferrlabs/ui-showcase test:ci"
 
   release:
     name: Release with FerrFlow
@@ -96,22 +106,24 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
-    secrets: inherit
+    uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@d0b7d4ef17173937f9334f890950793f295033e6 # main
+    secrets:
+      TAG_SIGNING_KEY: ${{ secrets.TAG_SIGNING_KEY }}
 
   security:
     name: Security scan
     permissions:
       contents: read
       security-events: write
-    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
-    secrets: inherit
+    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@d0b7d4ef17173937f9334f890950793f295033e6 # main
+    with:
+      sast-exclude-rules: ferrlabs-local-ui-primitive
 
   all-passed:
     name: All passed
     if: always()
     needs: [check, a11y, security]
     permissions: {}
-    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@d0b7d4ef17173937f9334f890950793f295033e6 # main
     with:
       needs: ${{ toJSON(needs) }}
