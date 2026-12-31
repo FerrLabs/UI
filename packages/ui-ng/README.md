@@ -509,7 +509,9 @@ back button and Escape. `narrow()` is a readable signal and the host carries
 
 Behaviour: the panel enters in 180ms and leaves in 140ms (opacity and transform, a plain fade under
 `prefers-reduced-motion`); moving from one item to another does not replay it, and the panel keeps
-its last content while it leaves. Escape restores an expanded panel, then closes it; it is ignored
+its last content while it leaves. Expand and restore slide the panel over the list and back off it
+in 240ms (transform only, a 120ms fade under `prefers-reduced-motion`), without blocking input.
+Escape restores an expanded panel, then closes it; it is ignored
 while typing in a field, when another handler already consumed it, and when focus is outside the
 component. On close, focus returns to the list row marked `aria-current` or `aria-selected`, or to
 the row last used. Under `stackBelow` the panel replaces the list, the header shows a back button

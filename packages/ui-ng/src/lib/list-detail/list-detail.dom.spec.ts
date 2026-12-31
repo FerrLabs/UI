@@ -292,6 +292,110 @@ describe('list detail expand', () => {
   });
 });
 
+describe('list detail expand motion', () => {
+  const LIST_WIDTH = 400;
+  let flight: number | null = null;
+  let started: { target: Element; keyframes: Keyframe[]; cancel: ReturnType<typeof vi.fn> }[] = [];
+
+  beforeEach(() => {
+    flight = null;
+    started = [];
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const beside = this.classList.contains('flr-list-detail__aside')
+        ? this.parentElement?.querySelector(
+            '.flr-list-detail__list:not(.flr-list-detail__list--hidden)',
+          )
+        : null;
+      const left = flight ?? (beside ? LIST_WIDTH : 0);
+      return new DOMRect(left, 0, 1000 - left, 600);
+    });
+    Object.assign(Element.prototype, {
+      animate(this: Element, keyframes: Keyframe[]) {
+        const cancel = vi.fn(() => {
+          flight = null;
+        });
+        started.push({ target: this, keyframes, cancel });
+        return { cancel };
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(Element.prototype, 'animate');
+  });
+
+  const moved = () => started.map(({ target, keyframes }) => [target.classList[0], keyframes[0]]);
+
+  it('slides the panel over the held list on expand and back off it on restore', async () => {
+    const { select, action, settle } = await render();
+    await select('alpha');
+    expect(started).toEqual([]);
+    action('Expand')?.click();
+    await settle();
+    expect(moved()).toEqual([
+      ['flr-list-detail__list', expect.objectContaining({ display: 'flex', width: '400px' })],
+      ['flr-list-detail__aside', { transform: 'translateX(400px)', zIndex: 2 }],
+    ]);
+    started = [];
+    action('Restore')?.click();
+    await settle();
+    expect(moved()).toEqual([
+      ['flr-list-detail__aside', { transform: 'translateX(-400px)', zIndex: 2 }],
+    ]);
+  });
+
+  it('picks up from where the panel is when toggled again mid flight', async () => {
+    const { select, action, settle, panel } = await render();
+    await select('alpha');
+    action('Expand')?.click();
+    await settle();
+    const running = started;
+    started = [];
+    flight = 150;
+    panel()?.focus();
+    fire(panel()!, 'keydown', { key: 'Escape' });
+    await settle();
+    expect(running.map(({ cancel }) => cancel.mock.calls.length)).toEqual([1, 1]);
+    expect(moved()).toEqual([
+      ['flr-list-detail__aside', { transform: 'translateX(-250px)', zIndex: 2 }],
+    ]);
+  });
+
+  it('fades instead of sliding under reduced motion', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+    const { select, action, settle } = await render();
+    await select('alpha');
+    action('Expand')?.click();
+    await settle();
+    expect(started.map(({ keyframes }) => keyframes)).toEqual([
+      [{ opacity: 0 }, { opacity: 1 }],
+      [{ opacity: 0 }, { opacity: 1 }],
+    ]);
+  });
+
+  it('fades the list back in when an expanded panel closes', async () => {
+    const { host, select, settle, listHidden } = await render();
+    await select('alpha');
+    host.expanded.set(true);
+    await settle();
+    started = [];
+    await select(null);
+    expect(listHidden()).toBe(false);
+    expect(moved()).toEqual([['flr-list-detail__list', { opacity: 0 }]]);
+  });
+
+  it('stays out of the way on a narrow container', async () => {
+    observedWidth = 500;
+    const { select } = await render();
+    await select('alpha');
+    await select(null);
+    expect(started).toEqual([]);
+  });
+});
+
 describe('list detail Escape ownership', () => {
   it('closes from the page body, where keyboard list navigation leaves focus', async () => {
     const { host, select, settle, escape } = await render();
