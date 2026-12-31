@@ -22,7 +22,7 @@ import {
   type AnimationCallbackEvent,
 } from '@angular/core';
 import { SplitterComponent } from '../splitter/splitter.component';
-import type { SplitterSizeInput } from '../splitter/splitter-model';
+import { isRtl, type SplitterSizeInput } from '../splitter/splitter-model';
 import { SplitterPaneComponent } from '../splitter/splitter-pane.component';
 import {
   CURRENT_ROW,
@@ -34,6 +34,7 @@ import {
   ownsEscape,
   type ListDetailPhase,
 } from './list-detail-model';
+import { resizeMotion } from './list-detail-motion';
 import {
   ListDetailHeaderDirective,
   ListDetailPanelDirective,
@@ -77,11 +78,13 @@ export class ListDetailComponent {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly listPane = viewChild('listPane', { read: ElementRef<HTMLElement> });
+  private readonly asidePane = viewChild('asidePane', { read: ElementRef<HTMLElement> });
   private readonly region = viewChild<ElementRef<HTMLElement>>('region');
   private readonly width = signal<number | null>(null);
   private returnTarget: HTMLElement | null = null;
   private returnFocus = false;
   private exiting = false;
+  private resizing: Animation[] = [];
 
   protected readonly phase = linkedSignal<boolean, ListDetailPhase>({
     source: this.open,
@@ -98,6 +101,8 @@ export class ListDetailComponent {
       hasPlaceholder: this.placeholder() !== undefined,
     }),
   );
+
+  private readonly covered = computed(() => this.layout().listHidden && !this.narrow());
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -119,6 +124,11 @@ export class ListDetailComponent {
     effect(() => {
       if (this.phase() !== 'leaving') return;
       untracked(() => this.beginLeave());
+    });
+
+    effect(() => {
+      this.covered();
+      untracked(() => this.animateResize());
     });
 
     effect(() => {
@@ -193,6 +203,39 @@ export class ListDetailComponent {
       },
       { injector: this.injector },
     );
+  }
+
+  private animateResize(): void {
+    if (this.width() === null) return;
+    const first = this.asideEdge();
+    afterNextRender(
+      () => {
+        for (const animation of this.resizing) animation.cancel();
+        const view = this.element.ownerDocument.defaultView;
+        const motion = resizeMotion({
+          first,
+          last: this.asideEdge(),
+          listHidden: this.covered(),
+          reducedMotion: view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+        });
+        const targets = [
+          [this.listPane(), motion?.list],
+          [this.asidePane(), motion?.aside],
+        ] as const;
+        this.resizing = targets.flatMap(
+          ([pane, keyframes]) =>
+            (keyframes && pane?.nativeElement.animate?.(keyframes, motion?.options)) || [],
+        );
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private asideEdge(): number | null {
+    const pane = this.asidePane()?.nativeElement;
+    if (!pane) return null;
+    const rect = pane.getBoundingClientRect();
+    return isRtl(getComputedStyle(pane).direction) ? rect.right : rect.left;
   }
 
   private followFocusIntoPanel(): void {

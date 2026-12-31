@@ -10,6 +10,10 @@
   height: 100%;
 }
 
+:host(:not(.flr-list-detail--narrow)) .flr-list-detail__splitter {
+  overflow: clip;
+}
+
 :host(.flr-list-detail--narrow) {
   --flr-pane-overflow: visible;
   height: auto;
@@ -33,6 +37,15 @@
 
 .flr-list-detail__aside {
   background: var(--color-card, #fff);
+}
+
+:host(:not(.flr-list-detail--narrow)) .flr-list-detail__aside::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  width: 100vw;
+  background: inherit;
 }
 
 .flr-list-detail__clip {
