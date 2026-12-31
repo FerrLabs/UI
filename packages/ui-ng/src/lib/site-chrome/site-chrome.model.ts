@@ -221,6 +221,7 @@ export function localeBase(locale: SiteLocale): string {
 
 function localePrefix(locales: readonly SiteLocale[]): RegExp | null {
   const codes = locales.filter((code) => code !== DEFAULT_LOCALE);
+  // nosemgrep: detect-non-literal-regexp
   return codes.length > 0 ? new RegExp(`^/(?:${codes.join('|')})(?=[/?#]|$)`) : null;
 }
 

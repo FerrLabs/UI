@@ -1,0 +1,39 @@
+[[IgnoredVulns]]
+id = "GHSA-64vc-xmc6-68xc"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-8hjf-fpv2-qp3w"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-8qm5-hj8f-2jcg"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-fqqw-8w82-9whr"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-rhj3-8v7v-9x9v"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-w94h-pxwq-2r67"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-xj2w-hgmw-33h3"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"
+
+[[IgnoredVulns]]
+id = "GHSA-xwg2-h89f-j6f4"
+ignoreUntil = 2027-03-31
+reason = "html-minifier-terser has no fixed release; dev-only, minifies our own build templates"

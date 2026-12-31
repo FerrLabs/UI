@@ -10,6 +10,7 @@ export default defineConfig({
     decorator: { legacy: true },
   },
   test: {
+    execArgv: ['--no-experimental-webstorage'],
     css: {
       include: [
         /tokens\.css/,

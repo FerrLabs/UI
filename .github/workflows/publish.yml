@@ -10,10 +10,13 @@ on:
         required: false
         type: string
 
+permissions: {}
+
 jobs:
   resolve:
     name: Resolve packages
     runs-on: ${{ github.event.repository.private && 'ferrlabs-k8s' || 'ubuntu-latest' }}
+    permissions: {}
     outputs:
       packages: ${{ steps.pick.outputs.packages }}
     steps:
@@ -46,23 +49,27 @@ jobs:
       matrix:
         package: ${{ fromJson(needs.resolve.outputs.packages) }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
           version: 12.10.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '26'
-          cache: pnpm
+          package-manager-cache: false
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build package (with workspace deps)
+        env:
+          PACKAGE: ${{ matrix.package }}
         # Use --filter '...^@ferrlabs/ui-foo' to build the package AND its
         # workspace dependencies first. Required since UI#105 introduced
         # re-export shells (ui-icons → ui-foundation, ui → primitives + react).
         # Building the shell alone fails without the upstream's dist.
         run: |
-          pkg_name=$(node -p "require('./packages/${{ matrix.package }}/package.json').name")
+          pkg_name=$(node -p "require('./packages/' + process.env.PACKAGE + '/package.json').name")
           pnpm --filter "$pkg_name..." run --if-present build
       - name: Publish
         working-directory: packages/${{ matrix.package }}

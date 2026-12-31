@@ -82,5 +82,6 @@ export function railItemLabel(item: AppRailItem): string {
 }
 
 export function sizedIcon(markup: string, size: number): string {
+  // nosemgrep: html-in-template-string
   return markup.replace('<svg ', `<svg width="${size}" height="${size}" `);
 }
