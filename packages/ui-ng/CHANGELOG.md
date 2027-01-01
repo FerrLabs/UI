@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.10.0] - 2027-01-01
+
+### Features
+
+- feat(ui-ng): add a site-locale entry that switches language without a page load (#1125)
+
 ## [2.9.0] - 2027-01-01
 
 ### Features
