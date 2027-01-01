@@ -9,3 +9,11 @@ export function rememberLocale(locale: SiteLocale): void {
     return;
   }
 }
+
+export function preferredLocale(): string | null {
+  try {
+    return localStorage.getItem(LOCALE_PREFERENCE_KEY);
+  } catch {
+    return null;
+  }
+}

@@ -8,6 +8,7 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
+import { preferredLocale } from '../site-chrome/locale-preference';
 import {
   localeEntry,
   localeSwitchHref,
@@ -158,6 +159,7 @@ export class SiteLocaleBannerComponent {
 
   constructor() {
     afterNextRender(() => {
+      if (preferredLocale() === this.current) return;
       const target = suggestedLocale(navigator.languages, this.enabled, this.current);
       if (target && readDismissed() !== target) {
         this.suggestion.set(target);
