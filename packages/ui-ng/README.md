@@ -105,8 +105,9 @@ grows back to the desktop layout.
 
 **Language choice.** Choosing a language, in the picker, in the menu or in the suggestion banner,
 writes the locale code to `localStorage` under `lang-pref`. A site that redirects by browser
-language must read that key first, so a visitor who picked a language is not redirected again. A
-storage that refuses the write is ignored. Each language link also carries `data-lang`.
+language must read that key first, so a visitor who picked a language is not redirected again. The
+banner reads it too: on a page in the chosen language it suggests nothing, whatever the browser
+language. A storage that refuses the write is ignored. Each language link also carries `data-lang`.
 
 **Switching language without a page load.** Language links are real `href`s and load the page by
 default. A site whose content, `<html lang>`, title and meta follow the router can hand the switch

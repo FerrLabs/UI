@@ -108,6 +108,19 @@ describe('SiteLocaleBannerComponent', () => {
     expect(setup({ languages: ['de'], stored: { [KEY]: 'fr' } }).banner.state?.code).toBe('de');
   });
 
+  it('stays hidden on the language the visitor chose, whatever the browser language', () => {
+    const chosen = { 'lang-pref': 'fr' };
+    const french = setup({ languages: ['en-US'], localeId: 'fr', stored: chosen });
+    expect(french.banner.state).toBeNull();
+  });
+
+  it('still suggests the browser language on a page in another language than the chosen one', () => {
+    const chosen = { 'lang-pref': 'fr' };
+    expect(setup({ languages: ['de'], stored: chosen }).banner.state?.code).toBe('de');
+    const german = setup({ languages: ['en-US'], localeId: 'de', stored: chosen });
+    expect(german.banner.state?.code).toBe('en');
+  });
+
   it('stays hidden when no browser language is supported', () => {
     expect(setup({ languages: ['zh', 'ko'] }).banner.state).toBeNull();
   });
