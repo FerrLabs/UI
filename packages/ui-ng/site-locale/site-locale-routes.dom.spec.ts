@@ -3,6 +3,7 @@ import '@angular/localize/init';
 import { Location } from '@angular/common';
 import {
   Component,
+  ErrorHandler,
   inject,
   LOCALE_ID,
   provideZonelessChangeDetection,
@@ -12,7 +13,7 @@ import { TestBed } from '@angular/core/testing';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { clearTranslations } from '@angular/localize';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
-import { provideRouter, Router, type Routes } from '@angular/router';
+import { NavigationError, provideRouter, Router, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { LOCALE } from '@analogjs/router/tokens';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -239,6 +240,39 @@ describe('siteLocaleRoutes', () => {
 
     await go('/fr');
     expect(text()).toBe('Bonjour');
+  });
+
+  it('leaves the server-rendered French page alone when its catalogue fails on a direct load', async () => {
+    document.documentElement.lang = 'fr';
+    const { go, load, router, text } = await setup();
+    const handleError = vi
+      .spyOn(TestBed.inject(ErrorHandler), 'handleError')
+      .mockImplementation(() => undefined);
+    const failed = vi.fn();
+    router.events.subscribe((event) => event instanceof NavigationError && failed());
+    const offline = new Error('offline');
+    load.mockRejectedValueOnce(offline);
+    const settled = vi.fn();
+    router.navigateByUrl('/fr/docs').then(settled, settled);
+
+    await vi.waitFor(() => expect(handleError).toHaveBeenCalledExactlyOnceWith(offline));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(settled).not.toHaveBeenCalled();
+    expect(failed).not.toHaveBeenCalled();
+    expect(router.currentNavigation()).not.toBeNull();
+    expect(pagesCreated).toBe(0);
+    expect(document.documentElement.lang).toBe('fr');
+
+    await go('/fr');
+    expect(settled).toHaveBeenCalledExactlyOnceWith(false);
+    expect(text()).toBe('Bonjour');
+  });
+
+  it('fails a direct load when the document was not rendered in that locale', async () => {
+    const { load, router } = await setup();
+    load.mockRejectedValueOnce(new Error('offline'));
+    await expect(router.navigateByUrl('/fr/docs')).rejects.toThrow('offline');
+    expect(pagesCreated).toBe(0);
   });
 
   it('moves focus to the language picker and announces the new language', async () => {

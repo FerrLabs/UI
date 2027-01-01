@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, inject, Injectable, Injector } from '@angular/core';
+import { afterNextRender, ErrorHandler, inject, Injectable, Injector } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { clearTranslations, loadTranslations } from '@angular/localize';
 import { Meta } from '@angular/platform-browser';
@@ -31,6 +31,8 @@ const OG_LOCALES: Readonly<Record<SiteLocale, string>> = {
 
 const FOCUS_TARGETS = 'flr-site-locale-picker button, flr-site-navbar header .nav__toggle';
 
+const NEVER = new Promise<never>(() => undefined);
+
 function useTranslations(translations: SiteTranslations | null): void {
   clearTranslations();
   if (translations) loadTranslations(translations);
@@ -42,6 +44,7 @@ export class SiteLocaleActivation {
   private readonly document = inject(DOCUMENT);
   private readonly meta = inject(Meta);
   private readonly injector = inject(Injector);
+  private readonly errorHandler = inject(ErrorHandler);
 
   private shown: LocaleState | null = null;
   private pending: PendingLocale | null = null;
@@ -61,7 +64,7 @@ export class SiteLocaleActivation {
     load: (() => Promise<SiteTranslations>) | null,
   ): Promise<boolean> {
     const navigation = this.router.currentNavigation();
-    const translations = load ? await load() : null;
+    const translations = load ? await this.loadOrKeepServerPage(locale, load) : null;
     if (!navigation || this.router.currentNavigation()?.id !== navigation.id) return false;
     useTranslations(translations);
     this.pending = {
@@ -71,6 +74,19 @@ export class SiteLocaleActivation {
       moveFocus: navigation.trigger === 'imperative',
     };
     return true;
+  }
+
+  private async loadOrKeepServerPage(
+    locale: SiteLocale,
+    load: () => Promise<SiteTranslations>,
+  ): Promise<SiteTranslations> {
+    try {
+      return await load();
+    } catch (error) {
+      if (this.shown || this.document.documentElement.lang !== locale) throw error;
+      this.errorHandler.handleError(error);
+      return NEVER;
+    }
   }
 
   private settle(navigationId: number, apply: (pending: PendingLocale) => void): void {
