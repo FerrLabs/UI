@@ -4,6 +4,14 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.10.1] - 2027-01-01
+
+### Bug Fixes
+
+- fix(ui-ng): start the page at the top after a language switch from a link (#1130)
+- fix(ui-ng): stop the locale banner suggesting a language on the page the visitor chose (#1131)
+- fix(ui-ng): keep the server-rendered page when its catalogue fails on a direct load (#1129)
+
 ## [2.10.0] - 2027-01-01
 
 ### Features
