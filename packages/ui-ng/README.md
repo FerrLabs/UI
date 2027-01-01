@@ -976,9 +976,10 @@ sequenceDiagram
   Keep the translated text of these sites in `$localize` calls.
 - Inside a locale the tree is reused, so the catalogue is loaded once.
 - After the switch `<html lang>` and `og:locale` follow the locale, and the new language is
-  announced to screen readers. When the switch came from a link or from code, focus moves to the
-  language picker of the new page, or to the menu button when the picker is hidden. The back and
-  forward buttons leave focus alone.
+  announced to screen readers. When the switch came from a link or from code, the new page starts
+  at the top, as after a page load, and focus moves to its language picker, or to the menu button
+  when the picker is hidden. The back and forward buttons leave focus and the scroll position
+  alone.
 - When the catalogue cannot be loaded, the navigation fails, the page stays as it is and the
   language link falls back to a page load.
 - When it cannot be loaded on a direct load of a translated page, the server-rendered page is kept
