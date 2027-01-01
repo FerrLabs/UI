@@ -137,13 +137,15 @@ keep the browser navigation, and the page is loaded when the returned promise re
 follows its `current` and `options` inputs, so the site updates them from the router.
 
 `flr-site-navbar`, `flr-site-shell` and the suggestion banner read `LOCALE_ID` once, so their
-language links always load the page, with or without the token. The `pageLoad` input does the same
-for one picker (`<flr-site-locale-picker pageLoad />`) or one link (`a[flrSiteLocaleLink]`).
+language links load the page, with or without the token, unless `SITE_LOCALE_ROUTED` is `true` in
+their injector. It says that the locale is scoped to the route, so the chrome is recreated with the
+page. The `pageLoad` input forces a page load for one picker (`<flr-site-locale-picker pageLoad />`)
+or one link (`a[flrSiteLocaleLink]`).
 
 Provide the token only when the language follows the route. A site that loads its translations
 once at startup and reads `LOCALE_ID` at bootstrap would change the address and keep the text. A
-site that uses `$localize` can provide it once its locale is scoped to the route, so that the
-translations, `<html lang>`, the title and the meta change with the navigation.
+site that uses `$localize` gets both tokens, the translations, `<html lang>` and `og:locale` from
+[`@ferrlabs/ui-ng/site-locale`](#language-switch-without-a-page-load-ferrlabsui-ngsite-locale).
 
 **Pages that are not translated everywhere.** `localeAlternates` tells the shell, or the navbar,
 what a page has in each locale. A string replaces the computed address, for a translation that
@@ -922,6 +924,72 @@ import {
   deleted), with light and dark values. No stylesheet import is needed; styles ship
   with the components (`ViewEncapsulation.None`, scoped by the `.flr-code` and
   `.flr-markdown` host classes so the rendered HTML can be styled).
+
+## Language switch without a page load (`@ferrlabs/ui-ng/site-locale`)
+
+For a prerendered Analog site translated with `$localize`. It lives in a secondary entry point so
+`@angular/router`, `@angular/localize` and `@analogjs/router` stay optional peers of the package.
+
+```ts
+import { provideFileRouter, withExtraRoutes } from '@analogjs/router';
+import { siteLocaleRoutes } from '@ferrlabs/ui-ng/site-locale';
+
+provideFileRouter(
+  withExtraRoutes(
+    siteLocaleRoutes({
+      chrome: siteChrome,
+      translations: { fr: () => import('../i18n/fr.json').then((file) => file.default) },
+      children: pageRoutes,
+    }),
+  ),
+);
+```
+
+`siteLocaleRoutes` returns one route tree per locale: `fr` for each key of `translations`, then the
+English tree at the root, which has no catalogue. Each tree provides `LOCALE_ID`, Analog's
+`LOCALE`, the `chrome` config, `SITE_LOCALE_NAVIGATE` and `SITE_LOCALE_ROUTED`, so drop the root
+`provideSiteChrome` and the startup `loadTranslations`. `chrome` takes the same value as
+`provideSiteChrome`. Pass a function when it calls `$localize`, so it runs again for each locale.
+
+```mermaid
+sequenceDiagram
+  participant Link as Language link
+  participant Router
+  participant Guard as Locale guard
+  participant Page
+  Link->>Router: navigateByUrl('/fr/pricing')
+  Router->>Guard: canActivate (French tree)
+  Guard->>Guard: load fr catalogue, then swap it in
+  alt navigation ends
+    Router->>Page: destroy the English page, create the French one
+    Guard->>Page: html lang, og:locale, focus, announcement
+  else navigation is cancelled or fails
+    Guard->>Guard: put the previous catalogue back
+  end
+```
+
+- `/` and `/fr` are different routes, so the router destroys the page and creates it again. Every
+  `$localize` call in a class field, a constructor or a function runs again with the new catalogue.
+  What the visitor typed in a form and the panels they opened are lost, as with a page load.
+- Template `i18n` attributes are not translated again: Angular resolves them once per component.
+  Keep the translated text of these sites in `$localize` calls.
+- Inside a locale the tree is reused, so the catalogue is loaded once.
+- After the switch `<html lang>` and `og:locale` follow the locale, and the new language is
+  announced to screen readers. When the switch came from a link or from code, focus moves to the
+  language picker of the new page, or to the menu button when the picker is hidden. The back and
+  forward buttons leave focus alone.
+- When the catalogue cannot be loaded, the navigation fails, the page stays as it is and the
+  language link falls back to a page load.
+- Translations are global to the JavaScript context. Render one page at a time when prerendering.
+
+The site serves its pages with a trailing slash, and the router does not match one. Keep it in the
+address bar with Angular's strategy, at the root:
+
+```ts
+import { LocationStrategy, TrailingSlashPathLocationStrategy } from '@angular/common';
+
+{ provide: LocationStrategy, useClass: TrailingSlashPathLocationStrategy }
+```
 
 ## Deprecated
 

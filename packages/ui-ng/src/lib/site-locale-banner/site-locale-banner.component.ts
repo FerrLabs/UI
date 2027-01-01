@@ -18,6 +18,7 @@ import {
   type SiteLocale,
 } from '../site-chrome/site-chrome.model';
 import { SiteLocaleLinkDirective } from '../site-locale-picker/site-locale-link.directive';
+import { SITE_LOCALE_ROUTED } from '../site-locale-picker/site-locale-navigation';
 import type { SiteLocaleAlternates } from '../site-locale-picker/site-locale-option';
 
 const DISMISSED_KEY = 'flr:locale-banner-dismissed';
@@ -64,7 +65,7 @@ function writeDismissed(locale: SiteLocale): void {
           class="banner__action"
           [flrSiteLocaleLink]="v.endonym"
           [locale]="v.code"
-          pageLoad
+          [pageLoad]="pageLoad"
           [href]="v.href"
           [attr.hreflang]="v.code"
           >{{ v.target.read }}</a
@@ -137,6 +138,7 @@ export class SiteLocaleBannerComponent {
   private readonly enabled = siteLocales(this.chrome);
 
   protected readonly current = resolveSiteLocale(this.chrome, inject(LOCALE_ID));
+  protected readonly pageLoad = !inject(SITE_LOCALE_ROUTED);
   protected readonly stayLabel = localeEntry(this.current).suggestion.stay;
 
   private readonly suggestion = signal<SiteLocale | null>(null);

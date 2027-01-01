@@ -3,12 +3,16 @@ import { Component } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SITE_CHROME, type SiteChromeConfig } from '../site-chrome/site-chrome.model';
 import { SiteLocaleBannerComponent } from '../site-locale-banner/site-locale-banner.component';
-import { SITE_LOCALE_NAVIGATE } from '../site-locale-picker/site-locale-navigation';
+import {
+  SITE_LOCALE_NAVIGATE,
+  SITE_LOCALE_ROUTED,
+} from '../site-locale-picker/site-locale-navigation';
 import { SiteLocalePickerComponent } from '../site-locale-picker/site-locale-picker.component';
 import { renderBrowserFixture } from '../testing/dom-harness';
 import { SiteNavbarComponent } from './site-navbar.component';
 
 const navigate = vi.fn().mockResolvedValue(true);
+let localeRouted = false;
 
 const chrome: SiteChromeConfig = {
   origin: 'https://site.test',
@@ -25,6 +29,7 @@ const chrome: SiteChromeConfig = {
   imports: [SiteNavbarComponent, SiteLocaleBannerComponent, SiteLocalePickerComponent],
   providers: [
     { provide: SITE_LOCALE_NAVIGATE, useValue: navigate },
+    { provide: SITE_LOCALE_ROUTED, useFactory: () => localeRouted },
     { provide: SITE_CHROME, useValue: chrome },
   ],
   template: `
@@ -71,6 +76,7 @@ async function render() {
 describe('language links of the site chrome with a site navigation', () => {
   afterEach(() => {
     navigate.mockClear();
+    localeRouted = false;
     vi.unstubAllGlobals();
     document.head.querySelector('base')?.remove();
     document.body.replaceWith(document.createElement('body'));
@@ -103,5 +109,31 @@ describe('language links of the site chrome with a site navigation', () => {
     await choose(await open(root.querySelector('.standalone .flr-locale-picker__trigger')));
     expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs');
     expect(leftToBrowser).toEqual([false]);
+  });
+
+  describe('when the locale follows the route', () => {
+    it('routes the switch from the navbar menu', async () => {
+      localeRouted = true;
+      const { root, leftToBrowser, choose } = await render();
+      await choose(root.querySelector<HTMLAnchorElement>('a.nav__mobile-lang[data-lang="fr"]'));
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr');
+      expect(leftToBrowser).toEqual([false]);
+    });
+
+    it('routes the switch from the navbar picker', async () => {
+      localeRouted = true;
+      const { root, leftToBrowser, choose, open } = await render();
+      await choose(await open(root.querySelector('flr-site-navbar .flr-locale-picker__trigger')));
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr');
+      expect(leftToBrowser).toEqual([false]);
+    });
+
+    it('routes the switch from the suggestion banner', async () => {
+      localeRouted = true;
+      const { root, leftToBrowser, choose } = await render();
+      await choose(root.querySelector<HTMLAnchorElement>('a.banner__action'));
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs');
+      expect(leftToBrowser).toEqual([false]);
+    });
   });
 });
