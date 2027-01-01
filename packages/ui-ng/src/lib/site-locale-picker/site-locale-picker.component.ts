@@ -84,6 +84,7 @@ let nextPanelId = 0;
                 [attr.hreflang]="option.code"
                 [attr.lang]="option.code"
                 [attr.aria-current]="option.code === current() ? 'true' : null"
+                (click)="open.set(false)"
               >
                 <span class="flr-locale-picker__endonym" [attr.lang]="option.code">{{
                   option.endonym

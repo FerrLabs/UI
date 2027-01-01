@@ -150,6 +150,7 @@ let nextMenuId = 0;
                     [attr.lang]="option.code"
                     [attr.hreflang]="option.code"
                     [attr.aria-current]="option.code === locale ? 'true' : null"
+                    (click)="menu.close()"
                     >{{ option.endonym }}</a
                   >
                 }

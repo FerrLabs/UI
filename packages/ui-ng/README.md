@@ -108,6 +108,34 @@ writes the locale code to `localStorage` under `lang-pref`. A site that redirect
 language must read that key first, so a visitor who picked a language is not redirected again. A
 storage that refuses the write is ignored. Each language link also carries `data-lang`.
 
+**Switching language without a page load.** Language links are real `href`s and load the page by
+default. A site whose content, `<html lang>`, title and meta follow the router can hand the switch
+to it by providing `SITE_LOCALE_NAVIGATE`:
+
+```ts
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { SITE_LOCALE_NAVIGATE } from '@ferrlabs/ui-ng';
+
+{
+  provide: SITE_LOCALE_NAVIGATE,
+  useFactory: () => {
+    const router = inject(Router);
+    return (url: string) => router.navigateByUrl(url);
+  },
+}
+```
+
+The picker, the menu and the banner then call it on a plain primary click when the link is on the
+same origin and under the base href, with the address relative to the base href. A click with a
+modifier key, a middle click, a link with a `target` or to another origin, and a page without
+JavaScript keep the browser navigation, and the page is loaded when the returned promise rejects.
+Do not provide it on a site that loads its translations once at startup (`$localize` with
+`loadTranslations`, a `LOCALE_ID` read at bootstrap): the address would change and the text would
+not. `flr-site-navbar`, `flr-site-shell` and the suggestion banner read `LOCALE_ID` once too, so
+they need a page load to change language. `flr-site-locale-picker` used on its own follows its
+`current` and `options` inputs.
+
 **Pages that are not translated everywhere.** `localeAlternates` tells the shell, or the navbar,
 what a page has in each locale. A string replaces the computed address, for a translation that
 lives under another slug. `null` says the page does not exist in that locale: the language is
