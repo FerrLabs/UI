@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -78,12 +79,14 @@ let nextPanelId = 0;
               <a
                 [flrSiteLocaleLink]="option.endonym"
                 [locale]="option.code"
+                [pageLoad]="pageLoad()"
                 class="flr-locale-picker__option"
                 [class.is-current]="option.code === current()"
                 [href]="option.href"
                 [attr.hreflang]="option.code"
                 [attr.lang]="option.code"
                 [attr.aria-current]="option.code === current() ? 'true' : null"
+                (click)="open.set(false)"
               >
                 <span class="flr-locale-picker__endonym" [attr.lang]="option.code">{{
                   option.endonym
@@ -233,6 +236,7 @@ export class SiteLocalePickerComponent {
   readonly current = input.required<SiteLocale>();
   readonly label = input.required<string>();
   readonly unavailableLabel = input<string>();
+  readonly pageLoad = input(false, { transform: booleanAttribute });
 
   protected readonly open = signal(false);
   protected readonly icon = GLYPHS.languages;

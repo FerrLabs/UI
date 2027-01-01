@@ -195,6 +195,8 @@ export { SiteFooterComponent } from './lib/site-footer/site-footer.component';
 export { SiteLocalePickerComponent } from './lib/site-locale-picker/site-locale-picker.component';
 export { SiteLocaleBannerComponent } from './lib/site-locale-banner/site-locale-banner.component';
 export { toLocaleOptions } from './lib/site-locale-picker/site-locale-option';
+export { SITE_LOCALE_NAVIGATE } from './lib/site-locale-picker/site-locale-navigation';
+export type { SiteLocaleNavigate } from './lib/site-locale-picker/site-locale-navigation';
 export type {
   SiteLocaleAlternates,
   SiteLocaleOption,

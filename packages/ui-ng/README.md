@@ -108,6 +108,43 @@ writes the locale code to `localStorage` under `lang-pref`. A site that redirect
 language must read that key first, so a visitor who picked a language is not redirected again. A
 storage that refuses the write is ignored. Each language link also carries `data-lang`.
 
+**Switching language without a page load.** Language links are real `href`s and load the page by
+default. A site whose content, `<html lang>`, title and meta follow the router can hand the switch
+to it by providing `SITE_LOCALE_NAVIGATE`:
+
+```ts
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { SITE_LOCALE_NAVIGATE } from '@ferrlabs/ui-ng';
+
+{
+  provide: SITE_LOCALE_NAVIGATE,
+  useFactory: () => {
+    const router = inject(Router);
+    return (url: string) => router.navigateByUrl(url);
+  },
+}
+```
+
+`flr-site-locale-picker` used on its own then calls it on a plain primary click when the link is on
+the same origin and under the base href, with the address relative to the base href. The base href
+is the one of the `LocationStrategy`, or the document base without one. The trailing slash of the
+path is dropped, because the router does not match it: a link to `/fr/docs/?a=1#b` calls the
+function with `/fr/docs?a=1#b`. A site that serves its pages with a trailing slash keeps it in the
+address bar with Angular's `TrailingSlashPathLocationStrategy`. A click with a modifier
+key, a middle click, a link with a `target` or to another origin, and a page without JavaScript
+keep the browser navigation, and the page is loaded when the returned promise rejects. The picker
+follows its `current` and `options` inputs, so the site updates them from the router.
+
+`flr-site-navbar`, `flr-site-shell` and the suggestion banner read `LOCALE_ID` once, so their
+language links always load the page, with or without the token. The `pageLoad` input does the same
+for one picker (`<flr-site-locale-picker pageLoad />`) or one link (`a[flrSiteLocaleLink]`).
+
+Provide the token only when the language follows the route. A site that loads its translations
+once at startup and reads `LOCALE_ID` at bootstrap would change the address and keep the text. A
+site that uses `$localize` can provide it once its locale is scoped to the route, so that the
+translations, `<html lang>`, the title and the meta change with the navigation.
+
 **Pages that are not translated everywhere.** `localeAlternates` tells the shell, or the navbar,
 what a page has in each locale. A string replaces the computed address, for a translation that
 lives under another slug. `null` says the page does not exist in that locale: the language is
