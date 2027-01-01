@@ -1,3 +1,4 @@
+import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
 import type { SiteLocale } from '../site-chrome/site-chrome.model';
 import { suggestedLocale } from './site-locale-banner.component';

@@ -50,11 +50,23 @@ describe('isPlainPrimaryClick', () => {
 
 describe('appUrl', () => {
   it('keeps the path, the query and the fragment of a same-origin link', () => {
-    expect(appUrl(link('/fr/docs/?tab=cli#install'), page())).toBe('/fr/docs/?tab=cli#install');
+    expect(appUrl(link('/fr/docs?tab=cli#install'), page())).toBe('/fr/docs?tab=cli#install');
+  });
+
+  it('drops the trailing slash of the path, which the router would not match', () => {
+    expect(appUrl(link('/fr/docs/?a=1#b'), page())).toBe('/fr/docs?a=1#b');
+    expect(appUrl(link('/features/'), page())).toBe('/features');
+    expect(appUrl(link('/fr/'), page())).toBe('/fr');
+  });
+
+  it('keeps the root address', () => {
+    expect(appUrl(link('/'), page())).toBe('/');
+    expect(appUrl(link('/?a=1#b'), page())).toBe('/?a=1#b');
+    expect(appUrl(link('/app/'), page('https://site.test/app/'))).toBe('/');
   });
 
   it('returns the address relative to the base href', () => {
-    expect(appUrl(link('/app/fr/docs/'), page('https://site.test/app/'))).toBe('/fr/docs/');
+    expect(appUrl(link('/app/fr/docs/'), page('https://site.test/app/'))).toBe('/fr/docs');
   });
 
   it('refuses a link outside the base href', () => {
@@ -63,6 +75,37 @@ describe('appUrl', () => {
 
   it('refuses a page without a base element, where the base is the page itself', () => {
     expect(appUrl(link('/fr/'), page('https://site.test/docs/install/'))).toBeNull();
+  });
+
+  describe('with the base href of the location strategy', () => {
+    const unbased = page('https://site.test/docs/install/');
+
+    it('prefers it to the document base', () => {
+      expect(appUrl(link('/app/fr/docs/'), unbased, '/app/')).toBe('/fr/docs');
+      expect(appUrl(link('/fr/'), unbased, '/')).toBe('/fr');
+    });
+
+    it('reads a base href without a trailing slash as a folder', () => {
+      expect(appUrl(link('/app/fr/'), unbased, '/app')).toBe('/fr');
+      expect(appUrl(link('/application/fr/'), unbased, '/app')).toBeNull();
+    });
+
+    it('takes the origin Angular falls back to when the page has no base element', () => {
+      expect(appUrl(link('/fr/'), unbased, 'https://site.test')).toBe('/fr');
+    });
+
+    it('refuses a link outside it', () => {
+      expect(appUrl(link('/fr/'), page(), '/app/')).toBeNull();
+    });
+
+    it('refuses an absolute base href on another origin', () => {
+      expect(appUrl(link('/fr/'), page(), 'https://cdn.test/')).toBeNull();
+    });
+
+    it('falls back to the document base when it is empty', () => {
+      expect(appUrl(link('/fr/'), page(), '')).toBe('/fr');
+      expect(appUrl(link('/fr/'), unbased, null)).toBeNull();
+    });
   });
 
   it('refuses another origin', () => {
@@ -79,6 +122,6 @@ describe('appUrl', () => {
   });
 
   it('takes a link that targets its own frame', () => {
-    expect(appUrl(link('/fr/', { target: '_self' }), page())).toBe('/fr/');
+    expect(appUrl(link('/fr/', { target: '_self' }), page())).toBe('/fr');
   });
 });

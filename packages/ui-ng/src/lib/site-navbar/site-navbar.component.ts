@@ -75,6 +75,7 @@ let nextMenuId = 0;
             <flr-site-locale-picker
               [options]="localeOptions()"
               [current]="locale"
+              pageLoad
               [label]="languageLabel"
               [unavailableLabel]="unavailableLabel"
             />
@@ -145,12 +146,12 @@ let nextMenuId = 0;
                   <a
                     [flrSiteLocaleLink]="option.endonym"
                     [locale]="option.code"
+                    pageLoad
                     [href]="option.href"
                     class="nav__mobile-lang"
                     [attr.lang]="option.code"
                     [attr.hreflang]="option.code"
                     [attr.aria-current]="option.code === locale ? 'true' : null"
-                    (click)="menu.close()"
                     >{{ option.endonym }}</a
                   >
                 }

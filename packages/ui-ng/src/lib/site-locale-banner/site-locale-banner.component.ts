@@ -64,6 +64,7 @@ function writeDismissed(locale: SiteLocale): void {
           class="banner__action"
           [flrSiteLocaleLink]="v.endonym"
           [locale]="v.code"
+          pageLoad
           [href]="v.href"
           [attr.hreflang]="v.code"
           >{{ v.target.read }}</a

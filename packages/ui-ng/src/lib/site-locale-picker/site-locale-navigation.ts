@@ -30,12 +30,23 @@ export function isPlainPrimaryClick(event: ClickModifiers): boolean {
   );
 }
 
-export function appUrl(link: LinkTarget, document: AppDocument): string | null {
+function appBase(document: AppDocument, baseHref?: string | null): URL {
+  if (!baseHref) return new URL('.', document.baseURI);
+  const base = new URL(baseHref, document.baseURI);
+  if (!base.pathname.endsWith('/')) base.pathname += '/';
+  return base;
+}
+
+export function appUrl(
+  link: LinkTarget,
+  document: AppDocument,
+  baseHref?: string | null,
+): string | null {
   if (link.hasAttribute('download')) return null;
   if (link.target && link.target !== '_self') return null;
-  const base = new URL(document.baseURI);
+  const base = appBase(document, baseHref);
   if (link.origin !== document.location.origin || link.origin !== base.origin) return null;
-  const root = base.pathname.slice(0, base.pathname.lastIndexOf('/') + 1);
-  if (!link.pathname.startsWith(root)) return null;
-  return `/${link.pathname.slice(root.length)}${link.search}${link.hash}`;
+  if (!link.pathname.startsWith(base.pathname)) return null;
+  const path = link.pathname.slice(base.pathname.length).replace(/\/$/, '');
+  return `/${path}${link.search}${link.hash}`;
 }

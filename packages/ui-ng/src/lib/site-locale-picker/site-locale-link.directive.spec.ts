@@ -1,4 +1,5 @@
 import '@angular/compiler';
+import { LocationStrategy } from '@angular/common';
 import { DOCUMENT, ElementRef, type Provider } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHarness, setInput } from '../testing/component-harness';
@@ -12,6 +13,7 @@ function setup() {
   const harness = createHarness([
     { provide: ElementRef, useValue: { nativeElement: { focus } } },
     { provide: DOCUMENT, useValue: page },
+    { provide: LocationStrategy, useValue: null },
   ]);
   return { link: harness.create(() => new SiteLocaleLinkDirective()), focus };
 }
@@ -48,6 +50,7 @@ describe('SiteLocaleLinkDirective', () => {
     const link = createHarness([
       { provide: ElementRef, useValue: { nativeElement } },
       { provide: DOCUMENT, useValue: { ...page, location: { ...page.location, assign } } },
+      { provide: LocationStrategy, useValue: null },
       ...providers,
     ]).create(() => new Probe());
     setInput(link.locale, 'fr');
@@ -90,7 +93,7 @@ describe('SiteLocaleLinkDirective', () => {
       const preventDefault = vi.fn();
       link.click({ preventDefault });
       expect(preventDefault).toHaveBeenCalledOnce();
-      expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs/?tab=cli#install');
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs?tab=cli#install');
       expect(setItem).toHaveBeenCalledExactlyOnceWith('lang-pref', 'fr');
       expect(assign).not.toHaveBeenCalled();
     });
@@ -124,6 +127,30 @@ describe('SiteLocaleLinkDirective', () => {
       link.click({ preventDefault });
       expect(navigate).not.toHaveBeenCalled();
       expect(preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('leaves a link marked for a page load to the browser and still remembers the locale', () => {
+      const navigate = vi.fn().mockResolvedValue(true);
+      const { link, setItem } = routed(navigate);
+      setInput(link.pageLoad, true);
+      const preventDefault = vi.fn();
+      link.click({ preventDefault });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(preventDefault).not.toHaveBeenCalled();
+      expect(setItem).toHaveBeenCalledExactlyOnceWith('lang-pref', 'fr');
+    });
+
+    it('resolves the address against the base href of the location strategy', () => {
+      const navigate = vi.fn().mockResolvedValue(true);
+      const { link } = probe(
+        [
+          { provide: SITE_LOCALE_NAVIGATE, useValue: navigate },
+          { provide: LocationStrategy, useValue: { getBaseHref: () => '/app/' } },
+        ],
+        anchor('/app/fr/docs/'),
+      );
+      link.click({ preventDefault: vi.fn() });
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs');
     });
 
     it('loads the address when the app cannot navigate to it', async () => {

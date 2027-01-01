@@ -11,7 +11,10 @@ const site: { navigate: SiteLocaleNavigate | null } = { navigate: null };
   selector: 'flr-locale-link-host',
   imports: [SiteLocaleLinkDirective],
   providers: [{ provide: SITE_LOCALE_NAVIGATE, useFactory: () => site.navigate }],
-  template: `<a flrSiteLocaleLink="Français" locale="fr" href="/fr/docs/">Français</a>`,
+  template: `
+    <a flrSiteLocaleLink="Français" locale="fr" href="/fr/docs/">Français</a>
+    <a flrSiteLocaleLink="Deutsch" locale="de" href="/de/docs/" pageLoad>Deutsch</a>
+  `,
 })
 class LinkHost {}
 
@@ -51,7 +54,7 @@ describe('SiteLocaleLinkDirective in the DOM', () => {
     const navigate = vi.fn().mockResolvedValue(true);
     const { link, leftToBrowser } = await render(navigate);
     click(link);
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs/');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs');
     expect(leftToBrowser).toEqual([false]);
     expect(localStorage.getItem('lang-pref')).toBe('fr');
   });
@@ -60,7 +63,7 @@ describe('SiteLocaleLinkDirective in the DOM', () => {
     const navigate = vi.fn().mockResolvedValue(true);
     const { link, leftToBrowser } = await render(navigate);
     link.click();
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs/');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/fr/docs');
     expect(leftToBrowser).toEqual([false]);
   });
 
@@ -75,6 +78,15 @@ describe('SiteLocaleLinkDirective in the DOM', () => {
       expect(localStorage.getItem('lang-pref')).toBe('fr');
     },
   );
+
+  it('lets the browser follow a link marked for a page load', async () => {
+    const navigate = vi.fn().mockResolvedValue(true);
+    const { link, leftToBrowser } = await render(navigate);
+    click(link.nextElementSibling as HTMLAnchorElement);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(leftToBrowser).toEqual([true]);
+    expect(localStorage.getItem('lang-pref')).toBe('de');
+  });
 
   it('lets the browser follow the link when the site gives no navigation', async () => {
     const { link, leftToBrowser } = await render(null);
