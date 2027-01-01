@@ -980,6 +980,10 @@ sequenceDiagram
   forward buttons leave focus alone.
 - When the catalogue cannot be loaded, the navigation fails, the page stays as it is and the
   language link falls back to a page load.
+- When it cannot be loaded on a direct load of a translated page, the server-rendered page is kept
+  at its address: the first navigation stays pending, so the page is not hydrated and its links
+  load pages. The error goes to the `ErrorHandler`. This applies when `<html lang>` of the served
+  document is the locale of the route, which prerendering with this entry sets.
 - Translations are global to the JavaScript context. Render one page at a time when prerendering.
 
 The site serves its pages with a trailing slash, and the router does not match one. Keep it in the
