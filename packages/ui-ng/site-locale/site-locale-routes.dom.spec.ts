@@ -89,6 +89,7 @@ async function setup(loadFrench: () => Promise<SiteTranslations> = () => Promise
   document.body.append(harness.fixture.nativeElement);
   const router = TestBed.inject(Router);
   const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
   const go = async (url: string) => {
     const result = await router.navigateByUrl(url);
     await harness.fixture.whenStable();
@@ -98,7 +99,7 @@ async function setup(loadFrench: () => Promise<SiteTranslations> = () => Promise
   const text = () => document.querySelector('.greeting')?.textContent;
   const ogLocale = () =>
     document.head.querySelector('meta[property="og:locale"]')?.getAttribute('content');
-  return { harness, router, load, announce, go, page, text, ogLocale, routes, children };
+  return { harness, router, load, announce, scrollTo, go, page, text, ogLocale, routes, children };
 }
 
 describe('siteLocaleRoutes', () => {
@@ -254,24 +255,41 @@ describe('siteLocaleRoutes', () => {
     expect(announce).toHaveBeenCalledExactlyOnceWith('Langue: Français');
   });
 
-  it('neither moves focus nor announces inside a locale', async () => {
-    const { go, announce } = await setup();
+  it('starts the new page at the top before it moves focus, as a page load does', async () => {
+    const { go, scrollTo } = await setup();
+    await go('/');
+    let focusedWhenScrolled: Element | null = null;
+    scrollTo.mockImplementation(() => {
+      focusedWhenScrolled = document.activeElement;
+    });
+
+    await go('/fr');
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, left: 0, behavior: 'instant' });
+    expect(focusedWhenScrolled).toBe(document.body);
+    expect(document.activeElement).toBe(document.querySelector('flr-site-locale-picker button'));
+  });
+
+  it('neither moves focus, scrolls nor announces inside a locale', async () => {
+    const { go, announce, scrollTo } = await setup();
     await go('/fr');
     await go('/fr/docs');
     expect(announce).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('announces but leaves focus alone when the browser history changes the language', async () => {
-    const { go, announce, harness, router } = await setup();
+  it('announces but leaves focus and scroll alone when the browser history changes the language', async () => {
+    const { go, announce, scrollTo, harness, router } = await setup();
     router.setUpLocationChangeListener();
     await go('/');
     await go('/fr');
     announce.mockClear();
+    scrollTo.mockClear();
     TestBed.inject(Location).back();
     await vi.waitFor(() => expect(router.url).toBe('/'));
     await harness.fixture.whenStable();
     expect(announce).toHaveBeenCalledExactlyOnceWith('Language: English');
+    expect(scrollTo).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(document.body);
   });
 });

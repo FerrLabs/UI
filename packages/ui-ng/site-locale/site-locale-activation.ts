@@ -15,7 +15,7 @@ interface LocaleState {
 
 interface PendingLocale extends LocaleState {
   readonly navigationId: number;
-  readonly moveFocus: boolean;
+  readonly fromLink: boolean;
 }
 
 const OG_LOCALES: Readonly<Record<SiteLocale, string>> = {
@@ -68,7 +68,7 @@ export class SiteLocaleActivation {
       locale,
       translations,
       navigationId: navigation.id,
-      moveFocus: navigation.trigger === 'imperative',
+      fromLink: navigation.trigger === 'imperative',
     };
     return true;
   }
@@ -88,7 +88,10 @@ export class SiteLocaleActivation {
     if (!previous || previous.locale === pending.locale) return;
     afterNextRender(
       () => {
-        if (pending.moveFocus) this.focusLanguageControl();
+        if (pending.fromLink) {
+          this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          this.focusLanguageControl();
+        }
         const entry = localeEntry(pending.locale);
         void this.injector.get(LiveAnnouncer).announce(`${entry.language}: ${entry.endonym}`);
       },
