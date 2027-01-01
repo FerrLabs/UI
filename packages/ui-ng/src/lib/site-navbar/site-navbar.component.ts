@@ -23,6 +23,7 @@ import {
 import { isGithubUrl } from '../site-chrome/github-url';
 import { injectSitePath } from '../site-chrome/site-path';
 import { SiteLocaleLinkDirective } from '../site-locale-picker/site-locale-link.directive';
+import { SITE_LOCALE_ROUTED } from '../site-locale-picker/site-locale-navigation';
 import {
   toLocaleOptions,
   type SiteLocaleAlternates,
@@ -75,7 +76,7 @@ let nextMenuId = 0;
             <flr-site-locale-picker
               [options]="localeOptions()"
               [current]="locale"
-              pageLoad
+              [pageLoad]="pageLoad"
               [label]="languageLabel"
               [unavailableLabel]="unavailableLabel"
             />
@@ -146,7 +147,7 @@ let nextMenuId = 0;
                   <a
                     [flrSiteLocaleLink]="option.endonym"
                     [locale]="option.code"
-                    pageLoad
+                    [pageLoad]="pageLoad"
                     [href]="option.href"
                     class="nav__mobile-lang"
                     [attr.lang]="option.code"
@@ -472,6 +473,7 @@ export class SiteNavbarComponent {
   protected readonly arrow = GLYPHS_16.arrowRight;
   protected readonly github = GLYPHS.github;
   protected readonly locale: SiteLocale = resolveSiteLocale(this.chrome, inject(LOCALE_ID));
+  protected readonly pageLoad = !inject(SITE_LOCALE_ROUTED);
   protected readonly wordmark = this.chrome.wordmark;
   protected readonly wordmarkAccent = this.chrome.wordmarkAccent ?? '';
   protected readonly labels = this.chrome.labels;

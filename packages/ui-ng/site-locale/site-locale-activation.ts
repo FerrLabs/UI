@@ -1,0 +1,105 @@
+import { DOCUMENT } from '@angular/common';
+import { afterNextRender, inject, Injectable, Injector } from '@angular/core';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { clearTranslations, loadTranslations } from '@angular/localize';
+import { Meta } from '@angular/platform-browser';
+import { NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
+import { localeEntry, type SiteLocale } from '@ferrlabs/ui-ng';
+
+export type SiteTranslations = Readonly<Record<string, string>>;
+
+interface LocaleState {
+  readonly locale: SiteLocale;
+  readonly translations: SiteTranslations | null;
+}
+
+interface PendingLocale extends LocaleState {
+  readonly navigationId: number;
+  readonly moveFocus: boolean;
+}
+
+const OG_LOCALES: Readonly<Record<SiteLocale, string>> = {
+  en: 'en_US',
+  fr: 'fr_FR',
+  de: 'de_DE',
+  es: 'es_ES',
+  it: 'it_IT',
+  pt: 'pt_PT',
+  nl: 'nl_NL',
+  ja: 'ja_JP',
+};
+
+const FOCUS_TARGETS = 'flr-site-locale-picker button, flr-site-navbar header .nav__toggle';
+
+function useTranslations(translations: SiteTranslations | null): void {
+  clearTranslations();
+  if (translations) loadTranslations(translations);
+}
+
+@Injectable({ providedIn: 'root' })
+export class SiteLocaleActivation {
+  private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly meta = inject(Meta);
+  private readonly injector = inject(Injector);
+
+  private shown: LocaleState | null = null;
+  private pending: PendingLocale | null = null;
+
+  constructor() {
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.settle(event.id, (pending) => this.show(pending));
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.settle(event.id, () => useTranslations(this.shown?.translations ?? null));
+      }
+    });
+  }
+
+  async activate(
+    locale: SiteLocale,
+    load: (() => Promise<SiteTranslations>) | null,
+  ): Promise<boolean> {
+    const navigation = this.router.currentNavigation();
+    const translations = load ? await load() : null;
+    if (!navigation || this.router.currentNavigation()?.id !== navigation.id) return false;
+    useTranslations(translations);
+    this.pending = {
+      locale,
+      translations,
+      navigationId: navigation.id,
+      moveFocus: navigation.trigger === 'imperative',
+    };
+    return true;
+  }
+
+  private settle(navigationId: number, apply: (pending: PendingLocale) => void): void {
+    const pending = this.pending;
+    if (pending?.navigationId !== navigationId) return;
+    this.pending = null;
+    apply(pending);
+  }
+
+  private show(pending: PendingLocale): void {
+    const previous = this.shown;
+    this.shown = pending;
+    this.document.documentElement.lang = pending.locale;
+    this.meta.updateTag({ property: 'og:locale', content: OG_LOCALES[pending.locale] });
+    if (!previous || previous.locale === pending.locale) return;
+    afterNextRender(
+      () => {
+        if (pending.moveFocus) this.focusLanguageControl();
+        const entry = localeEntry(pending.locale);
+        void this.injector.get(LiveAnnouncer).announce(`${entry.language}: ${entry.endonym}`);
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private focusLanguageControl(): void {
+    for (const control of this.document.querySelectorAll<HTMLElement>(FOCUS_TARGETS)) {
+      control.focus();
+      if (this.document.activeElement === control) return;
+    }
+  }
+}

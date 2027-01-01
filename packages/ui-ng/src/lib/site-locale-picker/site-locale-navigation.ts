@@ -4,6 +4,10 @@ export type SiteLocaleNavigate = (url: string) => Promise<unknown>;
 
 export const SITE_LOCALE_NAVIGATE = new InjectionToken<SiteLocaleNavigate>('SITE_LOCALE_NAVIGATE');
 
+export const SITE_LOCALE_ROUTED = new InjectionToken<boolean>('SITE_LOCALE_ROUTED', {
+  factory: () => false,
+});
+
 type ClickModifiers = Pick<
   MouseEvent,
   'button' | 'defaultPrevented' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'

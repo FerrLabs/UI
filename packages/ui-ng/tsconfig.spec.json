@@ -3,6 +3,12 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "markdown/**/*.spec.ts", "docs/**/*.spec.ts"],
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.spec.ts",
+    "markdown/**/*.spec.ts",
+    "docs/**/*.spec.ts",
+    "site-locale/**/*.spec.ts"
+  ],
   "exclude": ["dist"]
 }
