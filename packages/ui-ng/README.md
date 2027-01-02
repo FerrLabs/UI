@@ -1,17 +1,13 @@
 # @ferrlabs/ui-ng
 
-FerrLabs design system — **Angular 22** components (standalone, signals, zoneless).
+`@ferrlabs/ui-ng` is the **Angular 22** component library used by FerrLabs
+apps and websites. Its standalone components use signals and support zoneless
+apps. They range from buttons, comboboxes and modals to full site layouts
+with `SiteShellComponent`.
 
-Sibling of `@ferrlabs/ui-react`: same design language, same tokens. Visual
-parity comes from the shared, framework-agnostic
-[`@ferrlabs/ui-foundation`](../foundation) (token CSS variables + Tailwind
-layers) — `ui-ng` ships no design values of its own, it reads
-`--color-accent`, `--color-fg`, `--font-mono`, etc.
-
-> **Status: WIP.** Scaffold + first primitive (`Button`). The rest of the
-> ~40 primitives + app chrome are being ported surface-by-surface during the
-> React → Angular migration. At the end of the migration this becomes the only
-> component library and is renamed to `@ferrlabs/ui`.
+The components use CSS custom properties such as `--color-accent`,
+`--color-fg` and `--font-mono` from
+[`@ferrlabs/ui-foundation`](../foundation) for theming.
 
 ## Install
 
