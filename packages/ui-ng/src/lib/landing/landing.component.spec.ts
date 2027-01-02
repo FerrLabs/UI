@@ -299,7 +299,7 @@ describe('LandingComponent repeated content', () => {
       { value: '$0', label: 'Free for one harbour' },
       { value: '$0', label: 'Set-up fee' },
     ];
-    const root = await render({ ...FULL, proof: { ...FULL.proof, facts } });
+    const root = await render({ ...FULL, proof: { label: 'Quaylog in two facts', facts } });
     const labels = Array.from(root.querySelectorAll('.flr-landing-proof__label'));
     expect(labels.map((label) => label.textContent)).toEqual([
       'Free for one harbour',
@@ -314,8 +314,27 @@ describe('LandingComponent slots', () => {
   it('projects each named slot into its own section', async () => {
     const root = await render(FULL, SlottedHost);
     expect(root.querySelector('.flr-landing-hero__slot > .probe-hero')).not.toBeNull();
-    expect(root.querySelector('.flr-landing-proof .probe-proof')).not.toBeNull();
+    expect(root.querySelector('.flr-landing-proof__slot > .probe-proof')).not.toBeNull();
     expect(root.querySelector('.flr-landing-closing__slot > .probe-closing')).not.toBeNull();
+  });
+
+  it('renders no facts and no label when the proof is null', async () => {
+    const root = await render({ ...FULL, proof: null });
+    const band = root.querySelector('.flr-landing-proof');
+    expect(band?.hasAttribute('aria-label')).toBe(false);
+    expect(root.querySelector('.flr-landing-proof__facts')).toBeNull();
+    expect(root.querySelector('.flr-landing-proof__slot')?.childNodes).toHaveLength(0);
+  });
+
+  it('keeps the proof slot under the hero when the proof is null', async () => {
+    const root = await render({ ...FULL, proof: null }, SlottedHost);
+    expect(root.querySelector('.flr-landing-proof__facts')).toBeNull();
+    expect(root.querySelector('.flr-landing-proof__slot > .probe-proof')).not.toBeNull();
+    expect(sections(root).slice(0, 3)).toEqual([
+      'flr-landing-hero',
+      'flr-landing-proof',
+      'flr-landing__features',
+    ]);
   });
 
   it('keeps the steps slot out while the steps have a visual', async () => {

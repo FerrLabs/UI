@@ -5,6 +5,14 @@
   background: var(--color-paper-2);
 }
 
+.flr-landing-proof:not(:has(.flr-landing-proof__facts)):has(.flr-landing-proof__slot:empty) {
+  display: none;
+}
+
+.flr-landing-proof__slot:empty {
+  display: none;
+}
+
 .flr-landing-proof__facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
