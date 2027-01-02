@@ -76,13 +76,13 @@ importers:
     dependencies:
       '@fontsource/dm-mono':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       '@fontsource/fraunces':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.3
       '@fontsource/geist-sans':
         specifier: ^6.0.0
-        version: 6.0.1
+        version: 6.0.2
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.5
@@ -144,13 +144,13 @@ importers:
         version: 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
       '@fontsource/dm-mono':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       '@fontsource/fraunces':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.3
       '@fontsource/geist-sans':
         specifier: ^6.0.0
-        version: 6.0.1
+        version: 6.0.2
       '@storybook/addon-a11y':
         specifier: ^11.0.0
         version: 11.1.2(storybook@11.1.2(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
@@ -1398,14 +1398,14 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/dm-mono@6.0.0':
-    resolution: {integrity: sha512-knmW0cowFabJA93RJrzMz5rxobl29d4GfeU96w6DgW8zLBSgFMhj+qe/+BXs7lhRq2GrVwQXBwp7LncI6LGOkg==}
+  '@fontsource/dm-mono@6.0.1':
+    resolution: {integrity: sha512-/SwJg0LIV6BjGQEPbS5H3VZy7VLaPrJvr3JoKurLGuiWYP++oSvyAIX2/eJ9Luv19ymgrAygi5X2PFY1Xlq1Pw==}
 
-  '@fontsource/fraunces@6.0.2':
-    resolution: {integrity: sha512-Ro1UvTAsRLiZ5hOYs1b0qoszJiZWMJ1uHW3XUBr/qJlR9euVvAbJSeMV3H/CwbHS2mleZmb4XUxdwWSlA6Awcw==}
+  '@fontsource/fraunces@6.0.3':
+    resolution: {integrity: sha512-Re+M970mxcC72LDI9Ptv+v42wF0q77mSiZIetBMco/j4JOOovz30Z/0iVaXohaPB/Wt5l7+dUkT7gpVbhDZP7A==}
 
-  '@fontsource/geist-sans@6.0.1':
-    resolution: {integrity: sha512-YkQHpLBwA9ZMkLikY2Hjr6EZtdeXD2flkac911w2PPRc0Ht/qXdHGvQN1TPfQBaw0oIPwF8VbpNP+G0EuIZQ7Q==}
+  '@fontsource/geist-sans@6.0.2':
+    resolution: {integrity: sha512-9WdSrC/JfCLGy0XVuvaqmRpddYm1RQ1yVKZO+rfQMaU49HlMgb3/fG+LQjhUKHTsZ2jnli0Xbl5IhR3a5Uco0w==}
     deprecated: This family will no longer receive updates. Use @fontsource-variable/geist instead. https://fontsource.org/fonts/geist-sans
 
   '@grafana/faro-core@2.18.0':
@@ -7968,11 +7968,11 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.0
 
-  '@fontsource/dm-mono@6.0.0': {}
+  '@fontsource/dm-mono@6.0.1': {}
 
-  '@fontsource/fraunces@6.0.2': {}
+  '@fontsource/fraunces@6.0.3': {}
 
-  '@fontsource/geist-sans@6.0.1': {}
+  '@fontsource/geist-sans@6.0.2': {}
 
   '@grafana/faro-core@2.18.0':
     dependencies:
