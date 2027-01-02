@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.12.0] - 2027-01-02
+
+### Features
+
+- feat(ui-ng): let a landing page leave out the proof strip (#1137)
+
 ## [2.11.0] - 2027-01-02
 
 ### Features
