@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.12.1] - 2027-01-02
+
+### Bug Fixes
+
+- fix(ui-ng): hide screen reader announcements without a CDK stylesheet (#1139)
+
 ## [2.12.0] - 2027-01-02
 
 ### Features
