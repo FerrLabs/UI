@@ -4,6 +4,12 @@ All notable changes to `ui-ng` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.11.0] - 2027-01-02
+
+### Features
+
+- feat(ui-ng): make chrome optional in siteLocaleRoutes and export the language link directive (#1136)
+
 ## [2.10.1] - 2027-01-01
 
 ### Bug Fixes
