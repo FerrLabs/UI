@@ -1,5 +1,4 @@
 import '@angular/compiler';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   ElementRef,
   computed,
@@ -14,6 +13,7 @@ import {
 } from '@angular/core';
 import { SIGNAL } from '@angular/core/primitives/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideLiveAnnouncerStub } from '../testing/live-announcer-stub';
 import { SplitterComponent, type SplitterResizeEvent } from './splitter.component';
 import type { SplitterSize } from './splitter-model';
 
@@ -96,7 +96,7 @@ function createRig(specs: readonly PaneSpec[], width = 1000, height = 600): Rig 
       provideZonelessChangeDetection(),
       { provide: ɵINJECTOR_SCOPE, useValue: 'root' },
       { provide: ElementRef, useValue: new ElementRef({}) },
-      { provide: LiveAnnouncer, useValue: { announce } },
+      provideLiveAnnouncerStub(announce),
     ],
     undefined as unknown as EnvironmentInjector,
   );

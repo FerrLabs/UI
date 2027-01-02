@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   booleanAttribute,
@@ -16,6 +15,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { injectLiveAnnouncer } from '../a11y/live-announcer';
 import { DragTracker } from './splitter-drag';
 import { SPLITTER_HOST, type SplitterHandleState, type SplitterHost } from './splitter-host';
 import {
@@ -101,7 +101,7 @@ export class SplitterComponent implements SplitterHost {
 
   private readonly draggingState = signal(false);
   readonly dragging = this.draggingState.asReadonly();
-  private readonly liveAnnouncer = inject(LiveAnnouncer);
+  private readonly liveAnnouncer = injectLiveAnnouncer();
 
   private readonly total = computed(() =>
     this.orientation() === 'horizontal' ? this.box().width : this.box().height,

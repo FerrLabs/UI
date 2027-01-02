@@ -289,6 +289,19 @@ describe('siteLocaleRoutes', () => {
     expect(announce).toHaveBeenCalledExactlyOnceWith('Langue: Français');
   });
 
+  it('keeps the announcement out of view on a site that ships no CDK stylesheet', async () => {
+    const { go } = await setup();
+    await go('/');
+    await go('/fr');
+
+    const announcement = document.querySelector('.cdk-live-announcer-element');
+    await vi.waitFor(() => expect(announcement?.textContent).toBe('Langue: Français'));
+    const style = getComputedStyle(announcement as Element);
+    expect(style.position).toBe('absolute');
+    expect(style.height).toBe('1px');
+    expect(style.overflow).toBe('hidden');
+  });
+
   it('starts the new page at the top before it moves focus, as a page load does', async () => {
     const { go, scrollTo } = await setup();
     await go('/');

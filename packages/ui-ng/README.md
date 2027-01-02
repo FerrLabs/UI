@@ -1015,10 +1015,10 @@ sequenceDiagram
   Keep the translated text of these sites in `$localize` calls.
 - Inside a locale the tree is reused, so the catalogue is loaded once.
 - After the switch `<html lang>` and `og:locale` follow the locale, and the new language is
-  announced to screen readers. When the switch came from a link or from code, the new page starts
-  at the top, as after a page load, and focus moves to its language picker, or to the menu button
-  when the picker is hidden. The back and forward buttons leave focus and the scroll position
-  alone.
+  announced to screen readers, out of view, with no CDK stylesheet to import. When the switch came
+  from a link or from code, the new page starts at the top, as after a page load, and focus moves
+  to its language picker, or to the menu button when the picker is hidden. The back and forward
+  buttons leave focus and the scroll position alone.
 - When the catalogue cannot be loaded, the navigation fails, the page stays as it is and the
   language link falls back to a page load.
 - When it cannot be loaded on a direct load of a translated page, the server-rendered page is kept
@@ -1050,6 +1050,28 @@ These still work and render as before. They are removed in the next major:
 In dev mode each one logs a single `console.warn` the first time it is used. Production builds stay
 silent. The slot warning covers content present when the card first renders, not content projected
 later.
+
+## Screen reader announcements
+
+The toast, the copy and secret fields, the splitter and the language switch announce through the
+CDK `LiveAnnouncer`. Its live region is hidden from view by the `.cdk-visually-hidden` class, and
+the components load that rule themselves: an app does not have to import a CDK stylesheet. For an
+announcement of your own, get the announcer the same way:
+
+```ts
+import { injectLiveAnnouncer } from '@ferrlabs/ui-ng';
+
+export class SaveButton {
+  private readonly liveAnnouncer = injectLiveAnnouncer();
+
+  protected saved(): void {
+    void this.liveAnnouncer.announce('Changes saved', 'polite');
+  }
+}
+```
+
+Call it in an injection context. Injecting `LiveAnnouncer` directly leaves the announcement visible
+at the bottom of the page unless the app imports `@angular/cdk/a11y-prebuilt.css`.
 
 ## Conventions
 

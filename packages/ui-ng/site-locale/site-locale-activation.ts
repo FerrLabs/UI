@@ -1,10 +1,16 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, ErrorHandler, inject, Injectable, Injector } from '@angular/core';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
+import {
+  afterNextRender,
+  ErrorHandler,
+  inject,
+  Injectable,
+  Injector,
+  runInInjectionContext,
+} from '@angular/core';
 import { clearTranslations, loadTranslations } from '@angular/localize';
 import { Meta } from '@angular/platform-browser';
 import { NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
-import { localeEntry, type SiteLocale } from '@ferrlabs/ui-ng';
+import { injectLiveAnnouncer, localeEntry, type SiteLocale } from '@ferrlabs/ui-ng';
 
 export type SiteTranslations = Readonly<Record<string, string>>;
 
@@ -109,7 +115,8 @@ export class SiteLocaleActivation {
           this.focusLanguageControl();
         }
         const entry = localeEntry(pending.locale);
-        void this.injector.get(LiveAnnouncer).announce(`${entry.language}: ${entry.endonym}`);
+        const liveAnnouncer = runInInjectionContext(this.injector, injectLiveAnnouncer);
+        void liveAnnouncer.announce(`${entry.language}: ${entry.endonym}`);
       },
       { injector: this.injector },
     );

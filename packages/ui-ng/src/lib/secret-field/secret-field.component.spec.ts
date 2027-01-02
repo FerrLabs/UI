@@ -1,9 +1,9 @@
 import '@angular/compiler';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { DOCUMENT } from '@angular/common';
 import type { Signal, WritableSignal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideLiveAnnouncerStub } from '../testing/live-announcer-stub';
 import { createComponent, flushEffects } from '../testing/component-harness';
 import { SecretFieldComponent } from './secret-field.component';
 import { actionName } from '../value-box/action-name';
@@ -100,7 +100,7 @@ function setup(
     {
       providers: [
         { provide: DOCUMENT, useValue: document },
-        { provide: LiveAnnouncer, useValue: { announce } },
+        provideLiveAnnouncerStub(announce),
         { provide: Clipboard, useValue: { copy: clipboardCopy } },
       ],
     },

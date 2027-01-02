@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { DOCUMENT } from '@angular/common';
 import {
@@ -18,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { injectLiveAnnouncer } from '../a11y/live-announcer';
 import { CopyIconComponent } from '../copy-icon/copy-icon.component';
 import { mergeDescribedBy } from '../field/field-aria';
 import { SpinnerComponent } from '../spinner/spinner.component';
@@ -71,7 +71,7 @@ export class SecretFieldComponent {
   private readonly wantsCopy = signal(false);
 
   private readonly document = inject(DOCUMENT);
-  private readonly liveAnnouncer = inject(LiveAnnouncer);
+  private readonly liveAnnouncer = injectLiveAnnouncer();
   private readonly clipboard = inject(Clipboard);
   private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   private lastRevealed = false;

@@ -1,14 +1,14 @@
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import type { AriaLivePoliteness } from '@angular/cdk/a11y';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideLiveAnnouncerStub } from '../testing/live-announcer-stub';
 import { ToastService, type ToastVariant } from './toast.service';
 
 function createService() {
   const announce = vi.fn<(message: string, politeness: AriaLivePoliteness) => Promise<void>>();
   const injector = Injector.create({
-    providers: [{ provide: LiveAnnouncer, useValue: { announce } }],
+    providers: [provideLiveAnnouncerStub(announce)],
   });
   const service = runInInjectionContext(injector, () => new ToastService());
   return { service, announce };
