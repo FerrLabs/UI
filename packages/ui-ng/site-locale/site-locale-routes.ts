@@ -19,7 +19,7 @@ type TranslatedLocale = Exclude<SiteLocale, 'en'>;
 type LoadTranslations = () => Promise<SiteTranslations>;
 
 export interface SiteLocaleRoutesConfig {
-  readonly chrome: SiteChromeConfig | (() => SiteChromeConfig);
+  readonly chrome?: SiteChromeConfig | (() => SiteChromeConfig);
   readonly translations: Readonly<Partial<Record<TranslatedLocale, LoadTranslations>>>;
   readonly children: Routes;
 }
@@ -46,7 +46,7 @@ export function siteLocaleRoutes(config: SiteLocaleRoutesConfig): Routes {
       { provide: LOCALE_ID, useValue: locale },
       { provide: SITE_LOCALE_ROUTED, useValue: true },
       { provide: SITE_LOCALE_NAVIGATE, useFactory: navigateWithRouter },
-      provideSiteChrome(config.chrome),
+      ...(config.chrome ? [provideSiteChrome(config.chrome)] : []),
     ],
     canActivate: [() => inject(SiteLocaleActivation).activate(locale, load)],
   }));

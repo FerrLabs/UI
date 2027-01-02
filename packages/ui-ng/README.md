@@ -143,6 +143,34 @@ their injector. It says that the locale is scoped to the route, so the chrome is
 page. The `pageLoad` input forces a page load for one picker (`<flr-site-locale-picker pageLoad />`)
 or one link (`a[flrSiteLocaleLink]`).
 
+A site with its own navbar puts `SiteLocaleLinkDirective` on its language links, such as the list
+shown in the menu when the picker is hidden. The link keeps its `href` and follows the same rules
+as the picker: it remembers the choice under `lang-pref`, carries `data-lang`, and hands a plain
+primary click to `SITE_LOCALE_NAVIGATE`. Without the token it loads the page.
+
+```ts
+import { SiteLocaleLinkDirective, type SiteLocaleOption } from '@ferrlabs/ui-ng';
+
+@Component({
+  selector: 'app-menu-languages',
+  imports: [SiteLocaleLinkDirective],
+  templateUrl: './menu-languages.component.html',
+})
+export class MenuLanguagesComponent {
+  readonly options = input.required<readonly SiteLocaleOption[]>();
+}
+```
+
+```html
+@for (option of options(); track option.code) {
+<a [flrSiteLocaleLink]="option.endonym" [locale]="option.code" [href]="option.href">
+  {{ option.endonym }}
+</a>
+}
+```
+
+`flrSiteLocaleLink` takes the name of the language in that language and `locale` its code.
+
 Provide the token only when the language follows the route. A site that loads its translations
 once at startup and reads `LOCALE_ID` at bootstrap would change the address and keep the text. A
 site that uses `$localize` gets both tokens, the translations, `<html lang>` and `og:locale` from
@@ -951,6 +979,17 @@ English tree at the root, which has no catalogue. Each tree provides `LOCALE_ID`
 `LOCALE`, the `chrome` config, `SITE_LOCALE_NAVIGATE` and `SITE_LOCALE_ROUTED`, so drop the root
 `provideSiteChrome` and the startup `loadTranslations`. `chrome` takes the same value as
 `provideSiteChrome`. Pass a function when it calls `$localize`, so it runs again for each locale.
+
+`chrome` is optional. A site with its own navbar and footer leaves it out: the trees then do not
+provide `SITE_CHROME`, and its `flr-site-locale-picker` and `a[flrSiteLocaleLink]` links still
+switch through the router.
+
+```ts
+siteLocaleRoutes({
+  translations: { fr: () => import('../i18n/fr.json').then((file) => file.default) },
+  children: pageRoutes,
+});
+```
 
 ```mermaid
 sequenceDiagram
