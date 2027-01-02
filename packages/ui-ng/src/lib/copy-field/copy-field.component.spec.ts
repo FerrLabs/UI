@@ -1,8 +1,8 @@
 import '@angular/compiler';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Clipboard } from '@angular/cdk/clipboard';
 import type { Signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideLiveAnnouncerStub } from '../testing/live-announcer-stub';
 import { createComponent } from '../testing/component-harness';
 import { CopyFieldComponent } from './copy-field.component';
 import { DEFAULT_COPY_FIELD_LABELS, resolveCopyFieldLabels } from './copy-field.model';
@@ -32,7 +32,7 @@ function setup(
     { value: URL, ariaLabel: 'Webhook URL', labels: {}, ...inputs },
     {
       providers: [
-        { provide: LiveAnnouncer, useValue: { announce } },
+        provideLiveAnnouncerStub(announce),
         { provide: Clipboard, useValue: { copy: clipboardCopy } },
       ],
     },

@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Clipboard } from '@angular/cdk/clipboard';
 import {
   afterNextRender,
@@ -15,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { injectLiveAnnouncer } from '../a11y/live-announcer';
 import { CopyIconComponent } from '../copy-icon/copy-icon.component';
 import { mergeDescribedBy } from '../field/field-aria';
 import { actionName } from '../value-box/action-name';
@@ -49,7 +49,7 @@ export class CopyFieldComponent {
   protected readonly justCopied = signal(false);
   protected readonly copyFailed = signal(false);
 
-  private readonly liveAnnouncer = inject(LiveAnnouncer);
+  private readonly liveAnnouncer = injectLiveAnnouncer();
   private readonly clipboard = inject(Clipboard);
   private readonly control = viewChild<ElementRef<HTMLInputElement>>('control');
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;

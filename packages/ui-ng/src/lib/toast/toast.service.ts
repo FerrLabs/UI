@@ -1,5 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Injectable, signal } from '@angular/core';
+import { injectLiveAnnouncer } from '../a11y/live-announcer';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 
@@ -41,7 +41,7 @@ function announcementOf(toast: ToastItem): string {
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-  private readonly liveAnnouncer = inject(LiveAnnouncer);
+  private readonly liveAnnouncer = injectLiveAnnouncer();
   private readonly items = signal<ToastItem[]>([]);
   private readonly timers = new Map<string, ToastTimer>();
   private counter = 0;
