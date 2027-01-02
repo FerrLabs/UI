@@ -8,5 +8,5 @@ import type { LandingProof } from './landing.model';
   styleUrls: ['./landing-shared.css', './landing-proof.component.css'],
 })
 export class LandingProofComponent {
-  readonly proof = input.required<LandingProof>();
+  readonly proof = input.required<LandingProof | null>();
 }

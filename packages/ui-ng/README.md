@@ -202,7 +202,7 @@ that moves focus to `<main id="main">`.
 
 `flr-landing` renders a product home page from one content object, between the site header and
 footer. The sections come in a fixed order: hero, proof strip, features, steps, plans, FAQ, closing
-band. `steps`, `plans` and `faq` are left out when they are `null`.
+band. `proof`, `steps`, `plans` and `faq` are left out when they are `null`.
 
 ```ts
 import { LandingComponent, type LandingContent } from '@ferrlabs/ui-ng';
@@ -281,7 +281,7 @@ rendered.
 | Attribute         | Where it goes                                                                                               |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | `landing-hero`    | Under the hero actions, after the hero visual. Set `hero.visual` to `null` to show it alone                 |
-| `landing-proof`   | Under the facts of the proof strip                                                                          |
+| `landing-proof`   | Under the facts of the proof strip, or alone in that band under the hero when `proof` is `null`             |
 | `landing-steps`   | Beside the steps when `steps.visual` is `null`. Not rendered while the steps have a visual                  |
 | `landing-closing` | In the closing band, beside the title and under the action. Set `closing.action` to `null` to show it alone |
 

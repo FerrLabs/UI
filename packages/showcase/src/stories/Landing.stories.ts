@@ -253,6 +253,41 @@ export const Slots: Story = {
   },
 };
 
+export const WithoutProof: Story = {
+  args: { content: { ...CONTENT, proof: null } },
+  play: async ({ canvasElement }) => {
+    const band = canvasElement.querySelector('.flr-landing-proof');
+    await expect(band?.getBoundingClientRect().height).toBe(0);
+  },
+};
+
+export const ProofSlotAlone: Story = {
+  args: { content: { ...BARE, proof: null } },
+  render: (args) => ({
+    props: args,
+    template: `
+      <flr-landing [content]="content">
+        <div landing-proof>
+          <h2 style="margin:0;font-size:20px;font-weight:500;color:var(--color-ink)">
+            Measured on the status page
+          </h2>
+          <p style="margin:8px 0 0;max-width:60ch;color:var(--color-ink-2)">
+            The tide sync of the last night took 41 seconds for 42 harbours. Figures from the
+            <a href="https://status.example.com" style="${MARKED_LINK}">public status page</a>,
+            updated every night.
+          </p>
+        </div>
+      </flr-landing>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvasElement.querySelector('.flr-landing-proof__facts')).toBeNull();
+    await expect(
+      canvas.getByRole('heading', { name: 'Measured on the status page' }),
+    ).toBeVisible();
+  },
+};
+
 export const LongCopy: Story = {
   args: { content: LONG },
   render: (args) => ({

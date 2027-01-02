@@ -106,7 +106,7 @@ export interface LandingClosing {
 
 export interface LandingContent {
   readonly hero: LandingHero;
-  readonly proof: LandingProof;
+  readonly proof: LandingProof | null;
   readonly features: LandingFeatures;
   readonly steps: LandingSteps | null;
   readonly plans: LandingPlans | null;
